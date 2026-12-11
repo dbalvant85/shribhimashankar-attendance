@@ -21,6 +21,6 @@ test('setup removal clears only matching old automatic status',()=>{
 });
 test('setup change reports affected saved attendance dates and applies new auto status',()=>{
  const oldCfg={weeklyOff:[]},newCfg={weeklyOff:[{employeeCode:'02',days:[1]}]};
- const result=reconcileAutoStatuses({'2026-12-14':{}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
- assert.equal(result.daily['2026-12-14']['02'],'WO');assert.equal(result.affected[0].to,'WO');
+ const result=reconcileAutoStatuses({'2026-12-14':{'02':'P'}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
+ assert.equal(result.daily['2026-12-14']['02'],'WO');assert.equal(result.affected[0].from,'P');assert.equal(result.affected[0].to,'WO');
 });
