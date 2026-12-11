@@ -28,8 +28,13 @@ const centered=(page,font,text,x,y,size=6.5,color=rgb(0,0,0))=>{
 };
 function drawReportPage(page,{company,department,employees,month,year,pageNo,totalPages,sourcePage},font,bold){
  const w=page.getWidth(),h=page.getHeight(),days=new Date(year,month,0).getDate();
- // Blank the old report data area while preserving the immutable page geometry and footer.
+ // Clear only variable text and data cells; retain the source page's page size and footer rule.
  page.drawRectangle({x:3,y:37,width:w-6,height:425,color:rgb(1,1,1)});
+ page.drawRectangle({x:60,y:508,width:260,height:48,color:rgb(1,1,1)});
+ page.drawRectangle({x:338,y:540,width:190,height:28,color:rgb(1,1,1)});
+ page.drawRectangle({x:686,y:510,width:145,height:42,color:rgb(1,1,1)});
+ page.drawRectangle({x:3,y:465,width:300,height:26,color:rgb(1,1,1)});
+ page.drawRectangle({x:700,y:10,width:70,height:18,color:rgb(1,1,1)});
  // Rebuild only variable report content using the original ESSL grid coordinates.
  page.drawText('Monthly Status Report (Basic Report)',{x:310,y:h-20,size:11,font:bold});
  const start=new Date(year,month-1,1),end=new Date(year,month-1,days);
