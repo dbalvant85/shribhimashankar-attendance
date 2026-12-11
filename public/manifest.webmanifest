@@ -1,10 +1,18 @@
 {
-  "name":"Biometric Attendance",
-  "short_name":"Biometric",
-  "start_url":"/",
-  "display":"standalone",
-  "background_color":"#f2f5f9",
-  "theme_color":"#173b63",
-  "description":"Biometric Attendance Management and ESSL Monthly Reports",
-  "icons":[]
+  "name": "Biometric Attendance",
+  "short_name": "Biometric",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f5f9",
+  "theme_color": "#173b63",
+  "description": "Biometric Attendance Management and ESSL Monthly Reports",
+  "icons": [
+    {
+      "src": "/manifest-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
