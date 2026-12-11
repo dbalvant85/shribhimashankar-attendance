@@ -50,6 +50,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx cap add android
+      - run: node scripts/generate-icons.mjs
+      - run: npx capacitor-assets generate --android
       - run: npx cap sync android
       - run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
