@@ -27,8 +27,7 @@ function drawHeader(page,{company,department,year,month,printedOn,pageNo,pageInd
   drawText(page,bold,'Monthly Status Report (Basic Report)',ESSL_PAGE.width/2,4.8,12,300,'center');
   const start=new Date(year,month,1),end=new Date(year,month+1,0);
   drawText(page,font,fmtDate(start)+'  To  '+fmtDate(end),ESSL_PAGE.width/2,31.9,10,250,'center');
-  drawText(page,font,company,5.6,58.9,10,600);
-  drawText(page,font,'Company:',5.6,76,8,70);
+  drawText(page,font,'Company: '+company,5.6,58.9,10,600);
   const stamp=printedOn.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',','');
   drawText(page,font,'Printed On : '+stamp,694,58.9,9,140);
   drawText(page,font,'Department  '+(department||''),5.6,113+shift,8,250);
