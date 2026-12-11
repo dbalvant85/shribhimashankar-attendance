@@ -1,0 +1,28 @@
+export const AUTO_STATUSES=['WO','CL','EL','H'];
+export const ALL_STATUSES=['P','A','L','H','HP','WO','WOP'];
+export function configuredStatuses(employee,date,{weeklyOff=[],holidays=[],leaves=[]}={}){
+ const code=String(employee['Employee Code']),day=new Date(date+'T12:00:00').getDay(),hits=[];
+ if(weeklyOff.some(x=>String(x.employeeCode)===code&&(x.days||[]).map(Number).includes(day)))hits.push('WO');
+ if(holidays.some(x=>(x.employeeCodes||[]).map(String).includes(code)&&date>=x.from&&date<=x.to))hits.push('H');
+ leaves.filter(x=>(x.employeeCodes||[]).map(String).includes(code)&&date>=x.from&&date<=x.to).forEach(x=>hits.push(x.type));
+ return [...new Set(hits)];
+}
+export function applySelectAll(day,employees,date,configs){
+ const next={...day};
+ for(const e of employees){const code=String(e['Employee Code']);if(next[code]==null||next[code]===''){if(configuredStatuses(e,date,configs).length===0)next[code]='P';}}
+ return next;
+}
+export function specialStatusConflict(employee,date,configs){
+ return configuredStatuses(employee,date,configs);
+}
+export function reconcileAutoStatuses(daily,employees,oldConfigs,newConfigs,from,to){
+ const result={...daily},affected=[];
+ const dates=Object.keys(result).filter(d=>d>=from&&d<=to);
+ for(const date of dates){const day={...(result[date]||{})};let changed=false;
+  for(const emp of employees){const code=String(emp['Employee Code']),oldS=configuredStatuses(emp,date,oldConfigs),newS=configuredStatuses(emp,date,newConfigs),oldAuto=oldS[0]||'',newAuto=newS[0]||'';
+   if(oldAuto!==newAuto){if(day[code]===oldAuto||day[code]==null||day[code]===''){if(newAuto)day[code]=newAuto;else delete day[code];changed=true;affected.push({date,employee:emp['Employee Name'],code,from:oldAuto||'रिकामी',to:newAuto||'रिकामी'});}}
+  }
+  if(changed)result[date]=day;
+ }
+ return {daily:result,affected};
+}
