@@ -27,5 +27,5 @@ test('combined PDF keeps companies separate and page numbering per company',asyn
 test('report model maps CL and EL to summary leave and applies configured weekly off',()=>{
  const model=buildReportModel({employees:employees(1),daily:{'2026-11-01':{'1000':'P'}},year:2026,month:10,configs:{weeklyOff:[{employeeCode:'1000',days:[0]}]}});
  assert.equal(model[0].pages[0].rows[0].statuses[0],'WO');
- assert.equal(model[0].pages[0].rows[0].summary.WO,1);
+ assert.equal(model[0].pages[0].rows[0].summary.WO,5);
 });
