@@ -42,6 +42,9 @@ jobs:
             java -version 2>&1 | grep -E 'version "21\.' || { echo "Java 21 is required for this Android project"; exit 1; }
       - restore_cache:
           keys:
+            - biometric-android-signing-v1
+      - restore_cache:
+          keys:
             - android-npm-v1-{{ checksum "package.json" }}
             - android-npm-v1-
       - run:
@@ -54,6 +57,18 @@ jobs:
       - run:
           name: Build web assets
           command: npm run build
+      - run:
+          name: Create persistent Android debug signing key once
+          command: |
+            mkdir -p ~/.android
+            if [ ! -f ~/.android/debug.keystore ]; then
+              keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+            fi
+            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+      - save_cache:
+          key: biometric-android-signing-v1
+          paths:
+            - ~/.android/debug.keystore
       - run:
           name: Generate Capacitor Android project
           command: |
