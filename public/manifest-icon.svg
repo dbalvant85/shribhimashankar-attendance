@@ -1,1 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#173b63"/><path d="M96 30 145 49v39c0 34-20 58-49 75C67 146 47 122 47 88V49z" fill="#fff" opacity=".14"/><path d="m67 96 19 19 40-43" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/><circle cx="96" cy="96" r="61" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#1689c7"/><stop offset=".48" stop-color="#07518b"/><stop offset="1" stop-color="#082746"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe98a"/><stop offset=".5" stop-color="#e7a92d"/><stop offset="1" stop-color="#a96512"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#70eaff"/><stop offset="1" stop-color="#0874b9"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="13"/><feComponentTransfer><feFuncA type="linear" slope=".5"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect x="24" y="24" width="464" height="464" rx="104" fill="#041b32" opacity=".45"/>
+<rect x="22" y="14" width="468" height="468" rx="104" fill="url(#gold)" filter="url(#shadow)"/>
+<rect x="36" y="28" width="440" height="440" rx="91" fill="url(#bg)" stroke="#fff0b0" stroke-width="5"/>
+<rect x="94" y="72" width="324" height="274" rx="58" fill="#062e50" stroke="#68c9ef" stroke-width="7"/>
+<rect x="111" y="89" width="290" height="240" rx="46" fill="#0b4774" stroke="#ffffff" stroke-opacity=".25" stroke-width="3"/>
+<g fill="none" stroke="url(#glass)" stroke-width="13" stroke-linecap="round">
+ <path d="M256 130c-54 0-92 41-92 92v28M256 130c54 0 92 41 92 92v28"/>
+ <path d="M256 157c-39 0-67 29-67 68v42M256 157c39 0 67 29 67 68v42"/>
+ <path d="M256 184c-24 0-41 18-41 42v49M256 184c24 0 41 18 41 42v49"/>
+ <path d="M256 211c-9 0-15 7-15 17v54M256 211c9 0 15 7 15 17v54"/>
+ <path d="M256 282c0 24-7 41-18 57M256 282c0 24 7 41 18 57"/>
+</g>
+<g filter="url(#shadow)">
+ <rect x="67" y="253" width="116" height="102" rx="18" fill="#f7fbff" stroke="#d6e9f4" stroke-width="5"/>
+ <circle cx="125" cy="287" r="17" fill="#e7a32a"/><path d="M94 331c4-22 58-22 62 0" fill="#2477a8"/>
+ <rect x="329" y="247" width="116" height="108" rx="18" fill="#f7fbff" stroke="#d6e9f4" stroke-width="5"/>
+ <rect x="347" y="267" width="80" height="17" rx="5" fill="#e75b50"/><path d="M351 300h72M351 319h48" stroke="#4385a8" stroke-width="8" stroke-linecap="round"/>
+ <circle cx="411" cy="334" r="27" fill="#25ad72" stroke="#eafff5" stroke-width="5"/><path d="m397 334 10 10 19-23" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="256" y="397" text-anchor="middle" font-family="Arial,sans-serif" font-size="39" font-weight="900" fill="#fff" stroke="#0b2b4c" stroke-width="2" paint-order="stroke">BIOMETRIC</text>
+<text x="256" y="442" text-anchor="middle" font-family="Arial,sans-serif" font-size="43" font-weight="900" fill="#ffd65f" stroke="#6b3d0d" stroke-width="2" paint-order="stroke">ATTENDANCE</text>
+</svg>
