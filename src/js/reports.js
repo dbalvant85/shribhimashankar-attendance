@@ -1,4 +1,7 @@
 import { createEsslPdf, buildReportModel, paginateCompanyEmployees, ESSL_PAGE, ESSL_SUMMARY_ORDER } from './essl-pdf.js';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 const read=(key,fallback)=>JSON.parse(localStorage.getItem('attendance.'+key)||JSON.stringify(fallback));
 const escapeHtml=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,8 +39,19 @@ export function renderReports(root){
  };
  root.querySelector('#shareReport').onclick=async()=>{
   if(!latestBlob){download.textContent='आधी PDF तयार करा.';return;}
-  const file=new File([latestBlob],latestName,{type:'application/pdf'});
-  try{if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file],title:'ESSL Monthly Report'});else{const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);download.textContent='या डिव्हाइसवर Share उपलब्ध नाही; PDF Download केला.';}}
-  catch(e){if(e.name!=='AbortError')download.textContent='Share करता आले नाही: '+e.message;}
+  const button=root.querySelector('#shareReport');button.disabled=true;download.textContent='Share तयार होत आहे…';
+  try{
+   if(Capacitor.isNativePlatform()){
+    const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(latestBlob);});
+    const saved=await Filesystem.writeFile({path:latestName,data:base64,directory:Directory.Cache});
+    await Share.share({title:'ESSL Monthly Report',text:'ESSL Monthly Attendance Report',files:[saved.uri],dialogTitle:'PDF Share करा'});
+    download.textContent='PDF Share शीट उघडली.';
+   }else{
+    const file=new File([latestBlob],latestName,{type:'application/pdf'});
+    if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'ESSL Monthly Report'});download.textContent='PDF Share शीट उघडली.';}
+    else{const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);download.textContent='या Browser मध्ये File Share उपलब्ध नाही; PDF Download केला.';}
+   }
+  }catch(e){if(e.name!=='AbortError')download.textContent='Share करता आले नाही: '+e.message;}
+  finally{button.disabled=false;}
  };
 }
