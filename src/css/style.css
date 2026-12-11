@@ -172,3 +172,11 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .feature-card span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:9px;border:1px solid rgba(255,255,255,.5);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(5,22,42,.18));box-shadow:0 4px 0 rgba(7,25,43,.38),0 7px 12px rgba(5,20,36,.2),inset 0 1px 0 rgba(255,255,255,.65);font-size:21px;text-shadow:0 2px 2px rgba(0,0,0,.3)}
 .main-content{padding-top:12px}
 @media(max-width:420px){.attendance-3d-modal{padding:25px 16px 18px}.attendance-3d-modal .modal-choice-buttons{gap:8px}.attendance-action-row>*{flex:1 1 auto}}
+
+/* Monthly report controls: keep action buttons and feedback on separate rows. */
+.report-actions{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin:18px 0 12px}
+.report-actions button{max-width:100%;width:auto;min-height:54px}
+#reportResult,#reportDownload{display:block;position:relative;clear:both;width:100%;margin:12px 0 0;padding:10px 12px;line-height:1.55;overflow-wrap:anywhere}
+#reportResult:empty,#reportDownload:empty{display:none}
+#reportDownload{color:#176b55;font-weight:650}
+@media(max-width:650px){.report-actions{gap:13px}.report-actions button{width:100%;text-align:left}}
