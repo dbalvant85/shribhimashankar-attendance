@@ -112,7 +112,7 @@ export async function generateEsslMonthlyReport({month,year,company='all'}){
   const company=item.company,pageNo=(pageNumbers.get(company)||0)+1;pageNumbers.set(company,pageNo);
   const sourceIndex=company.toLowerCase().includes('prathamik')?1:0;
   const [page]=await out.copyPages(source,[sourceIndex]);out.addPage(page);
-  drawReportPage(page,{...item,month,year,pageNo,totalPages:pageCounts.get(company),sourcePage:sourceIndex},font,bold);
+  drawReportPage(page,{...item,employees:item.pageEmployees,month,year,pageNo,totalPages:pageCounts.get(company),sourcePage:sourceIndex},font,bold);
  }
  return new Blob([await out.save()],{type:'application/pdf'});
 }
