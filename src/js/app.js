@@ -63,15 +63,10 @@ function showExitConfirmation(){
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>pages[b.dataset.page]?.()));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
-function resetAppZoom(){
- const meta=document.querySelector('meta[name="viewport"]');
- if(!meta)return;
- const original='width=device-width,initial-scale=1,minimum-scale=0.5,maximum-scale=5,user-scalable=yes';
- meta.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
- requestAnimationFrame(()=>meta.setAttribute('content',original));
-}
+// Never rewrite the viewport meta tag on navigation: doing so causes WebView
+// relayout/zoom jumps. Keep pinch zoom available to users.
 CapacitorApp.addListener('backButton',()=>{
- if(window.visualViewport&&window.visualViewport.scale>1.05){resetAppZoom();return;}
+ if(window.visualViewport&&window.visualViewport.scale>1.05)return;
  showExitConfirmation();
 }).catch(()=>{});
 let promptEvent;
