@@ -75,6 +75,8 @@ jobs:
             if [ ! -d android ]; then
               npx cap add android
             fi
+            node scripts/generate-icons.mjs
+            npx capacitor-assets generate --android
             npx cap sync android
       - run:
           name: Assemble Android debug APK
