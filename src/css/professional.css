@@ -55,3 +55,20 @@ button:active,.feature-card:active{filter:brightness(1.06) saturate(1.1)}
 .report-save-status{min-height:20px;margin:12px 0 0;color:#14734e;font-size:13px;font-weight:750}
 @media(min-width:600px){.report-form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.report-actions{grid-template-columns:1fr 1fr}}
 @media(max-width:390px){.report-form-grid{grid-template-columns:1fr}}
+
+/* Mobile viewport and responsive layout hardening */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:clip}
+.app-shell,#app,.main-content,.workspace-card,.feature-grid,.stats-grid{width:100%;max-width:100%;min-width:0}
+.feature-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feature-card{min-width:0;width:100%;overflow-wrap:anywhere}
+.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat-card{min-width:0;overflow-wrap:anywhere}
+.workspace-card{overflow-x:clip}
+.table-wrap,.weekly-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.attendance-modal-backdrop{box-sizing:border-box;overflow-y:auto;place-items:center}
+.attendance-3d-modal{box-sizing:border-box;width:min(100%,430px);max-width:100%;margin:auto}
+.attendance-3d-modal .modal-choice-buttons:has(> :only-child){grid-template-columns:minmax(0,1fr)}
+.attendance-3d-modal .modal-choice-buttons>.choice-btn{width:100%;min-width:0}
+.attendance-3d-modal .cancel-choice{display:block;width:100%;max-width:240px;margin:12px auto 0}
+.modal-employee-list{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+@media(max-width:360px){.app-shell{padding:10px}.feature-grid{gap:10px}.feature-card{padding:11px;min-height:118px}.stats-grid{gap:8px}}
