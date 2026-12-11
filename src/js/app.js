@@ -1,6 +1,6 @@
 import { App as CapacitorApp } from '@capacitor/app';
 import { renderEmployees } from './employees.js';
-import { renderAttendance } from './attendance.js';
+import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
@@ -39,6 +39,7 @@ document.querySelector('#totalEmployees').textContent=employees.length;
 const pages={
  employees:()=>renderEmployees(workspace),
  attendance:()=>renderAttendance(workspace),
+ special:()=>renderSpecialAttendance(workspace),
  weekly:()=>renderSetup(workspace,'weekly'),
  holidays:()=>renderSetup(workspace,'holidays'),
  leaves:()=>renderSetup(workspace,'leaves'),
