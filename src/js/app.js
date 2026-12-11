@@ -63,7 +63,17 @@ function showExitConfirmation(){
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>pages[b.dataset.page]?.()));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
-CapacitorApp.addListener('backButton',()=>showExitConfirmation()).catch(()=>{});
+function resetAppZoom(){
+ const meta=document.querySelector('meta[name="viewport"]');
+ if(!meta)return;
+ const original='width=device-width,initial-scale=1,minimum-scale=0.5,maximum-scale=5,user-scalable=yes';
+ meta.setAttribute('content','width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no');
+ requestAnimationFrame(()=>meta.setAttribute('content',original));
+}
+CapacitorApp.addListener('backButton',()=>{
+ if(window.visualViewport&&window.visualViewport.scale>1.05){resetAppZoom();return;}
+ showExitConfirmation();
+}).catch(()=>{});
 let promptEvent;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvent=e;const b=document.querySelector('#installBtn');b.hidden=false;b.onclick=async()=>{await promptEvent.prompt();promptEvent=null;b.hidden=true;}});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(console.error));
