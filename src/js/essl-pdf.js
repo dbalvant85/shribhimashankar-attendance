@@ -100,11 +100,14 @@ export async function generateEsslMonthlyReport({month,year,company='all'}){
  const selected=company==='all'?allEmployees:allEmployees.filter(e=>String(e.Company)===COMPANIES[Number(company)]);
  if(!selected.length)throw new Error('निवडलेल्या Company साठी कर्मचारी उपलब्ध नाहीत.');
  const plan=buildCompanyReportPlan(selected),font=await out.embedFont(StandardFonts.Helvetica),bold=await out.embedFont(StandardFonts.HelveticaBold);
- const total=plan.length;
- for(let i=0;i<plan.length;i++){
-  const item=plan[i],isPrimary=item.company.toLowerCase().includes('prathamik'),sourceIndex=isPrimary?1:0;
+ const pageCounts=new Map();
+ for(const item of plan)pageCounts.set(item.company,(pageCounts.get(item.company)||0)+1);
+ const pageNumbers=new Map();
+ for(const item of plan){
+  const company=item.company,pageNo=(pageNumbers.get(company)||0)+1;pageNumbers.set(company,pageNo);
+  const sourceIndex=company.toLowerCase().includes('prathamik')?1:0;
   const [page]=await out.copyPages(source,[sourceIndex]);out.addPage(page);
-  drawReportPage(page,{...item,month,year,pageNo:i+1,totalPages:total,sourcePage:sourceIndex},font,bold);
+  drawReportPage(page,{...item,month,year,pageNo,totalPages:pageCounts.get(company),sourcePage:sourceIndex},font,bold);
  }
  return new Blob([await out.save()],{type:'application/pdf'});
 }
