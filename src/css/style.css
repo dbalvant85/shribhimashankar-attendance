@@ -152,3 +152,23 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .choice-btn,.cancel-choice{min-height:48px;border-radius:13px;padding:11px 14px;font-weight:800}
 .weekly-table th{vertical-align:top}
 @media(max-width:520px){.attendance-bulkbar{align-items:flex-start}.attendance-bulkbar .muted-text{width:100%}.attendance-check{min-width:100px}}
+
+
+/* Professional final pass: centered dialogs, balanced controls and dimensional icons */
+.attendance-action-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}
+.delete-day-btn{background:linear-gradient(145deg,#ffe4e6,#f5aeb8)!important;color:#8d2338!important;border-color:#efb0bb!important;box-shadow:0 5px 0 #9e3548,0 9px 15px rgba(80,20,35,.15)!important}
+.delete-day-btn[hidden]{display:none!important}
+.attendance-modal-backdrop{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:18px;background:rgba(12,28,47,.58);backdrop-filter:blur(14px) saturate(1.15)}
+.attendance-3d-modal{box-sizing:border-box;width:min(100%,430px);max-height:min(84dvh,720px);overflow:auto;margin:auto;padding:30px 22px 22px;text-align:center;border:2px solid rgba(255,255,255,.98);border-radius:26px;background:linear-gradient(150deg,#fff 0%,#f4f8fd 55%,#e8f0f9 100%);box-shadow:0 0 0 3px rgba(74,167,198,.22),0 9px 0 #173d61,0 24px 52px rgba(4,25,45,.34),inset 0 2px 0 #fff}
+.attendance-3d-modal .modal-icon{display:grid;place-items:center;width:54px;height:54px;margin:0 auto 12px;border-radius:17px;background:linear-gradient(145deg,#ffd879,#eaa52e);color:#53370c;font-size:27px;font-weight:900;box-shadow:0 5px 0 #98671d,0 10px 18px rgba(70,45,10,.18),inset 0 2px 3px rgba(255,255,255,.7)}
+.attendance-3d-modal h3{margin:8px 0 10px;font-size:clamp(18px,4.8vw,22px);line-height:1.3}
+.attendance-3d-modal .modal-question{margin:0 auto 14px;max-width:34ch;color:#50677d;line-height:1.55;font-size:14px}
+.attendance-3d-modal .modal-employee-list{text-align:left;overflow-wrap:anywhere}
+.attendance-3d-modal .modal-choice-buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 12px}
+.attendance-3d-modal .choice-btn{min-width:0;min-height:56px;border:1px solid rgba(255,255,255,.7);border-radius:14px;color:#fff;font-weight:850;font-size:15px}
+.attendance-3d-modal .absent-btn{background:linear-gradient(145deg,#ff8d91,#bd2944);box-shadow:0 6px 0 #7d1d32,0 10px 16px rgba(85,16,32,.2),inset 0 1px 0 rgba(255,255,255,.55)}
+.attendance-3d-modal .present-btn{background:linear-gradient(145deg,#4bd1a1,#13865e);box-shadow:0 6px 0 #0b543d,0 10px 16px rgba(12,67,49,.2),inset 0 1px 0 rgba(255,255,255,.55)}
+.attendance-3d-modal .cancel-choice{min-height:46px;border:1px solid #d7e3ef;border-radius:12px;background:linear-gradient(145deg,#fff,#e8eff7);color:#35536e;box-shadow:0 5px 0 #9aabba,0 8px 12px rgba(20,45,68,.12)}
+.feature-card span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:9px;border:1px solid rgba(255,255,255,.5);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(5,22,42,.18));box-shadow:0 4px 0 rgba(7,25,43,.38),0 7px 12px rgba(5,20,36,.2),inset 0 1px 0 rgba(255,255,255,.65);font-size:21px;text-shadow:0 2px 2px rgba(0,0,0,.3)}
+.main-content{padding-top:12px}
+@media(max-width:420px){.attendance-3d-modal{padding:25px 16px 18px}.attendance-3d-modal .modal-choice-buttons{gap:8px}.attendance-action-row>*{flex:1 1 auto}}
