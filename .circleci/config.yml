@@ -35,12 +35,11 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Select Java 17 when available
+          name: Verify Android build Java version
           command: |
-            if [ -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java ]; then
-              echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
-              echo 'export PATH=/usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH' >> "$BASH_ENV"
-            fi
+            java -version
+            echo "JAVA_HOME=$JAVA_HOME"
+            java -version 2>&1 | grep -E 'version "21\.' || { echo "Java 21 is required for this Android project"; exit 1; }
       - restore_cache:
           keys:
             - android-npm-v1-{{ checksum "package.json" }}
