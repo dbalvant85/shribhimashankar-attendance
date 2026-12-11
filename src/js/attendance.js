@@ -12,32 +12,64 @@ function modal(host,{title,body,details='',confirmText='Confirm & Save',onConfir
 export function renderAttendance(root){
  root.innerHTML='<h2 class="module-title">Daily Attendance</h2><label>दिनांक <input id="attDate" type="date" value="'+localDate()+'"></label><div class="attendance-bulkbar"><label class="select-all-control"><input type="checkbox" id="attSelectAll"> सर्व पात्र कर्मचारी निवडा — P</label><span class="muted-text">WO / CL / EL / H वगळून</span></div><div class="attendance-action-row"><button class="primary-btn" id="saveDay">Save / Validate</button><button class="small-action" id="editDay" type="button">Edit Saved Attendance</button><button class="small-action delete-day-btn" id="deleteDay" type="button">Delete Saved Attendance</button></div><div id="attRows"></div><div id="attMsg" class="inline-feedback" aria-live="polite"></div><div id="attendanceModalHost"></div>';
  let editMode=false;
- const draw=()=>{const d=root.querySelector('#attDate').value,emps=read('employees'),daily=read('daily',{}),day=daily[d]||{},cfg=configs();
-  root.querySelector('#attRows').innerHTML=emps.length?'<div class="table-wrap"><table class="employee-table"><thead><tr><th>Code</th><th>Name</th><th>Company</th><th>Attendance</th></tr></thead><tbody>'+emps.map(e=>{const code=String(e['Employee Code']),auto=configuredStatuses(e,d,cfg),saved=day[code]||'',status=auto[0]||saved,blocked=auto.length>0;return '<tr><td>'+esc(code)+'</td><td>'+esc(e['Employee Name'])+'</td><td>'+esc(e.Company)+'</td><td>'+(blocked?'<span class="status-pill status-'+auto[0].toLowerCase()+'">'+auto.join(' / ')+'</span>':(saved==='HP'||saved==='WOP'?'<span class="status-pill status-'+saved.toLowerCase()+'">'+saved+' — Special</span>':'<label class="attendance-check"><input type="checkbox" data-code="'+esc(code)+'" data-existing="'+esc(saved)+'" data-bulk="0" '+(saved==='P'?'checked':'')+' '+(saved&&!editMode?'disabled':'')+'><span>'+ (saved==='A'?'<b class="status-pill status-a">A — Absent</b>':saved==='P'?'<b class="status-pill status-p">P — Present</b>':'<span class="muted-text">निवडा = P</span>')+'</span></label>'))+'</td></tr>';}).join('')+'</tbody></table></div>':'<p>प्रथम कर्मचारी Import करा.</p>';
-  const selectAll=root.querySelector('#attSelectAll');if(selectAll){const eligible=()=>[...root.querySelectorAll('input[data-code]')].filter(x=>x.dataset.existing!=='A');const list=eligible();selectAll.checked=list.length>0&&list.every(x=>x.checked);selectAll.indeterminate=list.some(x=>x.checked)&&!selectAll.checked;selectAll.onchange=()=>{eligible().forEach(x=>{if(selectAll.checked){if(!x.dataset.existing&&!x.checked){x.checked=true;x.dataset.bulk='1';}}else if(x.dataset.bulk==='1'){x.checked=false;x.dataset.bulk='0';}const label=x.parentElement.querySelector('span');label.innerHTML=x.checked?'<b class="status-pill status-p">P — Present</b>':(x.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');});selectAll.indeterminate=false;};}
-  root.querySelectorAll('input[data-code]').forEach(ch=>ch.onchange=()=>{ch.dataset.bulk='0';const label=ch.parentElement.querySelector('span');label.innerHTML=ch.checked?'<b class="status-pill status-p">P — Present</b>':(ch.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');const all=root.querySelector('#attSelectAll'),eligible=[...root.querySelectorAll('input[data-code]')].filter(x=>x.dataset.existing!=='A');all.checked=eligible.length>0&&eligible.every(x=>x.checked);all.indeterminate=eligible.some(x=>x.checked)&&!all.checked;});
+ const host=()=>root.querySelector('#attendanceModalHost');
+ const draw=()=>{
+  const d=root.querySelector('#attDate').value,emps=read('employees'),daily=read('daily',{}),day=daily[d]||{},cfg=configs();
+  root.querySelector('#attRows').innerHTML=emps.length?'<div class="table-wrap"><table class="employee-table"><thead><tr><th>Code</th><th>Name</th><th>Company</th><th>Attendance</th></tr></thead><tbody>'+emps.map(e=>{
+   const code=String(e['Employee Code']),auto=configuredStatuses(e,d,cfg),saved=day[code]||'',blocked=auto.length>0;
+   return '<tr><td>'+esc(code)+'</td><td>'+esc(e['Employee Name'])+'</td><td>'+esc(e.Company)+'</td><td>'+(blocked?'<span class="status-pill status-'+auto[0].toLowerCase()+'">'+auto.join(' / ')+'</span>':(saved==='HP'||saved==='WOP'?'<span class="status-pill status-'+saved.toLowerCase()+'">'+saved+' — Special</span>':'<label class="attendance-check"><input type="checkbox" data-code="'+esc(code)+'" data-existing="'+esc(saved)+'" '+(saved==='P'?'checked':'')+' '+(saved&&!editMode?'disabled':'')+'><span>'+(saved==='A'?'<b class="status-pill status-a">A — Absent</b>':saved==='P'?'<b class="status-pill status-p">P — Present</b>':'<span class="muted-text">निवडा = P</span>')+'</span></label>'))+'</td></tr>';
+  }).join('')+'</tbody></table></div>':'<p>प्रथम कर्मचारी Import करा.</p>';
+  const all=root.querySelector('#attSelectAll');
+  const eligible=()=>[...root.querySelectorAll('input[data-code]')].filter(x=>!x.disabled);
+  const syncAll=()=>{const list=eligible();all.checked=list.length>0&&list.every(x=>x.checked);all.indeterminate=list.some(x=>x.checked)&&!all.checked;};
+  all.onchange=()=>{
+   eligible().forEach(x=>{
+    if(editMode){x.checked=all.checked;}
+    else if(all.checked&&!x.dataset.existing){x.checked=true;}
+    else if(!all.checked&&x.dataset.bulk==='1'){x.checked=false;}
+    x.dataset.bulk=all.checked?'1':'0';
+    const label=x.parentElement.querySelector('span');
+    label.innerHTML=x.checked?'<b class="status-pill status-p">P — Present</b>':(x.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');
+   });
+   all.indeterminate=false;
+  };
+  root.querySelectorAll('input[data-code]').forEach(ch=>ch.onchange=()=>{
+   ch.dataset.bulk='0';
+   const label=ch.parentElement.querySelector('span');
+   label.innerHTML=ch.checked?'<b class="status-pill status-p">P — Present</b>':(ch.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');
+   syncAll();
+  });
+  syncAll();
  };
  draw();
  const deleteDay=root.querySelector('#deleteDay'),editDay=root.querySelector('#editDay');
- const refreshDelete=()=>{const saved=read('daily',{})[root.querySelector('#attDate').value]||{},hasSaved=Object.keys(saved).length>0;deleteDay.hidden=!hasSaved;editDay.hidden=!hasSaved;editDay.textContent=editMode?'Editing — Save Changes':'Edit Saved Attendance';};
- editDay.onclick=()=>{editMode=!editMode;draw();refreshDelete();root.querySelector('#attMsg').textContent=editMode?'Edit Mode सुरू आहे. बदल करून Save / Validate दाबा.':'Edit Mode बंद केले.';};
- refreshDelete();
- root.querySelector('#attDate').onchange=()=>{editMode=false;draw();refreshDelete();};
+ const refreshActions=()=>{const saved=read('daily',{})[root.querySelector('#attDate').value]||{},hasSaved=Object.keys(saved).length>0;deleteDay.hidden=!hasSaved;editDay.hidden=!hasSaved;editDay.textContent=editMode?'Editing — Save Changes':'Edit Saved Attendance';};
+ editDay.onclick=()=>{editMode=!editMode;draw();refreshActions();root.querySelector('#attMsg').textContent=editMode?'Edit Mode सुरू आहे. बदल करून Save / Validate दाबा.':'Edit Mode बंद केले.';};
+ refreshActions();
+ root.querySelector('#attDate').onchange=()=>{editMode=false;host().replaceChildren();draw();refreshActions();};
  deleteDay.onclick=()=>{
   const date=root.querySelector('#attDate').value,db=read('daily',{}),saved=db[date]||{};
   if(!Object.keys(saved).length){root.querySelector('#attMsg').textContent='या दिनांकाची सेव्ह केलेली नोंद उपलब्ध नाही.';return;}
   const names=read('employees').filter(e=>Object.hasOwn(saved,String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' — '+esc(saved[String(e['Employee Code'])]));
-  modal(root.querySelector('#attendanceModalHost'),{title:'Daily Attendance Delete करायची?',body:date+' या दिवसाची संपूर्ण सेव्ह केलेली उपस्थिती कायमची काढली जाईल.',details:names.join('<br>'),confirmText:'होय, Delete करा',onConfirm:()=>{delete db[date];localStorage.setItem('attendance.daily',JSON.stringify(db));root.querySelector('#attendanceModalHost').replaceChildren();root.querySelector('#attMsg').textContent='त्या दिवसाची Attendance Delete झाली.';draw();refreshDelete();},onCancel:()=>root.querySelector('#attendanceModalHost').replaceChildren()});
+  modal(host(),{title:'Daily Attendance Delete करायची?',body:date+' या दिवसाची संपूर्ण सेव्ह केलेली उपस्थिती कायमची काढली जाईल.',details:names.join('<br>'),confirmText:'होय, Delete करा',onConfirm:()=>{delete db[date];localStorage.setItem('attendance.daily',JSON.stringify(db));host().replaceChildren();root.querySelector('#attMsg').textContent='त्या दिवसाची Attendance Delete झाली.';editMode=false;draw();refreshActions();},onCancel:()=>host().replaceChildren()});
  };
  root.querySelector('#saveDay').onclick=()=>{
   const d=root.querySelector('#attDate').value,emps=read('employees'),daily=read('daily',{}),day={...(daily[d]||{})},missing=[];
-  root.querySelectorAll('input[data-code]').forEach(ch=>{const code=ch.dataset.code;if(ch.checked)day[code]='P';else if(ch.dataset.existing==='A')day[code]='A';else{delete day[code];missing.push(code);}});
-  if(missing.length){const names=emps.filter(e=>missing.includes(String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' ('+esc(e['Employee Code'])+')');
-   root.querySelector('#attendanceModalHost').innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">!</div><h3>Attendance Confirmation</h3><p class="modal-question">'+missing.length+' कर्मचाऱ्यांची नोंद रिकामी आहे. कोणता Status द्यायचा?</p><div class="modal-employee-list">'+names.join('<br>')+'</div><div class="modal-choice-buttons"><button class="choice-btn absent-btn" id="markAbsent"><b>A</b><span>Absent</span></button><button class="choice-btn present-btn" id="markPresent"><b>P</b><span>Present</span></button></div><button class="cancel-choice" id="cancelAttendance">Cancel — परत जा</button></section></div>';
-   const save=choice=>{missing.forEach(c=>day[c]=choice);daily[d]=day;localStorage.setItem('attendance.daily',JSON.stringify(daily));root.querySelector('#attendanceModalHost').replaceChildren();root.querySelector('#attMsg').textContent='Attendance सुरक्षितपणे सेव्ह झाली.';editMode=false;draw();refreshDelete();};
-   root.querySelector('#markAbsent').onclick=()=>save('A');root.querySelector('#markPresent').onclick=()=>save('P');root.querySelector('#cancelAttendance').onclick=()=>root.querySelector('#attendanceModalHost').replaceChildren();return;
+  root.querySelectorAll('input[data-code]').forEach(ch=>{const code=ch.dataset.code;if(ch.checked)day[code]='P';else if(ch.dataset.existing==='A'&&!editMode)day[code]='A';else{delete day[code];missing.push(code);}});
+  const finalConfirm=()=>{
+   const summary=emps.filter(e=>Object.hasOwn(day,String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' — '+esc(day[String(e['Employee Code'])]));
+   modal(host(),{title:'Attendance Confirm & Save?',body:d+' या तारखेची उपस्थिती खालीलप्रमाणे सेव्ह करायची आहे. कृपया तपासून खात्री करा.',details:summary.join('<br>')||'कोणतीही मॅन्युअल नोंद नाही.',confirmText:'होय, Confirm & Save',onConfirm:()=>{
+    daily[d]=day;localStorage.setItem('attendance.daily',JSON.stringify(daily));host().replaceChildren();root.querySelector('#attMsg').textContent='Attendance सुरक्षितपणे सेव्ह झाली.';editMode=false;draw();refreshActions();
+   },onCancel:()=>host().replaceChildren()});
+  };
+  if(missing.length){
+   const names=emps.filter(e=>missing.includes(String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' ('+esc(e['Employee Code'])+')');
+   host().innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">!</div><h3>Attendance Validation</h3><p class="modal-question">'+missing.length+' कर्मचाऱ्यांची नोंद रिकामी आहे. त्यांना कोणता Status द्यायचा?</p><div class="modal-employee-list">'+names.join('<br>')+'</div><div class="modal-choice-buttons"><button class="choice-btn absent-btn" id="markAbsent"><b>A</b><span>Absent</span></button><button class="choice-btn present-btn" id="markPresent"><b>P</b><span>Present</span></button></div><button class="cancel-choice" id="cancelAttendance">Cancel — परत जा</button></section></div>';
+   const choose=status=>{missing.forEach(c=>day[c]=status);finalConfirm();};
+   host().querySelector('#markAbsent').onclick=()=>choose('A');host().querySelector('#markPresent').onclick=()=>choose('P');host().querySelector('#cancelAttendance').onclick=()=>host().replaceChildren();
+   return;
   }
-  daily[d]=day;localStorage.setItem('attendance.daily',JSON.stringify(daily));root.querySelector('#attMsg').textContent='Attendance सुरक्षितपणे सेव्ह झाली.';editMode=false;draw();refreshDelete();
+  finalConfirm();
  };
 }
 export function renderSpecialAttendance(root){
