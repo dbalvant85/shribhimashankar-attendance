@@ -5,16 +5,20 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   web-tests:
+    name: PWA tests and production build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm install --no-audit --no-fund
       - run: npm test
       - run: npm run build
@@ -22,25 +26,34 @@ jobs:
         with:
           name: biometric-attendance-pwa
           path: dist/
+          if-no-files-found: error
+
   android-debug:
+    name: Android debug APK
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+          cache: gradle
       - uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
-      - run: chmod +x android/gradlew
-      - run: cd android && ./gradlew --no-daemon assembleDebug
+      - run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: biometric-attendance-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
