@@ -6,6 +6,34 @@ import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
 
 const workspace=document.querySelector('#workspace');
+// Seed the November 2026 ESSL employee directory only on first launch.
+// Existing imported/edited employee data is never overwritten.
+const NOVEMBER_2026_EMPLOYEES=[
+{Sl:1,'Employee Code':'162196001','Employee Name':'Kokane Rajesh Chandrakant',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:2,'Employee Code':'162196002','Employee Name':'Gaikwad Satish Sonu',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:3,'Employee Code':'162196003','Employee Name':'More Sharad Laxman',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:4,'Employee Code':'162196004','Employee Name':'Dabhade Balvant Tryambak',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:5,'Employee Code':'162196005','Employee Name':'Chaure Kunal Vasant',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:6,'Employee Code':'162196006','Employee Name':'Gangurde Vilas Vasantrao',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:7,'Employee Code':'162196007','Employee Name':'Bhadane Prashant Arun',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:8,'Employee Code':'162196008','Employee Name':'Pawar Walmik Dharma',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:9,'Employee Code':'162196009','Employee Name':'Kakulate Gokul Barku',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:10,'Employee Code':'162196010','Employee Name':'Gangurde Anil Haribhau',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:11,'Employee Code':'162196011','Employee Name':'Smt.Deore Kalpana Vanaji',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:12,'Employee Code':'162196012','Employee Name':'Pimpalse Mahendra Dashrath',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade'},
+{Sl:1,'Employee Code':'163727001','Employee Name':'Bhadane Sahebrao Daga',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:2,'Employee Code':'163727002','Employee Name':'Pagar Bhushan Wamanrao',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:3,'Employee Code':'163727003','Employee Name':'Sangle Dinesh Shankar',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:4,'Employee Code':'163727004','Employee Name':'Smt.Deore Vaishali Nanaji',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:5,'Employee Code':'163727005','Employee Name':'Smt.Hebare Vijaya Dagduji',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:6,'Employee Code':'163727006','Employee Name':'Patil Tushar Tryambak',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:7,'Employee Code':'163727007','Employee Name':'Patil Vijay Shriram',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:8,'Employee Code':'163727008','Employee Name':'Gangurde Kailas Bhika',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:9,'Employee Code':'163727009','Employee Name':'Gaikwad Himmat Daga',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:10,'Employee Code':'163727010','Employee Name':'Smt.Gaikwad Mina Dharma',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'},
+{Sl:11,'Employee Code':'163727011','Employee Name':'Thakare Sachin Prabhakar',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'}
+];
+if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('attendance.employees',JSON.stringify(NOVEMBER_2026_EMPLOYEES));}
 const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
 document.querySelector('#totalEmployees').textContent=employees.length;
 const pages={
