@@ -1,31 +1,26 @@
 # Biometric Attendance
 
-A single-codebase attendance management application targeting both Progressive Web App (PWA) and Android.
+Single-codebase attendance management app for PWA and Android (Capacitor).
 
-## Project status
+## Repository foundation
+- App identity: **Biometric Attendance**.
+- PWA shell, responsive CSS, install prompt and offline service worker.
+- Employee Excel import validates the exact five approved columns: `Sl`, `Employee Code`, `Employee Name`, `Department`, `Company`.
+- Daily attendance entry does not silently convert missing entries to absent.
+- Weekly off, public holiday and CL/EL setup modules.
+- Company-wise pagination rule: first page up to 22 employee rows, continuation pages up to 23; companies never mix.
+- GitHub Actions workflow configured for Node tests, PWA build and Android debug APK artifact.
 
-Repository connected and initialized. Application implementation and cloud build configuration are the next steps.
+## Locked ESSL requirements
+The original ESSL Monthly Status Report (Basic Report) must remain A4 landscape and must not be redesigned. The supplied report template PDFs still need to be added to this repository and wired into the PDF generation module. PDF export is not enabled in this foundation commit.
 
-## Core requirements
+## Build
+GitHub Actions uses Node 22, runs `npm test`, builds the PWA and attempts a Capacitor Android debug build. Successful artifacts are uploaded to the workflow run.
 
-- Employee master and company-wise attendance management.
-- Weekly off, public holiday, and CL/EL leave setup.
-- Daily attendance entry with validation before finalization.
-- Monthly attendance reports exported as PDF.
-- Preserve the original ESSL Monthly Status Report (Basic Report) layout and A4 landscape geometry.
-- Company-wise pagination: first page up to 22 employee rows, continuation pages up to 23; omit unused employee rows on the final page.
-- Bulk employee import with columns: Sl, Employee Code, Employee Name, Department, Company.
-- PWA and Android APK built from one shared codebase using GitHub Actions.
-- Google sign-in and automatic cloud backup are planned; not yet implemented.
+## Not yet production-ready
+- ESSL PDF templates, pixel-level output comparison and PDF export.
+- Google sign-in, Drive OAuth and automatic backup/retry queue.
+- Final user-confirmed behavior for blank attendance on “Confirm & Continue”.
+- Physical Android testing and release signing.
 
-## Attendance codes
-
-P, A, L, H, HP, WO, WOP. CL and EL are entered as daily leave codes and summarized as L. Public holidays are H. Weekly offs are WO.
-
-## Important validation rule
-
-Unmarked eligible attendance must be shown for review before finalization. It must never be silently converted to absent.
-
-## Build status
-
-No APK or production PWA build has been verified yet.
+This repository is a development foundation, not a finished attendance product.
