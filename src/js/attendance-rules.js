@@ -20,7 +20,7 @@ export function reconcileAutoStatuses(daily,employees,oldConfigs,newConfigs,from
  const dates=Object.keys(result).filter(d=>d>=from&&d<=to);
  for(const date of dates){const day={...(result[date]||{})};let changed=false;
   for(const emp of employees){const code=String(emp['Employee Code']),oldS=configuredStatuses(emp,date,oldConfigs),newS=configuredStatuses(emp,date,newConfigs),oldAuto=oldS[0]||'',newAuto=newS[0]||'';
-   if(oldAuto!==newAuto){if(day[code]===oldAuto||day[code]==null||day[code]===''){if(newAuto)day[code]=newAuto;else delete day[code];changed=true;affected.push({date,employee:emp['Employee Name'],code,from:oldAuto||'रिकामी',to:newAuto||'रिकामी'});}}
+   if(oldAuto!==newAuto){if(newAuto){if(day[code]!==newAuto){day[code]=newAuto;changed=true;affected.push({date,employee:emp['Employee Name'],code,from:day[code]||oldAuto||'रिकामी',to:newAuto});}}else if(day[code]===oldAuto){delete day[code];changed=true;affected.push({date,employee:emp['Employee Name'],code,from:oldAuto,to:'रिकामी'});}}
   }
   if(changed)result[date]=day;
  }
