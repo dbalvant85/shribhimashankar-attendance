@@ -1,0 +1,6 @@
+{
+  "appId": "in.shribhimashankar.biometricattendance",
+  "appName": "Biometric Attendance",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
