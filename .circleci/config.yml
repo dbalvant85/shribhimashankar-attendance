@@ -1,0 +1,79 @@
+version: 2.1
+
+jobs:
+  pwa-test-build:
+    docker:
+      - image: cimg/node:22.14
+    resource_class: small
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "package.json" }}
+            - npm-v1-
+      - run:
+          name: Install dependencies
+          command: npm install --no-audit --no-fund
+      - save_cache:
+          key: npm-v1-{{ checksum "package.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Run automated tests
+          command: npm test
+      - run:
+          name: Build PWA
+          command: npm run build
+      - store_artifacts:
+          path: dist
+          destination: biometric-attendance-pwa
+
+  android-debug-apk:
+    docker:
+      - image: cimg/android:2026.11.1-node
+    resource_class: medium
+    steps:
+      - checkout
+      - run:
+          name: Select Java 17 when available
+          command: |
+            if [ -x /usr/lib/jvm/java-17-openjdk-amd64/bin/java ]; then
+              echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> "$BASH_ENV"
+              echo 'export PATH=/usr/lib/jvm/java-17-openjdk-amd64/bin:$PATH' >> "$BASH_ENV"
+            fi
+      - restore_cache:
+          keys:
+            - android-npm-v1-{{ checksum "package.json" }}
+            - android-npm-v1-
+      - run:
+          name: Install dependencies
+          command: npm install --no-audit --no-fund
+      - save_cache:
+          key: android-npm-v1-{{ checksum "package.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Build web assets
+          command: npm run build
+      - run:
+          name: Generate Capacitor Android project
+          command: |
+            if [ ! -d android ]; then
+              npx cap add android
+            fi
+            npx cap sync android
+      - run:
+          name: Assemble Android debug APK
+          command: |
+            cd android
+            chmod +x gradlew
+            ./gradlew --no-daemon --stacktrace assembleDebug
+      - store_artifacts:
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          destination: biometric-attendance-debug.apk
+
+workflows:
+  biometric-attendance:
+    jobs:
+      - pwa-test-build
+      - android-debug-apk
