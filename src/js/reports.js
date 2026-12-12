@@ -10,9 +10,9 @@ export { buildReportModel, paginateCompanyEmployees, ESSL_PAGE, ESSL_SUMMARY_ORD
 
 export function renderReports(root){
  const now=new Date(),employees=read('employees',[]),companies=[...new Set(employees.map(e=>e.Company).filter(Boolean))];
- root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2><p class="module-sub">मूळ ESSL A4 Landscape रचनेवर आधारित PDF रिपोर्ट.</p></div></div><div class="form-grid"><label>महिना<input id="reportMonth" type="month" value="'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'"></label><label>कंपनी<select id="reportCompany"><option value="all">सर्व कंपन्या</option>'+companies.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('')+'</select></label></div><div class="notice">PDF Export मूळ ESSL च्या A4 Landscape मोजमापांवर तयार होतो. कंपनीनुसार पान क्रमांक स्वतंत्र राहील.</div><div class="report-actions"><button class="primary-btn" id="reportCheck">रिपोर्ट डेटा तपासा</button><button class="primary-btn" id="downloadReport">PDF तयार करा / Download</button><button class="ghost-btn" id="shareReport">PDF Share करा</button></div><div id="reportResult" class="inline-feedback" aria-live="polite"></div><div id="reportDownload" class="inline-feedback"></div>';
+ root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2><p class="module-sub">मूळ ESSL A4 Landscape रचनेवर आधारित PDF रिपोर्ट.</p></div></div><div class="form-grid"><label>महिना<input id="reportMonth" type="month" value="'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'"></label><label>कंपनी<select id="reportCompany"><option value="all">सर्व कंपन्या</option>'+companies.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('')+'</select></label></div><div class="notice">PDF Export मूळ ESSL च्या A4 Landscape मोजमापांवर तयार होतो. कंपनीनुसार पान क्रमांक स्वतंत्र राहील.</div><div class="report-actions"><button class="primary-btn" id="reportCheck">रिपोर्ट डेटा तपासा</button><button class="primary-btn" id="downloadReport">PDF तयार करा / Download</button><button class="ghost-btn" id="previewReport" disabled>PDF Preview</button><button class="ghost-btn" id="shareReport">PDF Share करा</button></div><div id="reportResult" class="inline-feedback" aria-live="polite"></div><div id="reportDownload" class="inline-feedback"></div>';
  const monthInput=root.querySelector('#reportMonth'),companyInput=root.querySelector('#reportCompany'),result=root.querySelector('#reportResult'),download=root.querySelector('#reportDownload');
- let latestBlob=null,latestName='';
+ let latestBlob=null,latestName='',latestPreviewUrl=null;
  const getOptions=()=>{
   if(!monthInput.value)throw new Error('कृपया महिना निवडा.');
   const [year,month]=monthInput.value.split('-').map(Number);
@@ -31,11 +31,26 @@ export function renderReports(root){
    const {year,month,selected}=getOptions();
    latestBlob=await createEsslPdf({employees:selected,daily:read('daily',{}),year,month,printedOn:new Date(),configs:{weeklyOff:read('weeklyOff',[]),holidays:read('holidays',[]),leaves:read('leaves',[])},company:'all'});
    latestName=monthLabel(year,month)+' Biometric Report.pdf';
+   if(latestPreviewUrl)URL.revokeObjectURL(latestPreviewUrl);
+   latestPreviewUrl=URL.createObjectURL(latestBlob);
+   root.querySelector('#previewReport').disabled=false;
    const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();
    download.textContent='PDF तयार झाला: '+latestName+' · '+(latestBlob.size/1024).toFixed(1)+' KB';
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-  }catch(e){latestBlob=null;download.textContent='PDF तयार करता आला नाही: '+e.message;}
+  }catch(e){latestBlob=null;root.querySelector('#previewReport').disabled=true;download.textContent='PDF तयार करता आला नाही: '+e.message;}
   finally{button.disabled=false;}
+ };
+ root.querySelector('#previewReport').onclick=()=>{
+  if(!latestBlob||!latestPreviewUrl){download.textContent='आधी PDF तयार करा.';return;}
+  const dialog=document.createElement('section');
+  dialog.className='report-preview-backdrop';
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','ESSL PDF Preview');
+  dialog.innerHTML='<div class="report-preview-panel"><header class="report-preview-header"><strong>'+escapeHtml(latestName)+'</strong><div><button type="button" class="ghost-btn" data-print-preview>Print</button><button type="button" class="ghost-btn" data-close-preview>बंद करा</button></div></header><iframe title="ESSL Monthly Report PDF Preview"></iframe></div>';
+  dialog.querySelector('iframe').src=latestPreviewUrl;
+  dialog.querySelector('[data-close-preview]').onclick=()=>dialog.remove();
+  dialog.querySelector('[data-print-preview]').onclick=()=>{const frame=dialog.querySelector('iframe');try{frame.contentWindow.focus();frame.contentWindow.print();}catch(e){download.textContent='Preview मधून Print सुरू करता आला नाही: '+e.message;}};
+  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove();});
+  root.append(dialog);
  };
  root.querySelector('#shareReport').onclick=async()=>{
   if(!latestBlob){download.textContent='आधी PDF तयार करा.';return;}
