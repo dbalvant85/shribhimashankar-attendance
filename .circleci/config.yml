@@ -118,7 +118,7 @@ jobs:
               @Override public void IHaveModifiedTheMainActivityForTheUseWithSocialLoginPlugin() {}
               @Override protected void onCreate(Bundle savedInstanceState) { super.onCreate(savedInstanceState); }
             }
-          JAVA
+            JAVA
             node scripts/generate-android-icons.mjs
       - run:
           name: Assemble Android debug APK
