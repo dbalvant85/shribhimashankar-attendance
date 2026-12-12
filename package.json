@@ -20,7 +20,8 @@
     "xlsx": "^0.18.5",
     "@capacitor/app": "^7.1.0",
     "@capacitor/filesystem": "^7.1.4",
-    "@capacitor/share": "^7.0.2"
+    "@capacitor/share": "^7.0.2",
+    "pdfjs-dist": "^4.10.38"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
