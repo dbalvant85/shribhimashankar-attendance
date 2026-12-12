@@ -92,7 +92,14 @@ function showExitConfirmation(){
  host.addEventListener('click',e=>{if(e.target===host)host.remove();});
  host.querySelector('[data-exit-cancel]').focus();
 }
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openScreen(b.dataset.page)));
+// Delegated navigation keeps dashboard feature buttons active after dashboard markup updates.
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button[data-page]');
+ if(!button)return;
+ event.preventDefault();
+ const key=button.dataset.page;
+ try{openScreen(key);}catch(error){console.error('Feature navigation failed:',error);const host=document.querySelector('#app');if(host){const msg=document.createElement('p');msg.className='notice';msg.textContent='हे मॉड्यूल उघडताना त्रुटी आली: '+(error?.message||'Unknown error');host.prepend(msg);}}
+});
 window.addEventListener('popstate',()=>{if(activeScreen)closeScreen();});
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
 function resetAppZoom(){
