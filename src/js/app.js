@@ -37,16 +37,45 @@ if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('at
 const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
 document.querySelector('#totalEmployees').textContent=employees.length;
 const pages={
- employees:()=>renderEmployees(workspace),
- attendance:()=>renderAttendance(workspace),
- special:()=>renderSpecialAttendance(workspace),
- weekly:()=>renderSetup(workspace,'weekly'),
- holidays:()=>renderSetup(workspace,'holidays'),
- leaves:()=>renderSetup(workspace,'leaves'),
- reports:()=>renderReports(workspace),
- backup:()=>renderBackup(workspace),
- settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
+ employees:['Employee Master',renderEmployees],
+ attendance:['Daily Attendance',renderAttendance],
+ special:['HP / WOP Entry',renderSpecialAttendance],
+ weekly:['Weekly Off',root=>renderSetup(root,'weekly')],
+ holidays:['Public Holiday',root=>renderSetup(root,'holidays')],
+ leaves:['Leave Entry',root=>renderSetup(root,'leaves')],
+ reports:['Monthly Reports',renderReports],
+ backup:['Google Backup',renderBackup],
+ settings:['Settings',renderSettings]
 };
+let activeScreen=null;
+let screenHost=null;
+function closeScreen(){
+ if(!activeScreen)return;
+ screenHost?.remove();screenHost=null;activeScreen=null;
+ document.querySelector('.app-shell')?.classList.remove('app-shell--screen-open');
+}
+function openScreen(key){
+ const entry=pages[key];if(!entry)return;
+ closeScreen();
+ activeScreen=key;
+ const shell=document.querySelector('.app-shell');
+ shell?.classList.add('app-shell--screen-open');
+ screenHost=document.createElement('section');
+ screenHost.className='feature-screen';
+ screenHost.setAttribute('role','region');
+ screenHost.setAttribute('aria-label',entry[0]);
+ screenHost.innerHTML='<header class="feature-screen-header"><button type="button" class="screen-back" aria-label="मागे जा">←</button><div><small>BIOMETRIC ATTENDANCE</small><h1>'+entry[0]+'</h1></div></header><main class="feature-screen-content" id="featureScreenContent"></main>';
+ document.body.append(screenHost);
+ screenHost.querySelector('.screen-back').addEventListener('click',closeScreen);
+ entry[1](screenHost.querySelector('#featureScreenContent'));
+ window.history.pushState({featureScreen:key},'','#'+key);
+}
+function renderSettings(root){
+ const saved=localStorage.getItem('attendance.firebaseConfig')||'';
+ root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">APP CONFIGURATION</span><h2 class="module-title">Settings</h2><p class="module-sub">Google Login आणि Drive Backup साठी Firebase Web Configuration सेट करा.</p></div></div><section class="backup-card"><h3>Firebase Web Configuration</h3><p>Firebase Console → Project settings → Your apps → Web app मधील config JSON येथे paste करा. हा config secret नसतो; Firebase Security Rules योग्य असणे आवश्यक आहे.</p><textarea id="firebaseConfig" rows="8" spellcheck="false" placeholder="{ apiKey, authDomain, projectId, appId }"></textarea><button class="primary-btn" id="saveFirebaseConfig">Configuration Save करा</button><span id="firebaseConfigMsg" class="inline-feedback" role="status"></span></section><div class="notice">Google Sign-in साठी Firebase Authentication मध्ये Google provider Enable करा आणि PWA/Android app domains अधिकृत करा. Drive API देखील Google Cloud Console मध्ये Enable असणे आवश्यक आहे.</div><div class="notice">ESSL Print Layout Lock कायम आहे. या Settings मुळे PDF Renderer बदलत नाही.</div>';
+ root.querySelector('#firebaseConfig').value=saved;
+ root.querySelector('#saveFirebaseConfig').onclick=()=>{const msg=root.querySelector('#firebaseConfigMsg');try{const config=JSON.parse(root.querySelector('#firebaseConfig').value);if(!config.apiKey||!config.authDomain||!config.projectId||!config.appId)throw new Error('apiKey, authDomain, projectId आणि appId आवश्यक आहेत.');localStorage.setItem('attendance.firebaseConfig',JSON.stringify(config));msg.textContent='Firebase Configuration सेव्ह झाली. आता Google Backup स्क्रीनवर Login करा.';}catch(e){msg.textContent='Configuration तपासा: '+e.message;}};
+}
 function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
@@ -61,7 +90,8 @@ function showExitConfirmation(){
  host.addEventListener('click',e=>{if(e.target===host)host.remove();});
  host.querySelector('[data-exit-cancel]').focus();
 }
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>pages[b.dataset.page]?.()));
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openScreen(b.dataset.page)));
+window.addEventListener('popstate',()=>{if(activeScreen)closeScreen();});
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
 function resetAppZoom(){
  const meta=document.querySelector('meta[name="viewport"]');
@@ -71,6 +101,7 @@ function resetAppZoom(){
  requestAnimationFrame(()=>meta.setAttribute('content',original));
 }
 CapacitorApp.addListener('backButton',()=>{
+ if(activeScreen){closeScreen();return;}
  if(window.visualViewport&&window.visualViewport.scale>1.05){resetAppZoom();return;}
  showExitConfirmation();
 }).catch(()=>{});
