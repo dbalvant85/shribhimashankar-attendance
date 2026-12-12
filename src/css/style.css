@@ -184,7 +184,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 /* Full-screen feature navigation and approved Biometric Attendance branding */
 .brand-mark{width:52px;height:52px;padding:0;overflow:hidden;background:transparent;border-radius:15px;box-shadow:0 4px 0 rgba(13,41,69,.22),0 8px 14px rgba(13,41,69,.16)}
 .brand-mark img{display:block;width:100%;height:100%;object-fit:cover}
-.feature-card[data-page="settings"]{grid-column:1/-1}
+.feature-card[data-page="settings"]{grid-column:auto}
 .feature-screen{position:fixed;z-index:10050;inset:0;display:flex;flex-direction:column;background:linear-gradient(145deg,#f7f9fd,#e9eff8 58%,#f5f7fc);overflow:hidden}
 .feature-screen-header{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;background:linear-gradient(120deg,#173b63,#285b88);color:#fff;box-shadow:0 5px 0 rgba(13,41,69,.2),0 9px 20px rgba(20,53,83,.18)}
 .feature-screen-header h1{margin:2px 0 0;font-size:19px;line-height:1.25}
