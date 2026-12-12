@@ -172,3 +172,20 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .feature-card span{display:grid;place-items:center;width:36px;height:36px;margin-bottom:9px;border:1px solid rgba(255,255,255,.5);border-radius:12px;background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(5,22,42,.18));box-shadow:0 4px 0 rgba(7,25,43,.38),0 7px 12px rgba(5,20,36,.2),inset 0 1px 0 rgba(255,255,255,.65);font-size:21px;text-shadow:0 2px 2px rgba(0,0,0,.3)}
 .main-content{padding-top:12px}
 @media(max-width:420px){.attendance-3d-modal{padding:25px 16px 18px}.attendance-3d-modal .modal-choice-buttons{gap:8px}.attendance-action-row>*{flex:1 1 auto}}
+
+/* Saved PDF reports archive */
+.reports-toolbar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0;padding:13px;border:1px solid #dce7f1;border-radius:15px;background:linear-gradient(145deg,#fff,#edf4fb);box-shadow:0 4px 0 #dce5ee}
+.reports-toolbar label{display:grid;gap:6px;margin:0;color:#35546f;font-size:12px;font-weight:750}
+.reports-cloud-note{display:grid;gap:5px;margin:12px 0;padding:13px 15px;border:1px solid #d7e5ef;border-radius:13px;background:linear-gradient(145deg,#eaf6fb,#fff);color:#315b78;font-size:12px;line-height:1.5}
+.reports-cloud-note span{color:#61788d}
+.reports-list{display:grid;gap:10px;margin-top:14px}
+.reports-empty{padding:25px 14px;text-align:center;border:1px dashed #b9cad9;border-radius:14px;color:#71869b;background:rgba(255,255,255,.65);font-size:13px}
+.report-entry{display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;padding:13px;border:1px solid #dce7f1;border-radius:15px;background:linear-gradient(145deg,#fff,#f1f6fb);box-shadow:0 4px 0 #dce5ee,0 7px 13px rgba(20,53,83,.06)}
+.report-file-icon{display:grid;place-items:center;width:40px;height:46px;border-radius:10px;background:linear-gradient(145deg,#ffaaa9,#e55c68);color:#fff;font-size:11px;font-weight:900;box-shadow:0 4px 0 #a63c4a}
+.report-entry-info{display:grid;gap:4px;min-width:0}
+.report-entry-info strong{color:#244766;font-size:13px;overflow-wrap:anywhere}
+.report-entry-info small{color:#71869b;font-size:10px;overflow-wrap:anywhere}
+.report-sync-state{color:#9a6a20;font-size:10px;font-weight:800}
+.report-entry-actions{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap}
+.report-entry-actions .small-action{flex:1 1 auto}
+@media(max-width:560px){.reports-toolbar{grid-template-columns:1fr 1fr}.reports-toolbar label:last-child{grid-column:1/-1}.report-entry-actions .small-action{min-width:calc(50% - 7px)}}
