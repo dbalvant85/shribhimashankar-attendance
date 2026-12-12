@@ -30,7 +30,7 @@ export function renderReports(root){
   try{
    const {year,month,selected}=getOptions();
    latestBlob=await createEsslPdf({employees:selected,daily:read('daily',{}),year,month,printedOn:new Date(),configs:{weeklyOff:read('weeklyOff',[]),holidays:read('holidays',[]),leaves:read('leaves',[])},company:'all'});
-   latestName='ESSL_Monthly_Report_'+year+'_'+String(month+1).padStart(2,'0')+'.pdf';
+   latestName=monthLabel(year,month)+' Biometric Report.pdf';
    const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();
    download.textContent='PDF तयार झाला: '+latestName+' · '+(latestBlob.size/1024).toFixed(1)+' KB';
    setTimeout(()=>URL.revokeObjectURL(url),60000);
@@ -44,11 +44,11 @@ export function renderReports(root){
    if(Capacitor.isNativePlatform()){
     const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(latestBlob);});
     const saved=await Filesystem.writeFile({path:latestName,data:base64,directory:Directory.Cache});
-    await Share.share({title:'ESSL Monthly Report',text:'ESSL Monthly Attendance Report',files:[saved.uri],dialogTitle:'PDF Share करा'});
+    await Share.share({title:latestName.replace(/\.pdf$/i,''),text:latestName.replace(/\.pdf$/i,''),files:[saved.uri],dialogTitle:'PDF Share करा'});
     download.textContent='PDF Share शीट उघडली.';
    }else{
     const file=new File([latestBlob],latestName,{type:'application/pdf'});
-    if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:'ESSL Monthly Report'});download.textContent='PDF Share शीट उघडली.';}
+    if(navigator.canShare?.({files:[file]})&&navigator.share){await navigator.share({files:[file],title:latestName.replace(/\.pdf$/i,'')});download.textContent='PDF Share शीट उघडली.';}
     else{const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);download.textContent='या Browser मध्ये File Share उपलब्ध नाही; PDF Download केला.';}
    }
   }catch(e){if(e.name!=='AbortError')download.textContent='Share करता आले नाही: '+e.message;}
