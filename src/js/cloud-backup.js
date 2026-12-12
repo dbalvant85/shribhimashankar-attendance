@@ -52,3 +52,31 @@ export function enableAutomaticBackupListener(){
 }
 export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
 export function currentGoogleUser(){return authUser?{name:authUser.displayName,email:authUser.email}:null;}
+
+const REPORTS_FOLDER='Reports';
+async function findDriveItem(query){
+ const response=await fetch('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(query)+'&fields=files(id,name,mimeType,modifiedTime)&spaces=drive',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok)throw new Error('Google Drive शोध अयशस्वी ('+response.status+').');
+ const data=await response.json();return data.files?.[0]||null;
+}
+export async function ensureReportsFolder(){
+ let folder=await findDriveItem("name='"+REPORTS_FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+ if(folder)return folder;
+ const response=await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name,mimeType',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({name:REPORTS_FOLDER,mimeType:'application/vnd.google-apps.folder',appProperties:{app:'biometric-attendance',kind:'monthly-reports'}})});
+ if(!response.ok)throw new Error('Reports folder तयार करता आली नाही ('+response.status+').');
+ return await response.json();
+}
+export async function saveReportToDrive(blob,fileName){
+ if(!(blob instanceof Blob)||blob.type!=='application/pdf')throw new Error('वैध PDF रिपोर्ट उपलब्ध नाही.');
+ const folder=await ensureReportsFolder();
+ const existing=await findDriveItem("name='"+String(fileName).replace(/'/g,"\\\\'")+"' and '"+folder.id+"' in parents and trashed=false");
+ const metadata={name:fileName,mimeType:'application/pdf',parents:existing?undefined:[folder.id],appProperties:{app:'biometric-attendance',kind:'monthly-report'}};
+ const boundary='biometric_report_boundary';
+ const bytes=new Uint8Array(await blob.arrayBuffer());
+ let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+ const body='--'+boundary+'\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n'+JSON.stringify(metadata)+'\\r\\n--'+boundary+'\\r\\nContent-Type: application/pdf\\r\\nContent-Transfer-Encoding: base64\\r\\n\\r\\n'+btoa(binary)+'\\r\\n--'+boundary+'--';
+ const url=existing?'https://www.googleapis.com/upload/drive/v3/files/'+existing.id+'?uploadType=multipart':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+ const response=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'multipart/related; boundary='+boundary},body});
+ if(!response.ok)throw new Error('PDF Reports folder मध्ये सेव्ह करता आला नाही ('+response.status+').');
+ return await response.json();
+}
