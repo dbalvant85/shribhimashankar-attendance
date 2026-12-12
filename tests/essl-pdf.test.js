@@ -1,4 +1,7 @@
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { createEsslPdf, buildReportModel, splitEmployeeName } from '../src/js/essl-pdf.js';
@@ -37,4 +40,12 @@ test('long employee names stay within the original two-line name cell',async()=>
   assert.ok(lines.length<=2);
   for(const line of lines)assert.ok(font.widthOfTextAtSize(line,6.5)<=68);
  }
+});
+
+test('approved ESSL renderer is locked against routine feature changes',()=>{
+ const rendererPath=fileURLToPath(new URL('../src/js/essl-pdf.js',import.meta.url));
+ const source=readFileSync(rendererPath);
+ const gitBlob=createHash('sha1').update(Buffer.concat([Buffer.from('blob '+source.length+'\\0'),source])).digest('hex');
+ assert.equal(gitBlob,'161863692a03098ca1e09f23aa21b510f8c88480',
+  'ESSL renderer changed. Do not update the lock without explicit owner approval and visual regression review.');
 });
