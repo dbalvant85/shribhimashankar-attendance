@@ -4,7 +4,7 @@ import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { googleDriveLogin, saveReportToDrive } from './cloud-backup.js';
+import { googleDriveLogin, saveReportToDrive, currentGoogleUser } from './cloud-backup.js';
 
 GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
 
@@ -84,7 +84,7 @@ export function renderReports(root){
   if(!latestBlob){download.textContent='आधी PDF तयार करा.';return;}
   const button=root.querySelector('#saveDriveReport');button.disabled=true;download.textContent='Google Drive Login तपासत आहे…';
   try{
-   const account=await googleDriveLogin();
+   const account=currentGoogleUser()||await googleDriveLogin();
    download.textContent=account.email+' · Reports folder मध्ये PDF सेव्ह होत आहे…';
    const saved=await saveReportToDrive(latestBlob,latestName);
    download.textContent='Google Drive / Reports मध्ये सेव्ह झाले: '+(saved.name||latestName);
