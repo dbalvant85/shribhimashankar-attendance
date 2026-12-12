@@ -11,8 +11,7 @@ function modal(host,{title,body,details='',confirmText='Confirm & Save',onConfir
 }
 export function renderAttendance(root){
  const today=new Date(),monthKey=()=>root.querySelector('#attMonth').value;
- const fmtMonth=d=>d.toISOString().slice(0,7);
- const currentMonth=fmtMonth(new Date(today.getFullYear(),today.getMonth(),1));
+ const currentMonth=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
  root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">MONTHLY ATTENDANCE</span><h2 class="module-title">Daily Attendance</h2><p class="module-sub">महिन्याच्या सर्व तारखांसाठी एका Grid मधून उपस्थिती भरा.</p></div><span class="module-count">'+read('employees').length+' कर्मचारी</span></div><div class="monthly-attendance-toolbar"><label>महिना निवडा<input id="attMonth" type="month" value="'+currentMonth+'"></label><label class="supreme-check"><input type="checkbox" id="attSupreme"> <span><strong>SUPREME SELECT ALL</strong><small>संपूर्ण महिन्याचे रिकामे कामाचे दिवस — P</small></span></label></div><div class="monthly-attendance-note">आधीची Attendance सुरक्षित राहील. WO / CL / EL / H / HP / WOP वगळले जातील.</div><div class="monthly-attendance-actions"><button class="primary-btn" id="saveMonth">Save Monthly Attendance</button><button class="small-action" id="toggleMonthEdit">Edit Saved Attendance</button><button class="small-action delete-day-btn" id="clearMonth">Delete Selected / Clear</button></div><div class="monthly-grid-scroll" id="monthlyGrid"></div><div id="monthMsg" class="inline-feedback" aria-live="polite"></div>';
  let editMode=false,pending={};
  const daysInMonth=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate();};
@@ -21,7 +20,6 @@ export function renderAttendance(root){
  const isManual=s=>s==='P'||s==='A';
  const statusHTML=(s,auto)=>{if(auto.length)return '<span class="grid-status status-'+auto[0].toLowerCase()+'">'+esc(auto.join('/'))+'</span>';if(s==='P')return '<span class="grid-status status-p">P</span>';if(s==='A')return '<span class="grid-status status-a">A</span>';if(s==='HP'||s==='WOP')return '<span class="grid-status status-'+s.toLowerCase()+'">'+esc(s)+'</span>';return '<span class="grid-empty">—</span>';};
  const cloneMonth=m=>{const db=read('daily',{}),out={};for(let n=1;n<=daysInMonth(m);n++){const d=dateKey(m,n);out[d]={...(db[d]||{})};}return out;};
- const configsNow=configs();
  const employees=read('employees');
  const refresh=()=>{
   const m=monthKey(),days=daysInMonth(m),cfg=configs(),grid=root.querySelector('#monthlyGrid');
