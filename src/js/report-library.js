@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
-import { googleDriveLogin, saveReportToDrive, currentGoogleUser } from './cloud-backup.js';
+import { googleDriveLogin, saveReportToDrive, currentGoogleUser, listDriveReports, downloadDriveReport } from './cloud-backup.js';
 
 const DB_NAME='BiometricAttendanceReportLibrary',STORE='reports',DB_VERSION=1;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -25,12 +25,31 @@ export async function markReportDriveSaved(id,drive){
  row.driveStatus='saved';row.driveFileId=drive?.id||'';row.driveSavedAt=new Date().toISOString();
  await request('readwrite',s=>s.put(row));
 }
+async function importDriveArchive(){
+ const remote=await listDriveReports(),local=await listLocalReports(),known=new Set(local.map(r=>r.driveFileId).filter(Boolean));let imported=0;
+ const monthNames=['january','february','march','april','may','june','july','august','september','october','november','december'];
+ for(const file of remote){
+  if(known.has(file.id))continue;
+  const match=file.name.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(20\\d{2})/i);
+  const monthIndex=match?monthNames.indexOf(match[1].toLowerCase()): -1,year=match?match[2]:'0000';
+  const monthKey=monthIndex>=0?year+'-'+String(monthIndex+1).padStart(2,'0'):'0000-00';
+  const versionMatch=file.name.match(/\\bv(\\d+)\\.pdf$/i);
+  const blob=await downloadDriveReport(file.id);
+  if(blob.type!=='application/pdf')continue;
+  const id='drive-'+file.id;
+  await request('readwrite',store=>store.add({id,fileName:file.name,baseName:file.name,monthKey,monthLabel:match?match[1]+' '+year:'Google Drive Archive',companyKey:'drive-archive',companyLabel:'Google Drive Archive',version:versionMatch?Number(versionMatch[1]):1,generatedAt:file.modifiedTime||new Date().toISOString(),size:Number(file.size)||blob.size,mimeType:'application/pdf',blob,driveStatus:'saved',driveFileId:file.id,driveSavedAt:file.modifiedTime||''}));
+  known.add(file.id);imported++;
+ }
+ return imported;
+}
 export async function syncPendingReports(onProgress=()=>{}){
- let account=currentGoogleUser();if(!account)account=await googleDriveLogin();
+ const pendingBefore=(await listLocalReports()).filter(r=>r.driveStatus!=='saved');
+ let account=currentGoogleUser();if(!account&&(pendingBefore.length||true))account=await googleDriveLogin();
+ const imported=await importDriveArchive();
  const rows=(await listLocalReports()).filter(r=>r.driveStatus!=='saved');
  let done=0;
  for(const row of rows){onProgress(row,done,rows.length);const saved=await saveReportToDrive(row.blob,row.fileName);await markReportDriveSaved(row.id,saved);done++;}
- return {email:account.email,count:done};
+ return {email:account.email,count:done,imported};
 }
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
 export function renderReportLibrary(root){
@@ -60,7 +79,7 @@ export function renderReportLibrary(root){
  };
  root.querySelector('#syncLibrary').onclick=async()=>{
   const b=root.querySelector('#syncLibrary');b.disabled=true;status.textContent='Google Login / Drive Sync सुरू आहे…';
-  try{const result=await syncPendingReports((r,done,total)=>{status.textContent='Sync: '+r.fileName+' ('+(done+1)+'/'+total+')';});status.textContent=result.count+' Reports Google Drive मध्ये Sync झाले. Account: '+result.email;await refresh();}
+  try{const result=await syncPendingReports((r,done,total)=>{status.textContent='Sync: '+r.fileName+' ('+(done+1)+'/'+total+')';});status.textContent=result.imported+' जुने Reports Import झाले; '+result.count+' नवीन Reports Drive मध्ये Sync झाले. Account: '+result.email;await refresh();}
   catch(e){status.textContent='Drive Sync अयशस्वी: '+e.message;}
   finally{b.disabled=false;}
  };
