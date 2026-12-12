@@ -15,7 +15,7 @@ export async function saveLocalReport(blob,meta){
  const rows=await listLocalReports(),same=rows.filter(r=>r.monthKey===meta.monthKey&&r.companyKey===meta.companyKey);
  const version=same.reduce((n,r)=>Math.max(n,Number(r.version)||1),0)+1;
  const base=meta.baseName.replace(/\.pdf$/i,'');
- const fileName=version===1?base+'.pdf':base+' v'+version+'.pdf';
+ const fileName=base+' v'+version+'.pdf';
  const id=(globalThis.crypto?.randomUUID?.()||('r'+Date.now()+'-'+Math.random().toString(36).slice(2)));
  const record={id,fileName,baseName:meta.baseName,monthKey:meta.monthKey,monthLabel:meta.monthLabel,companyKey:meta.companyKey,companyLabel:meta.companyLabel,version,generatedAt:new Date().toISOString(),size:blob.size,mimeType:'application/pdf',blob,driveStatus:'pending',driveFileId:''};
  await request('readwrite',s=>s.add(record));return record;
