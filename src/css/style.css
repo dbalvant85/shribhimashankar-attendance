@@ -329,3 +329,17 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 
 .grid-absent{display:block;width:20px;height:18px;margin:3px auto 0;padding:0;border:1px solid #efb2bb;border-radius:5px;background:linear-gradient(145deg,#ffe1e4,#f4aeb8);color:#922b3d;font-size:10px;font-weight:900;line-height:16px}
 .grid-clear{z-index:2}
+
+
+/* Employee Master manual entry */
+.employee-manual-card{margin:16px 0;padding:18px;border:1px solid #d8e4ee;border-radius:22px;background:linear-gradient(150deg,#fff,#f1f7fc);box-shadow:0 8px 20px rgba(28,65,94,.09)}
+.employee-form-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.employee-form-heading h3{margin:0;color:#244760;font-size:19px}
+.employee-form-heading>span{padding:5px 9px;border-radius:20px;background:#e1f5fa;color:#167b98;font-size:10px;font-weight:900;letter-spacing:.7px}
+.employee-manual-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.employee-manual-grid label{display:flex;flex-direction:column;gap:6px;color:#35556e;font-size:13px;font-weight:800}
+.employee-manual-grid input{box-sizing:border-box;width:100%;min-height:46px;padding:10px 12px;border:1px solid #cbd9e5;border-radius:12px;background:#fff;color:#203d55;font:inherit;font-weight:500;outline:none}
+.employee-manual-grid input:focus{border-color:#269bb2;box-shadow:0 0 0 3px rgba(38,155,178,.13)}
+.employee-manual-card>.primary-btn{min-width:180px}
+.employee-manual-card .inline-feedback{display:block;margin-top:9px;color:#28765d;font-weight:700}
+@media(max-width:520px){.employee-manual-grid{grid-template-columns:1fr}.employee-form-heading h3{font-size:17px}.employee-manual-card{padding:15px}}
