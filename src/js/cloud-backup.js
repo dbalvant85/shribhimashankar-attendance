@@ -4,7 +4,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
 let accessToken=null,expiresAt=0,backupTimer=null,authUser=null;
-let appInstance=null,auth=null;
+let appInstance=null,auth=null,autoListenerEnabled=false;
 const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||'null');
 function requireConfig(){const c=config();if(!c?.apiKey||!c?.authDomain||!c?.projectId||!c?.appId)throw new Error('Settings मध्ये Firebase Web Configuration आधी सेव्ह करा.');return c;}
 function getAuthInstance(){const c=requireConfig();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
@@ -46,6 +46,8 @@ export function scheduleDriveBackup(){
  clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);
 }
 export function enableAutomaticBackupListener(){
+ if(autoListenerEnabled)return;
+ autoListenerEnabled=true;
  window.addEventListener('attendance:data-changed',scheduleDriveBackup);
 }
 export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
