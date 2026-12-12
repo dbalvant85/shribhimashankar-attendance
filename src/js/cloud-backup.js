@@ -92,6 +92,18 @@ export async function ensureReportsFolder(){
  if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('Reports folder तयार करता आली नाही ('+response.status+'): '+(detail||response.statusText));}
  return await response.json();
 }
+export async function listDriveReports(){
+ const folder=await ensureReportsFolder();
+ const query=encodeURIComponent("'"+folder.id+"' in parents and mimeType='application/pdf' and trashed=false");
+ const response=await fetch('https://www.googleapis.com/drive/v3/files?q='+query+'&fields=files(id,name,mimeType,size,modifiedTime)&pageSize=100&orderBy=name',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('Drive Reports यादी मिळाली नाही ('+response.status+'): '+(detail||response.statusText));}
+ const data=await response.json();return data.files||[];
+}
+export async function downloadDriveReport(fileId){
+ const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?alt=media',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok)throw new Error('Drive PDF डाउनलोड अयशस्वी ('+response.status+').');
+ return await response.blob();
+}
 export async function saveReportToDrive(blob,fileName){
  if(!(blob instanceof Blob)||blob.type!=='application/pdf')throw new Error('वैध PDF रिपोर्ट उपलब्ध नाही.');
  const folder=await ensureReportsFolder();
