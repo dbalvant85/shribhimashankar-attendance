@@ -31,12 +31,12 @@ function drawHeader(page,{company,department,year,month,printedOn,pageNo,company
   const shift=companyIndex===0?0:-9.0;
   drawText(page,bold,'Monthly Status Report (Basic Report)',417.6,4.8,12,300,'center');
   const start=new Date(year,month,1),end=new Date(year,month+1,0);
-  drawText(page,font,fmtDate(start)+' To '+fmtDate(end),417.6,31.9,10,250,'center');
+  drawText(page,font,fmtDate(start)+'  To  '+fmtDate(end),417.6,31.9,10,250,'center');
   drawText(page,bold,'Company:',5.6,58.9,10);
   const [companyLine1,companyLine2]=splitCompanyName(company);
   drawText(page,font,companyLine1,68.6,58.85,10);
   drawText(page,font,companyLine2,68.6,70.35,10);
-  const stamp=printedOn.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).replace(',','');
+  const stamp=printedOn.toLocaleString('en-US',{month:'short'})+' '+pad(printedOn.getDate())+' '+printedOn.getFullYear()+' '+pad(printedOn.getHours())+':'+pad(printedOn.getMinutes());
   drawText(page,font,'Printed On : '+stamp,694.015,58.925,9);
   drawText(page,bold,'Department',5.6,104+shift,8);
   drawText(page,font,department||'',55,104+shift,8);
