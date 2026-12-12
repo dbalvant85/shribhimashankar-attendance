@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "657485413568-0rf8ik3ombni6v26togms0sjhnradjik.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "in.shribhimashankar.biometricattendance",
+            "certificate_hash": "bad162b2d8da8cb76fec385ed7f3c035811473a6"
+          }
+        },
+        {
           "client_id": "657485413568-28tl8v8tjsnmvei1ger5h3luvt38smqt.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
