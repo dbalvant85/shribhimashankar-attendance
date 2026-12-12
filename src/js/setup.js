@@ -6,7 +6,7 @@ const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturda
 const cfg=()=>({weeklyOff:read('weeklyOff'),holidays:read('holidays'),leaves:read('leaves')});
 function confirmCard(root,title,body,details,yes,no){
  const host=root.querySelector('#setupModal');
- host.innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">✓</div><h3>'+esc(title)+'</h3><p class="modal-question">'+esc(body)+'</p><div class="modal-employee-list">'+details+'</div><div class="modal-choice-buttons"><button class="choice-btn present-btn" id="setupConfirm">Confirm & Save</button></div><button class="cancel-choice" id="setupCancel">Cancel</button></section></div>';
+ host.innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">✓</div><h3>'+esc(title)+'</h3><p class="modal-question">'+esc(body)+'</p><div class="modal-employee-list">'+details+'</div><div class="modal-choice-buttons"><button class="choice-btn present-btn" id="setupConfirm">Confirm & Save</button><button class="cancel-choice" id="setupCancel">Cancel</button></div></section></div>';
  host.querySelector('#setupConfirm').onclick=()=>{yes();host.replaceChildren();};
  host.querySelector('#setupCancel').onclick=()=>{no?.();host.replaceChildren();};
 }
