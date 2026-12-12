@@ -22,7 +22,7 @@ function splitCompanyName(company){
   const marker=' Ashramshala ';
   const at=normalized.indexOf(marker);
   if(at>0)return [normalized.slice(0,at),normalized.slice(at+1)];
-  const words=normalized.split(/\\s+/);
+  const words=normalized.split(/\s+/);
   const mid=Math.ceil(words.length/2);
   return [words.slice(0,mid).join(' '),words.slice(mid).join(' ')];
 }
@@ -115,7 +115,8 @@ export async function createEsslPdf({employees,daily,year,month,printedOn=new Da
   if(!groups.length)throw new Error('निवडलेल्या महिन्यासाठी कर्मचारी उपलब्ध नाहीत.');
   const pdf=await PDFDocument.create(),font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
   const days=getMonthDays(year,month);
-  for(const group of groups){
+  for(let gi=0;gi<groups.length;gi++){
+    const group=groups[gi];
     for(let pi=0;pi<group.pages.length;pi++){
       const data=group.pages[pi],page=pdf.addPage([ESSL_PAGE.width,ESSL_PAGE.height]);
       const header=drawHeader(page,{company:group.company,department:group.department,year,month,printedOn,pageNo:data.pageNo,companyIndex:gi,days,font,bold});
