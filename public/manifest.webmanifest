@@ -9,7 +9,7 @@
   "description": "Biometric Attendance Management and ESSL Monthly Reports",
   "icons": [
     {
-      "src": "/manifest-icon.svg",
+      "src": "/biometric-attendance-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
