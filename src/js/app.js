@@ -82,7 +82,7 @@ function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
  host.className='app-modal-backdrop';
- host.innerHTML='<section class="app-3d-modal" role="dialog" aria-modal="true" aria-labelledby="exitTitle"><div class="app-modal-symbol">↗</div><p class="app-modal-kicker">BIOMETRIC ATTENDANCE</p><h2 id="exitTitle">ॲप बंद करायचे आहे?</h2><p class="app-modal-copy">तुम्हाला ॲपमधून बाहेर पडायचे आहे का?</p><div class="app-modal-actions"><button class="app-action-btn app-action-secondary" data-exit-cancel>नाही, थांबा</button><button class="app-action-btn app-action-danger" data-exit-confirm>होय, बाहेर पडा</button></div></section>';
+ host.innerHTML='<section class="app-3d-modal" role="dialog" aria-modal="true" aria-labelledby="exitTitle"><div class="app-modal-symbol">↗</div><p class="app-modal-kicker">BIOMETRIC ATTENDANCE</p><h2 id="exitTitle">ॲप बंद करायचे आहे?</h2><p class="app-modal-copy">तुम्हाला ॲपमधून बाहेर पडायचे आहे का?</p><div class="app-modal-actions"><button class="app-action-btn app-action-danger app-action-confirm" data-exit-confirm>होय, बाहेर पडा</button><button class="app-action-btn app-action-secondary app-action-cancel" data-exit-cancel>नाही, थांबा</button></div></section>';
  document.body.append(host);
  host.querySelector('[data-exit-cancel]').addEventListener('click',()=>host.remove());
  host.querySelector('[data-exit-confirm]').addEventListener('click',async()=>{
