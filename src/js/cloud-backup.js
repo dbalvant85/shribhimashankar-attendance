@@ -1,5 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
@@ -9,6 +10,14 @@ const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||'
 function requireConfig(){const c=config();if(!c?.apiKey||!c?.authDomain||!c?.projectId||!c?.appId)throw new Error('Settings मध्ये Firebase Web Configuration आधी सेव्ह करा.');return c;}
 function getAuthInstance(){const c=requireConfig();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
 export async function googleDriveLogin(){
+ if(window.Capacitor?.isNativePlatform?.()){
+  const result=await FirebaseAuthentication.signInWithGoogle({scopes:['https://www.googleapis.com/auth/drive.file']});
+  const credential=result.credential;
+  if(!credential?.accessToken)throw new Error('Google Login झाले; पण Drive Access Token मिळाला नाही. Google Drive API/OAuth consent तपासा.');
+  accessToken=credential.accessToken;expiresAt=Date.now()+55*60*1000;
+  authUser={displayName:result.user?.displayName||'',email:result.user?.email||''};
+  return {name:authUser.displayName||authUser.email,email:authUser.email};
+ }
  if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
  const a=getAuthInstance(),provider=new GoogleAuthProvider();provider.addScope('https://www.googleapis.com/auth/drive.file');provider.setCustomParameters({prompt:'select_account'});
  const result=await signInWithPopup(a,provider),credential=GoogleAuthProvider.credentialFromResult(result);
