@@ -31,8 +31,8 @@ export function renderAttendance(root){
    const cells=cols.map(x=>{
     const auto=configuredStatuses(e,x.date,cfg),s=(pending[x.date]||{})[code]||'',blocked=auto.length>0||s==='HP'||s==='WOP';
     const checked=s==='P',saved=Boolean((read('daily',{})[x.date]||{})[code]);
-    const canEdit=editMode&&isManual(s)&&!blocked;
-    return '<td class="date-cell '+(blocked?'is-locked':'')+'">'+statusHTML(s,auto)+'<label class="grid-check-wrap"><input type="checkbox" data-grid-date="'+x.date+'" data-grid-code="'+esc(code)+'" '+(checked?'checked':'')+' '+((blocked||(saved&&!editMode))?'disabled':'')+' aria-label="'+esc(e['Employee Name'])+' '+x.date+'"></label>'+(canEdit?'<button type="button" class="grid-clear" data-clear-date="'+x.date+'" data-clear-code="'+esc(code)+'" aria-label="नोंद काढा">×</button>':'')+'</td>';
+    const canEdit=editMode&&!blocked,hasManual=editMode&&isManual(s)&&!blocked;
+    return '<td class="date-cell '+(blocked?'is-locked':'')+'">'+statusHTML(s,auto)+'<label class="grid-check-wrap"><input type="checkbox" data-grid-date="'+x.date+'" data-grid-code="'+esc(code)+'" '+(checked?'checked':'')+' '+((blocked||(saved&&!editMode))?'disabled':'')+' aria-label="'+esc(e['Employee Name'])+' '+x.date+'"></label>'+(canEdit?'<button type="button" class="grid-absent" data-mark-absent="'+x.date+'" data-absent-code="'+esc(code)+'">A</button>':'')+(hasManual?'<button type="button" class="grid-clear" data-clear-date="'+x.date+'" data-clear-code="'+esc(code)+'" aria-label="नोंद काढा">×</button>':'')+'</td>';
    }).join('');
    const present=cols.filter(x=>(pending[x.date]||{})[code]==='P').length,absent=cols.filter(x=>(pending[x.date]||{})[code]==='A').length;
    return '<tr><th class="employee-sticky"><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(code)+'</small></th>'+cells+'<td class="summary-cell"><b>'+present+'</b><small>P</small> / <b>'+absent+'</b><small>A</small></td></tr>';
@@ -51,6 +51,9 @@ export function renderAttendance(root){
   });
   grid.querySelectorAll('[data-clear-date]').forEach(btn=>btn.onclick=()=>{
    const d=btn.dataset.clearDate,c=btn.dataset.clearCode;pending[d]=pending[d]||{};delete pending[d][c];refresh();
+  });
+  grid.querySelectorAll('[data-mark-absent]').forEach(btn=>btn.onclick=()=>{
+   const d=btn.dataset.markAbsent,c=btn.dataset.absentCode;pending[d]=pending[d]||{};pending[d][c]='A';refresh();
   });
   const all=root.querySelector('#attSupreme');if(all)all.checked=false;
   root.querySelector('#toggleMonthEdit').textContent=editMode?'Editing — Done':'Edit Saved Attendance';
