@@ -1,28 +1,38 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
-import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+import { SocialLogin } from '@capgo/capacitor-social-login';
+import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
 let accessToken=null,expiresAt=0,backupTimer=null,authUser=null;
-let appInstance=null,auth=null,autoListenerEnabled=false;
+let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
+const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||'null');
 function requireConfig(){const c=config();if(!c?.apiKey||!c?.authDomain||!c?.projectId||!c?.appId)throw new Error('Settings मध्ये Firebase Web Configuration आधी सेव्ह करा.');return c;}
 function getAuthInstance(){const c=requireConfig();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
 export async function googleDriveLogin(){
  if(window.Capacitor?.isNativePlatform?.()){
-  const result=await FirebaseAuthentication.signInWithGoogle({scopes:['https://www.googleapis.com/auth/drive.file']});
-  const credential=result.credential;
-  if(!credential?.accessToken)throw new Error('Google Login झाले; पण Drive Access Token मिळाला नाही. Google Drive API/OAuth consent तपासा.');
-  accessToken=credential.accessToken;expiresAt=Date.now()+55*60*1000;
-  authUser={displayName:result.user?.displayName||'',email:result.user?.email||''};
+  const a=getAuthInstance();
+  if(!socialLoginReady){
+   await SocialLogin.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID,mode:'online'}});
+   socialLoginReady=true;
+  }
+  const login=await SocialLogin.login({provider:'google',options:{scopes:[DRIVE_SCOPE]}});
+  const result=login?.result||{};
+  if(!result.idToken)throw new Error('Google Sign-In ID Token मिळाला नाही. Android OAuth Client मधील Package Name आणि SHA-1 तपासा.');
+  if(!result.accessToken)throw new Error('Google Login झाले; पण Drive OAuth Access Token मिळाला नाही. Drive Scope मंजुरी पुन्हा द्या.');
+  const credential=GoogleAuthProvider.credential(result.idToken);
+  const firebaseResult=await signInWithCredential(a,credential);
+  accessToken=result.accessToken;expiresAt=Date.now()+50*60*1000;authUser=firebaseResult.user;
   return {name:authUser.displayName||authUser.email,email:authUser.email};
  }
  if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
- const a=getAuthInstance(),provider=new GoogleAuthProvider();provider.addScope('https://www.googleapis.com/auth/drive.file');provider.setCustomParameters({prompt:'select_account'});
+ const a=getAuthInstance(),provider=new GoogleAuthProvider();provider.addScope(DRIVE_SCOPE);provider.setCustomParameters({prompt:'consent select_account'});
  const result=await signInWithPopup(a,provider),credential=GoogleAuthProvider.credentialFromResult(result);
  if(!credential?.accessToken)throw new Error('Google Drive Access Token मिळाला नाही. Firebase Google provider आणि Drive API तपासा.');
- accessToken=credential.accessToken;expiresAt=Date.now()+55*60*1000;authUser=result.user;
+ accessToken=credential.accessToken;expiresAt=Date.now()+50*60*1000;authUser=result.user;
  return {name:result.user.displayName||result.user.email,email:result.user.email};
 }
 function token(){if(!accessToken||Date.now()>expiresAt)throw new Error('Google Session कालबाह्य झाली. कृपया पुन्हा Google Login करा.');return accessToken;}
@@ -30,7 +40,7 @@ function makeBackup(){const records={};for(const key of KEYS){const raw=localSto
 async function driveFile(){
  const t=token(),q=encodeURIComponent("name='"+FILE_NAME+"' and trashed=false");
  const response=await fetch('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&spaces=drive',{headers:{Authorization:'Bearer '+t}});
- if(!response.ok)throw new Error('Drive file शोधता आली नाही ('+response.status+'). Google Drive API Enable आहे का तपासा.');
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||e.error?.errors?.[0]?.reason||'';}catch{}throw new Error('Drive file शोधता आली नाही ('+response.status+'): '+(detail||'OAuth Drive Permission तपासा.'));}
  const data=await response.json();return data.files?.[0]||null;
 }
 export async function uploadDriveBackup(){
