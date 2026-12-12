@@ -2,5 +2,13 @@
   "appId": "in.shribhimashankar.biometricattendance",
   "appName": "Biometric Attendance",
   "webDir": "dist",
-  "bundledWebRuntime": false
-}
+  "bundledWebRuntime": false,
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}\n
