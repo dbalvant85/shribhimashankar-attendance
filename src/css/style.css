@@ -242,3 +242,30 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .attendance-3d-modal .cancel-choice{grid-column:1/-1;justify-self:center;min-width:112px!important;max-width:150px}
 .attendance-3d-modal button:active,.app-3d-modal button:active,.compact-3d-dialog button:active{transform:translateY(3px)!important;filter:saturate(1.15)!important}
 @media(max-width:380px){.attendance-3d-modal,.app-3d-modal,.compact-3d-dialog{width:min(100%,330px)!important;padding:17px 14px 13px!important}.attendance-3d-modal::before,.app-3d-modal::before,.compact-3d-dialog::before{margin:-17px -14px 11px!important}.attendance-3d-modal .modal-choice-buttons,.app-modal-actions,.compact-dialog-actions{gap:7px!important}}
+
+/* FINAL button standard for EVERY confirmation popup: Confirm left/green, Cancel right/red */
+.attendance-3d-modal .modal-choice-buttons,.app-3d-modal .app-modal-actions,.compact-3d-dialog .compact-dialog-actions{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;align-items:stretch!important;gap:10px!important;width:100%!important;margin:14px 0 2px!important;
+}
+.attendance-3d-modal .modal-choice-buttons .choice-btn,.attendance-3d-modal .modal-choice-buttons .cancel-choice,
+.app-3d-modal .app-modal-actions button,.compact-3d-dialog .compact-dialog-actions button{
+ grid-column:auto!important;justify-self:stretch!important;width:100%!important;min-width:0!important;max-width:none!important;min-height:48px!important;margin:0!important;padding:9px 6px!important;border-radius:12px!important;font-size:clamp(12px,3.5vw,14px)!important;font-weight:850!important;white-space:normal!important;
+}
+/* Confirm is always green, including destructive confirmation prompts */
+.attendance-3d-modal .modal-choice-buttons .present-btn,
+.compact-3d-dialog .compact-dialog-confirm,
+.app-3d-modal .app-action-confirm{
+ background:linear-gradient(145deg,#45c99b 0%,#13845e 100%)!important;color:#fff!important;text-shadow:0 1px 1px #116044!important;border:1px solid #b8f1dc!important;
+ box-shadow:0 5px 0 #0b563e,0 8px 13px rgba(8,61,43,.23),inset 0 1px 2px #fff9!important;
+}
+/* Cancel is always red; no blue/neutral cancel buttons */
+.attendance-3d-modal .modal-choice-buttons .cancel-choice,
+.compact-3d-dialog .compact-dialog-cancel,
+.app-3d-modal .app-action-cancel{
+ background:linear-gradient(145deg,#ff8884 0%,#c82e47 100%)!important;color:#fff!important;text-shadow:0 1px 1px #7f1e31!important;border:1px solid #ffd0d2!important;
+ box-shadow:0 5px 0 #791c31,0 8px 13px rgba(91,20,38,.25),inset 0 1px 2px #fff9!important;
+}
+@media(max-width:360px){
+ .attendance-3d-modal .modal-choice-buttons,.app-3d-modal .app-modal-actions,.compact-3d-dialog .compact-dialog-actions{gap:7px!important}
+ .attendance-3d-modal .modal-choice-buttons button,.app-3d-modal .app-modal-actions button,.compact-3d-dialog .compact-dialog-actions button{font-size:12px!important}
+}
