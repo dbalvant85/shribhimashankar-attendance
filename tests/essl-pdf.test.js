@@ -45,7 +45,7 @@ test('long employee names stay within the original two-line name cell',async()=>
 test('approved ESSL renderer is locked against routine feature changes',()=>{
  const rendererPath=fileURLToPath(new URL('../src/js/essl-pdf.js',import.meta.url));
  const source=readFileSync(rendererPath);
- const gitBlob=createHash('sha1').update(Buffer.concat([Buffer.from('blob '+source.length+'\\0'),source])).digest('hex');
+ const gitBlob=createHash('sha1').update(Buffer.concat([Buffer.from('blob '+source.length+'\0'),source])).digest('hex');
  assert.equal(gitBlob,'161863692a03098ca1e09f23aa21b510f8c88480',
   'ESSL renderer changed. Do not update the lock without explicit owner approval and visual regression review.');
 });
