@@ -46,16 +46,20 @@ function drawHeader(page,{company,department,year,month,printedOn,pageNo,company
 function drawTableHeader(page,days,top,font,bold){
   const x=[3.6,21.6,84.6,156.6,...Array.from({length:31},(_,i)=>173.88+i*17.28),709.56,726.84,744.12,761.4,778.68,795.96,817.62];
   const yTop=top,yBottom=top+18;
-  for(const xx of x)line(page,xx,yTop,xx,yBottom,.25);
-  line(page,3.6,yTop,817.62,yTop,.25);line(page,3.6,yBottom,817.62,yBottom,.25);
+  for(const xx of x)line(page,xx,yTop,xx,yBottom,1.0);
+  line(page,3.6,yTop,817.62,yTop,1.0);line(page,3.6,yBottom,817.62,yBottom,1.0);
   drawText(page,font,'Sl',4.6,top-8.5,7);
   drawText(page,font,'Emp. Code',23.6,top-8.5,7);
   drawText(page,font,'Name',86.6,top-8.5,7);
-  const weekdays=['S','M','T','W','Th','F','St'];
   days.forEach((d,i)=>{
-    const left=156.6+i*17.28,cx=left+1.0;
-    drawText(page,font,String(d.day),cx,top-8.5,7);
-    drawText(page,font,d.weekday,cx,top-.5,7);
+    const left=156.6+i*17.28+1.0;
+    const label=String(d.day)+' '+d.weekday;
+    if(textWidth(font,label,7)<=15.8){
+      drawText(page,font,label,left,top-8.5,7);
+    }else{
+      drawText(page,font,String(d.day),left,top-8.5,7);
+      drawText(page,font,d.weekday,left,top-.5,7);
+    }
   });
   const summaryX=[698.6,715.9,733.5,750.2,765.2,781.3,798.5];
   ESSL_SUMMARY_ORDER.forEach((s,i)=>drawText(page,font,s,summaryX[i],top-8.5,7));
@@ -66,13 +70,21 @@ function drawEmployeeRows(page,rows,top,days,font,bold){
   const rowH=18;
   rows.forEach((r,index)=>{
     const t=top+index*rowH,b=t+rowH;
-    line(page,3.6,t,817.62,t,.25);
-    boundaries.forEach(x=>line(page,x,t,x,b,.22));
-    line(page,3.6,b,817.62,b,.25);
+    line(page,3.6,t,817.62,t,1.0);
+    boundaries.forEach(x=>line(page,x,t,x,b,1.0));
+    line(page,3.6,b,817.62,b,1.0);
     const cy=t+5.2;
-    drawText(page,font,r.serial,9.0,cy,6.5);
+    drawText(page,font,r.serial,12.6,cy,6.5,18,'center');
     drawText(page,font,r.code,23.6,cy,6.5);
-    drawText(page,font,r.name,86.6,cy,6.5,68);
+    const nameWords=String(r.name||'').split(/\\s+/), nameLines=[''];
+    for(const word of nameWords){
+      const next=(nameLines[nameLines.length-1]+' '+word).trim();
+      if(textWidth(font,next,6.5)<=68)nameLines[nameLines.length-1]=next;
+      else if(nameLines.length<2)nameLines.push(word);
+      else nameLines[1]+=' '+word;
+    }
+    drawText(page,font,nameLines[0],86.6,cy,6.5,68);
+    if(nameLines[1])drawText(page,font,nameLines[1],86.6,cy+7.5,6.5,68);
     r.statuses.forEach((status,i)=>{if(status)drawText(page,font,status,162.9+i*17.28,cy,6.5,16);});
     const summaryX=[697.3,716.4,731.9,751.0,768.2,785.5,805.0];
     ESSL_SUMMARY_ORDER.forEach((s,i)=>drawText(page,font,String(r.summary[s]||0),summaryX[i],cy,6.5));
