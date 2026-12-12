@@ -64,7 +64,11 @@ jobs:
             if [ ! -f ~/.android/debug.keystore ]; then
               keytool -genkeypair -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
             fi
-            keytool -list -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey | tee /tmp/biometric-debug-certificate.txt
+            echo "=== ANDROID DEBUG SIGNING SHA-1 (register this in Firebase) ==="
+            grep -m1 'SHA1:' /tmp/biometric-debug-certificate.txt
+            echo "=== ANDROID DEBUG SIGNING SHA-256 ==="
+            grep -m1 'SHA256:' /tmp/biometric-debug-certificate.txt
       - save_cache:
           key: biometric-android-signing-v1
           paths:
