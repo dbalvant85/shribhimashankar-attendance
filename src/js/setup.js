@@ -1,6 +1,6 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 const read=k=>JSON.parse(localStorage.getItem('attendance.'+k)||'[]');
-const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
+const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));window.dispatchEvent(new Event('attendance:data-changed'));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const cfg=()=>({weeklyOff:read('weeklyOff'),holidays:read('holidays'),leaves:read('leaves')});
@@ -13,7 +13,7 @@ function confirmCard(root,title,body,details,yes,no){
 function impactSummary(result){return result.affected.slice(0,30).map(x=>esc(x.date)+' · '+esc(x.employee)+' · '+esc(x.from)+' → '+esc(x.to)).join('<br>')+(result.affected.length>30?'<br>… आणि '+(result.affected.length-30)+' इतर बदल':'')||'जतन केलेल्या Daily Attendance मध्ये कोणताही Auto Status बदलणार नाही.';}
 function saveWithReconciliation(root,key,oldList,newList,title,body){
  const oldConfig=cfg(),newConfig={...oldConfig,[key]:newList},daily=JSON.parse(localStorage.getItem('attendance.daily')||'{}'),dates=Object.keys(daily).sort(),from=dates[0]||'0000-01-01',to=dates.at(-1)||'9999-12-31',emps=read('employees'),result=reconcileAutoStatuses(daily,emps,oldConfig,newConfig,from,to);
- confirmCard(root,title,body,impactSummary(result),()=>{write(key,newList);localStorage.setItem('attendance.daily',JSON.stringify(result.daily));root.querySelector('#setupMsg').textContent='बदल सेव्ह झाले.';renderSetup(root,key==='weeklyOff'?'weekly':key==='holidays'?'holidays':'leaves');},()=>{});
+ confirmCard(root,title,body,impactSummary(result),()=>{write(key,newList);localStorage.setItem('attendance.daily',JSON.stringify(result.daily));window.dispatchEvent(new Event('attendance:data-changed'));root.querySelector('#setupMsg').textContent='बदल सेव्ह झाले.';renderSetup(root,key==='weeklyOff'?'weekly':key==='holidays'?'holidays':'leaves');},()=>{});
 }
 export function renderSetup(root,type){
  const employees=read('employees'),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
