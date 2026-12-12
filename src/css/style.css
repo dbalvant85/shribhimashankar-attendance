@@ -269,3 +269,12 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
  .attendance-3d-modal .modal-choice-buttons,.app-3d-modal .app-modal-actions,.compact-3d-dialog .compact-dialog-actions{gap:7px!important}
  .attendance-3d-modal .modal-choice-buttons button,.app-3d-modal .app-modal-actions button,.compact-3d-dialog .compact-dialog-actions button{font-size:12px!important}
 }
+
+
+/* ESSL PDF preview overlay only. The PDF page geometry and print renderer are untouched. */
+.report-preview-backdrop{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:10px;background:rgba(5,17,31,.78);backdrop-filter:blur(8px)}
+.report-preview-panel{display:flex;flex-direction:column;width:min(100%,1100px);height:min(96dvh,900px);overflow:hidden;border:1px solid #d4e1ed;border-radius:16px;background:#f4f7fb;box-shadow:0 18px 48px rgba(0,0,0,.38)}
+.report-preview-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;background:linear-gradient(120deg,#173b63,#285b88);color:#fff}
+.report-preview-header>div{display:flex;gap:8px;align-items:center}
+.report-preview-header .ghost-btn{margin:0;min-height:38px}
+.report-preview-panel iframe{display:block;flex:1 1 auto;width:100%;min-height:0;border:0;background:#dce4ed}
