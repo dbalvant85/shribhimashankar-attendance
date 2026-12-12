@@ -5,6 +5,7 @@ import { Share } from '@capacitor/share';
 import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { googleDriveLogin, saveReportToDrive, currentGoogleUser } from './cloud-backup.js';
+import { saveLocalReport, markReportDriveSaved } from './report-library.js';
 
 GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
 
@@ -17,7 +18,7 @@ export function renderReports(root){
  const now=new Date(),employees=read('employees',[]),companies=[...new Set(employees.map(e=>e.Company).filter(Boolean))];
  root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2><p class="module-sub">मूळ ESSL A4 Landscape रचनेवर आधारित PDF रिपोर्ट.</p></div></div><div class="form-grid"><label>महिना<input id="reportMonth" type="month" value="'+now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'"></label><label>कंपनी<select id="reportCompany"><option value="all">सर्व कंपन्या</option>'+companies.map(c=>'<option value="'+escapeHtml(c)+'">'+escapeHtml(c)+'</option>').join('')+'</select></label></div><div class="notice">PDF Export मूळ ESSL च्या A4 Landscape मोजमापांवर तयार होतो. कंपनीनुसार पान क्रमांक स्वतंत्र राहील.</div><div class="report-actions"><button class="primary-btn" id="reportCheck">रिपोर्ट डेटा तपासा</button><button class="primary-btn" id="downloadReport">PDF तयार करा / Download</button><button class="ghost-btn" id="previewReport" disabled>PDF Preview</button><button class="ghost-btn" id="saveDriveReport" disabled>Google Drive Reports मध्ये सेव्ह करा</button><button class="ghost-btn" id="shareReport">PDF Share करा</button></div><div id="reportResult" class="inline-feedback" aria-live="polite"></div><div id="reportDownload" class="inline-feedback"></div>';
  const monthInput=root.querySelector('#reportMonth'),companyInput=root.querySelector('#reportCompany'),result=root.querySelector('#reportResult'),download=root.querySelector('#reportDownload');
- let latestBlob=null,latestName='',latestPreviewUrl=null;
+ let latestBlob=null,latestName='',latestPreviewUrl=null,latestLibraryId=null;
  const getOptions=()=>{
   if(!monthInput.value)throw new Error('कृपया महिना निवडा.');
   const [year,month]=monthInput.value.split('-').map(Number);
@@ -35,13 +36,20 @@ export function renderReports(root){
   try{
    const {year,month,selected}=getOptions();
    latestBlob=await createEsslPdf({employees:selected,daily:read('daily',{}),year,month,printedOn:new Date(),configs:{weeklyOff:read('weeklyOff',[]),holidays:read('holidays',[]),leaves:read('leaves',[])},company:'all'});
-   latestName=monthLabel(year,month)+' Biometric Report.pdf';
+   const baseName=monthLabel(year,month)+' Biometric Report.pdf';
+   const companyKey=companyInput.value,companyLabel=companyKey==='all'?'सर्व कंपन्या':companyKey;
+   const localRecord=await saveLocalReport(latestBlob,{monthKey:monthInput.value,monthLabel:monthLabel(year,month),companyKey,companyLabel,baseName});
+   latestLibraryId=localRecord.id;latestName=localRecord.fileName;
    if(latestPreviewUrl)URL.revokeObjectURL(latestPreviewUrl);
    latestPreviewUrl=URL.createObjectURL(latestBlob);
    root.querySelector('#previewReport').disabled=false;
    root.querySelector('#saveDriveReport').disabled=false;
    const url=URL.createObjectURL(latestBlob),a=document.createElement('a');a.href=url;a.download=latestName;a.click();
-   download.textContent='PDF तयार झाला: '+latestName+' · '+(latestBlob.size/1024).toFixed(1)+' KB';
+   let driveMessage='Local Report Library मध्ये सेव्ह झाला.';
+   const account=currentGoogleUser();
+   if(account){try{const saved=await saveReportToDrive(latestBlob,latestName);await markReportDriveSaved(localRecord.id,saved);driveMessage+=' Google Drive / Reports मध्येही सेव्ह झाला.';}catch(error){driveMessage+=' Drive Sync बाकी: '+error.message;}}
+   else{driveMessage+=' Google Drive Sync साठी Report Library मधील Sync वापरा.';}
+   download.textContent=driveMessage+' '+latestName+' · '+(latestBlob.size/1024).toFixed(1)+' KB';
    setTimeout(()=>URL.revokeObjectURL(url),60000);
   }catch(e){latestBlob=null;root.querySelector('#previewReport').disabled=true;root.querySelector('#saveDriveReport').disabled=true;download.textContent='PDF तयार करता आला नाही: '+e.message;}
   finally{button.disabled=false;}
@@ -87,6 +95,7 @@ export function renderReports(root){
    const account=currentGoogleUser()||await googleDriveLogin();
    download.textContent=account.email+' · Reports folder मध्ये PDF सेव्ह होत आहे…';
    const saved=await saveReportToDrive(latestBlob,latestName);
+   if(latestLibraryId)await markReportDriveSaved(latestLibraryId,saved);
    download.textContent='Google Drive / Reports मध्ये सेव्ह झाले: '+(saved.name||latestName);
   }catch(e){download.textContent='Google Drive मध्ये सेव्ह करता आले नाही: '+e.message;}
   finally{button.disabled=false;}
