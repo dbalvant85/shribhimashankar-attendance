@@ -4,8 +4,10 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
+import { enableAutomaticBackupListener } from './cloud-backup.js';
 
 const workspace=document.querySelector('#workspace');
+enableAutomaticBackupListener();
 // Seed the November 2026 ESSL employee directory only on first launch.
 // Existing imported/edited employee data is never overwritten.
 const NOVEMBER_2026_EMPLOYEES=[
