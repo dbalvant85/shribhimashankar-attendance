@@ -14,7 +14,7 @@ for(const [folder,size] of Object.entries(sizes)){
  await sharp(fg).toFile(resolve(dir,'ic_launcher_foreground.png'));
 }
 const anydpi=resolve(root,'mipmap-anydpi-v26');await mkdir(anydpi,{recursive:true});
-const adaptive='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\\n';
+const adaptive='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
 await (await import('node:fs/promises')).writeFile(resolve(anydpi,'ic_launcher.xml'),adaptive);
 await (await import('node:fs/promises')).writeFile(resolve(anydpi,'ic_launcher_round.xml'),adaptive);
 const values=resolve(root,'values');await mkdir(values,{recursive:true});
