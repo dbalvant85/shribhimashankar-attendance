@@ -43,8 +43,7 @@ async function importDriveArchive(){
  return imported;
 }
 export async function syncPendingReports(onProgress=()=>{}){
- const pendingBefore=(await listLocalReports()).filter(r=>r.driveStatus!=='saved');
- let account=currentGoogleUser();if(!account&&(pendingBefore.length||true))account=await googleDriveLogin();
+ let account=currentGoogleUser();if(!account)account=await googleDriveLogin();
  const imported=await importDriveArchive();
  const rows=(await listLocalReports()).filter(r=>r.driveStatus!=='saved');
  let done=0;
