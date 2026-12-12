@@ -3,6 +3,7 @@ import { renderEmployees } from './employees.js';
 import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
+import { renderReportLibrary } from './report-library.js';
 import { renderBackup } from './backup.js';
 import { enableAutomaticBackupListener } from './cloud-backup.js';
 
@@ -47,6 +48,7 @@ const pages={
  holidays:['Public Holiday',root=>renderSetup(root,'holidays')],
  leaves:['Leave Entry',root=>renderSetup(root,'leaves')],
  reports:['Monthly Reports',renderReports],
+ reportLibrary:['Report Library',renderReportLibrary],
  backup:['Google Backup',renderBackup],
  settings:['Settings',renderSettings]
 };
