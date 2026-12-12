@@ -75,6 +75,14 @@ jobs:
             if [ ! -d android ]; then
               npx cap add android
             fi
+            # Firebase native config must be present before Capacitor/Gradle sync.
+            mkdir -p android/app
+            cp firebase/google-services.json android/app/google-services.json
+            # Enable Google Credential Manager support required by the Capacitor Firebase plugin.
+            if ! grep -q 'rgcfaIncludeGoogle' android/variables.gradle; then
+              sed -i "/ext {/a\\    rgcfaIncludeGoogle = true\\n    androidxCredentialsVersion = '1.3.0'" android/variables.gradle
+            fi
+            npx cap update android
             npx cap sync android
             node scripts/generate-android-icons.mjs
       - run:
