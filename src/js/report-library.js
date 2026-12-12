@@ -30,10 +30,10 @@ async function importDriveArchive(){
  const monthNames=['january','february','march','april','may','june','july','august','september','october','november','december'];
  for(const file of remote){
   if(known.has(file.id))continue;
-  const match=file.name.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\\s+(20\\d{2})/i);
+  const match=file.name.match(/(January|February|March|April|May|June|July|August|September|October|November|December)\s+(20\d{2})/i);
   const monthIndex=match?monthNames.indexOf(match[1].toLowerCase()): -1,year=match?match[2]:'0000';
   const monthKey=monthIndex>=0?year+'-'+String(monthIndex+1).padStart(2,'0'):'0000-00';
-  const versionMatch=file.name.match(/\\bv(\\d+)\\.pdf$/i);
+  const versionMatch=file.name.match(/\bv(\d+)\\.pdf$/i);
   const blob=await downloadDriveReport(file.id);
   if(blob.type!=='application/pdf')continue;
   const id='drive-'+file.id;
