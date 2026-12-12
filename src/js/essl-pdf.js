@@ -60,6 +60,22 @@ function drawTableHeader(page,days,top,font,bold){
   ESSL_SUMMARY_ORDER.forEach((s,i)=>drawText(page,font,s,summaryX[i],top-8.5,7));
   return {x,top:yBottom};
 }
+export function splitEmployeeName(name,font,maxWidth=68,size=6.5){
+  const words=String(name||'').trim().split(/\s+/).filter(Boolean);
+  if(!words.length)return [''];
+  if(textWidth(font,words.join(' '),size)<=maxWidth)return [words.join(' ')];
+  let best=null;
+  for(let cut=1;cut<words.length;cut++){
+    const lines=[words.slice(0,cut).join(' '),words.slice(cut).join(' ')];
+    const widths=lines.map(line=>textWidth(font,line,size));
+    if(widths.every(width=>width<=maxWidth)){
+      const score=Math.max(...widths);
+      if(!best||score<best.score)best={lines,score};
+    }
+  }
+  if(!best)throw new Error('कर्मचारी नाव मूळ ESSL Name Column मध्ये 2 ओळींत बसत नाही: '+name);
+  return best.lines;
+}
 function drawEmployeeRows(page,rows,top,days,font,bold){
   const boundaries=[3.6,21.6,84.6,156.6,...Array.from({length:31},(_,i)=>173.88+i*17.28),709.56,726.84,744.12,761.4,778.68,795.96,817.62];
   const rowH=18;
@@ -71,13 +87,7 @@ function drawEmployeeRows(page,rows,top,days,font,bold){
     const cy=t+1.0;
     drawText(page,font,r.serial,12.6,cy,6.5,18,'center');
     drawText(page,font,r.code,23.6,cy,6.5);
-    const nameWords=String(r.name||'').trim().split(/\s+/), nameLines=[''];
-    for(const word of nameWords){
-      const next=(nameLines[nameLines.length-1]+' '+word).trim();
-      if(textWidth(font,next,6.5)<=68)nameLines[nameLines.length-1]=next;
-      else if(nameLines.length<2)nameLines.push(word);
-      else nameLines[1]+=' '+word;
-    }
+    const nameLines=splitEmployeeName(r.name,font,68,6.5);
     drawText(page,font,nameLines[0],86.6,cy,6.5,68);
     if(nameLines[1])drawText(page,font,nameLines[1],86.6,cy+7.5,6.5,68);
     r.statuses.forEach((status,i)=>{if(status)drawText(page,font,status,165.24+i*17.28,cy,6.5,16,'center');});
