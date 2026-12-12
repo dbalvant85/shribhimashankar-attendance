@@ -99,7 +99,7 @@ export async function saveReportToDrive(blob,fileName){
  const existing=await findDriveItem("name='"+escapedName+"' and '"+folder.id+"' in parents and trashed=false");
  const metadata={name:fileName,mimeType:'application/pdf',...(existing?{}:{parents:[folder.id]}),appProperties:{app:'biometric-attendance',kind:'monthly-report'}};
  const boundary='biometric_report_boundary';
- const crlf='\\r\\n';
+ const crlf='\r\n';
  const body=new Blob([
   '--'+boundary+crlf,
   'Content-Type: application/json; charset=UTF-8'+crlf+crlf,
