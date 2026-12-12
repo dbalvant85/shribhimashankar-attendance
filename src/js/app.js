@@ -37,7 +37,8 @@ const NOVEMBER_2026_EMPLOYEES=[
 ];
 if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('attendance.employees',JSON.stringify(NOVEMBER_2026_EMPLOYEES));}
 const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
-document.querySelector('#totalEmployees').textContent=employees.length;
+const totalEmployeesEl=document.querySelector('#totalEmployees');
+if(totalEmployeesEl)totalEmployeesEl.textContent=employees.length;
 const pages={
  employees:['Employee Master',renderEmployees],
  attendance:['Daily Attendance',renderAttendance],
