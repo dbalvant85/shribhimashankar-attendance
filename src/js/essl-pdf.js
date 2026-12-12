@@ -55,7 +55,7 @@ function drawTableHeader(page,days,top,font,bold){
   days.forEach((d,i)=>{
     const left=156.6+i*17.28,cx=left+1.0;
     drawText(page,font,String(d.day),cx,top-8.5,7);
-    drawText(page,font,weekdays[d.weekdayIndex],cx,top-.5,7);
+    drawText(page,font,d.weekday,cx,top-.5,7);
   });
   const summaryX=[698.6,715.9,733.5,750.2,765.2,781.3,798.5];
   ESSL_SUMMARY_ORDER.forEach((s,i)=>drawText(page,font,s,summaryX[i],top-8.5,7));
