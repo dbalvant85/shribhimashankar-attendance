@@ -1,6 +1,9 @@
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { getDocument, GlobalWorkerOptions } from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
 import { googleDriveLogin, saveReportToDrive, currentGoogleUser, listDriveReports, downloadDriveReport } from './cloud-backup.js';
 
 const DB_NAME='BiometricAttendanceReportLibrary',STORE='reports',DB_VERSION=1;
@@ -50,7 +53,26 @@ export async function syncPendingReports(onProgress=()=>{}){
  for(const row of rows){onProgress(row,done,rows.length);const saved=await saveReportToDrive(row.blob,row.fileName);await markReportDriveSaved(row.id,saved);done++;}
  return {email:account.email,count:done,imported};
 }
-function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.style.display='none';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+async function saveNativePdf(blob,name){
+ const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(reader.error||new Error('PDF वाचता आला नाही.'));reader.readAsDataURL(blob);});
+ const file=await Filesystem.writeFile({path:name,data:base64,directory:Directory.Cache,recursive:true});
+ await Share.share({title:name,text:'PDF Report: '+name,files:[file.uri],dialogTitle:'PDF सेव्ह / Share करा'});
+}
+async function previewPdfInApp(blob,name){
+ const overlay=document.createElement('section');overlay.className='report-preview-backdrop';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','PDF Preview');
+ overlay.innerHTML='<div class="report-preview-panel"><header class="report-preview-header"><strong></strong><button type="button" class="ghost-btn" data-close>बंद करा</button></header><div class="report-preview-pages"><p class="inline-feedback">PDF Preview तयार होत आहे…</p></div></div>';
+ overlay.querySelector('strong').textContent=name;overlay.querySelector('[data-close]').onclick=()=>overlay.remove();overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});document.body.append(overlay);
+ const host=overlay.querySelector('.report-preview-pages');
+ try{
+  const pdf=await getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise;host.innerHTML='';
+  for(let n=1;n<=pdf.numPages;n++){
+   const page=await pdf.getPage(n),base=page.getViewport({scale:1}),width=Math.max(260,host.clientWidth-24),scale=Math.min(2,width/base.width),viewport=page.getViewport({scale});
+   const canvas=document.createElement('canvas');canvas.className='report-preview-page';canvas.width=Math.ceil(viewport.width*devicePixelRatio);canvas.height=Math.ceil(viewport.height*devicePixelRatio);canvas.style.width=Math.ceil(viewport.width)+'px';canvas.style.height=Math.ceil(viewport.height)+'px';host.append(canvas);
+   await page.render({canvas,canvasContext:canvas.getContext('2d'),viewport,transform:devicePixelRatio!==1?[devicePixelRatio,0,0,devicePixelRatio,0,0]:null}).promise;
+  }
+ }catch(error){host.textContent='PDF Preview उघडता आला नाही: '+(error?.message||error);}
+}
 export function renderReportLibrary(root){
  root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">DOCUMENT ARCHIVE</span><h2 class="module-title">Report Library</h2><p class="module-sub">तयार झालेले सर्व Monthly PDF Reports एकाच ठिकाणी.</p></div><span class="module-count" id="libraryCount">0 Reports</span></div><div class="report-library-toolbar"><input id="librarySearch" type="search" placeholder="महिना / कंपनी / Report शोधा"><select id="libraryYear"><option value="all">सर्व वर्षे</option></select><button class="primary-btn" id="syncLibrary">Google Drive Sync करा</button></div><div class="notice">Local Copy या App मध्ये सुरक्षित राहते. Drive Sync बाकी असलेले Reports इंटरनेट आणि Google Login उपलब्ध झाल्यावर Sync करा.</div><div id="libraryStatus" class="inline-feedback" aria-live="polite"></div><div id="libraryList" class="report-library-list"></div>';
  const list=root.querySelector('#libraryList'),status=root.querySelector('#libraryStatus'),search=root.querySelector('#librarySearch'),year=root.querySelector('#libraryYear');
@@ -67,10 +89,10 @@ export function renderReportLibrary(root){
   const btn=event.target.closest('button');if(!btn)return;const id=btn.dataset.open||btn.dataset.download||btn.dataset.share||btn.dataset.delete;if(!id)return;
   const row=rows.find(r=>r.id===id);if(!row)return;
   try{
-   if(btn.dataset.open){const url=URL.createObjectURL(row.blob);const win=window.open(url,'_blank');if(!win)status.textContent='Popup Block झाला. Download वापरा.';setTimeout(()=>URL.revokeObjectURL(url),120000);}
-   if(btn.dataset.download)downloadBlob(row.blob,row.fileName);
+   if(btn.dataset.open){await previewPdfInApp(row.blob,row.fileName);}
+   if(btn.dataset.download){if(Capacitor.isNativePlatform())await saveNativePdf(row.blob,row.fileName);else downloadBlob(row.blob,row.fileName);}
    if(btn.dataset.share){
-    if(Capacitor.isNativePlatform()){const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=reject;reader.readAsDataURL(row.blob);});const saved=await Filesystem.writeFile({path:row.fileName,data:base64,directory:Directory.Cache});await Share.share({title:row.fileName,text:row.fileName,files:[saved.uri],dialogTitle:'PDF Share करा'});}
+    if(Capacitor.isNativePlatform())await saveNativePdf(row.blob,row.fileName);
     else{const file=new File([row.blob],row.fileName,{type:'application/pdf'});if(navigator.canShare?.({files:[file]})&&navigator.share)await navigator.share({files:[file],title:row.fileName});else downloadBlob(row.blob,row.fileName);}
    }
    if(btn.dataset.delete){if(!confirm('हा Report App Library मधून Delete करायचा आहे? Google Drive मधील प्रत तशीच राहील.'))return;await deleteLocalReport(id);await refresh();status.textContent='Local Report Delete केला. Google Drive वरील प्रत सुरक्षित आहे.';}
