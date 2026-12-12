@@ -22,10 +22,11 @@ export async function googleDriveLogin(){
   const login=await SocialLogin.login({provider:'google',options:{scopes:[DRIVE_SCOPE]}});
   const result=login?.result||{};
   if(!result.idToken)throw new Error('Google Sign-In ID Token मिळाला नाही. Android OAuth Client मधील Package Name आणि SHA-1 तपासा.');
-  if(!result.accessToken)throw new Error('Google Login झाले; पण Drive OAuth Access Token मिळाला नाही. Drive Scope मंजुरी पुन्हा द्या.');
+  const driveToken=typeof result.accessToken==='string'?result.accessToken:result.accessToken?.token;
+  if(!driveToken)throw new Error('Google Login झाले; पण Drive OAuth Access Token मिळाला नाही. Drive Scope मंजुरी पुन्हा द्या.');
   const credential=GoogleAuthProvider.credential(result.idToken);
   const firebaseResult=await signInWithCredential(a,credential);
-  accessToken=result.accessToken;expiresAt=Date.now()+50*60*1000;authUser=firebaseResult.user;
+  accessToken=driveToken;expiresAt=Date.now()+50*60*1000;authUser=firebaseResult.user;
   return {name:authUser.displayName||authUser.email,email:authUser.email};
  }
  if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
