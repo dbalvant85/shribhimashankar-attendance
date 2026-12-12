@@ -18,5 +18,5 @@ const adaptive='<adaptive-icon xmlns:android="http://schemas.android.com/apk/res
 await (await import('node:fs/promises')).writeFile(resolve(anydpi,'ic_launcher.xml'),adaptive);
 await (await import('node:fs/promises')).writeFile(resolve(anydpi,'ic_launcher_round.xml'),adaptive);
 const values=resolve(root,'values');await mkdir(values,{recursive:true});
-await (await import('node:fs/promises')).writeFile(resolve(values,'ic_launcher_background.xml'),'<resources><color name="ic_launcher_background">#06265B</color></resources>\\n');
+await (await import('node:fs/promises')).writeFile(resolve(values,'ic_launcher_background.xml'),'<resources><color name="ic_launcher_background">#06265B</color></resources>\n');
 console.log('Biometric Attendance Android launcher icons generated.');
