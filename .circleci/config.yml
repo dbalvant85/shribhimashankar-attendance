@@ -76,6 +76,7 @@ jobs:
               npx cap add android
             fi
             npx cap sync android
+            node scripts/generate-android-icons.mjs
       - run:
           name: Assemble Android debug APK
           command: |
