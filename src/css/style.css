@@ -325,3 +325,7 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .monthly-attendance-table tbody tr:nth-child(even) .employee-sticky{background:#edf5fc}
 #clearMonth[hidden]{display:none!important}
 @media(max-width:520px){.monthly-attendance-toolbar{flex-direction:column}.supreme-check{width:auto}.monthly-grid-scroll{max-height:62dvh}.monthly-attendance-table .employee-sticky{min-width:120px;width:120px;max-width:120px}.monthly-attendance-table th,.monthly-attendance-table td{padding:6px 4px}.monthly-attendance-table .date-head{min-width:49px}.date-cell{min-width:49px}}
+
+
+.grid-absent{display:block;width:20px;height:18px;margin:3px auto 0;padding:0;border:1px solid #efb2bb;border-radius:5px;background:linear-gradient(145deg,#ffe1e4,#f4aeb8);color:#922b3d;font-size:10px;font-weight:900;line-height:16px}
+.grid-clear{z-index:2}
