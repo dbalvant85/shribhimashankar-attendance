@@ -6,7 +6,7 @@ export const resolveConfiguredStatus=(emp,date,config={})=>configuredStatuses(em
 const configs=()=>({weeklyOff:read('weeklyOff'),holidays:read('holidays'),leaves:read('leaves')});
 const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');};
 function modal(host,{title,body,details='',confirmText='Confirm & Save',onConfirm,onCancel}){
- host.innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">✓</div><h3>'+esc(title)+'</h3><p class="modal-question">'+esc(body)+'</p><div class="modal-employee-list">'+details+'</div><div class="modal-choice-buttons"><button type="button" class="choice-btn present-btn" data-confirm>'+esc(confirmText)+'</button></div><button type="button" class="cancel-choice" data-cancel>Cancel</button></section></div>';
+ host.innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">✓</div><h3>'+esc(title)+'</h3><p class="modal-question">'+esc(body)+'</p><div class="modal-employee-list">'+details+'</div><div class="modal-choice-buttons"><button type="button" class="choice-btn present-btn" data-confirm>'+esc(confirmText)+'</button><button type="button" class="cancel-choice" data-cancel>Cancel</button></div></section></div>';
  host.querySelector('[data-confirm]').onclick=onConfirm;host.querySelector('[data-cancel]').onclick=onCancel||(()=>host.replaceChildren());
 }
 export function renderAttendance(root){
