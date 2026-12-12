@@ -8,7 +8,8 @@ let accessToken=null,expiresAt=0,backupTimer=null,authUser=null;
 let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
 const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
-const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||'null');
+const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
+const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||JSON.stringify(DEFAULT_FIREBASE_CONFIG));
 function requireConfig(){const c=config();if(!c?.apiKey||!c?.authDomain||!c?.projectId||!c?.appId)throw new Error('Settings मध्ये Firebase Web Configuration आधी सेव्ह करा.');return c;}
 function getAuthInstance(){const c=requireConfig();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
 export async function googleDriveLogin(){
