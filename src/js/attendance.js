@@ -10,35 +10,76 @@ function modal(host,{title,body,details='',confirmText='Confirm & Save',onConfir
  host.querySelector('[data-confirm]').onclick=onConfirm;host.querySelector('[data-cancel]').onclick=onCancel||(()=>host.replaceChildren());
 }
 export function renderAttendance(root){
- root.innerHTML='<h2 class="module-title">Daily Attendance</h2><label>दिनांक <input id="attDate" type="date" value="'+localDate()+'"></label><div class="attendance-bulkbar"><label class="select-all-control"><input type="checkbox" id="attSelectAll"> सर्व पात्र कर्मचारी निवडा — P</label><span class="muted-text">WO / CL / EL / H वगळून</span></div><div class="attendance-action-row"><button class="primary-btn" id="saveDay">Save / Validate</button><button class="small-action" id="editDay" type="button">Edit Saved Attendance</button><button class="small-action delete-day-btn" id="deleteDay" type="button">Delete Saved Attendance</button></div><div id="attRows"></div><div id="attMsg" class="inline-feedback" aria-live="polite"></div><div id="attendanceModalHost"></div>';
- let editMode=false;
- const draw=()=>{const d=root.querySelector('#attDate').value,emps=read('employees'),daily=read('daily',{}),day=daily[d]||{},cfg=configs();
-  root.querySelector('#attRows').innerHTML=emps.length?'<div class="table-wrap"><table class="employee-table"><thead><tr><th>Code</th><th>Name</th><th>Company</th><th>Attendance</th></tr></thead><tbody>'+emps.map(e=>{const code=String(e['Employee Code']),auto=configuredStatuses(e,d,cfg),saved=day[code]||'',status=auto[0]||saved,blocked=auto.length>0;return '<tr><td>'+esc(code)+'</td><td>'+esc(e['Employee Name'])+'</td><td>'+esc(e.Company)+'</td><td>'+(blocked?'<span class="status-pill status-'+auto[0].toLowerCase()+'">'+auto.join(' / ')+'</span>':(saved==='HP'||saved==='WOP'?'<span class="status-pill status-'+saved.toLowerCase()+'">'+saved+' — Special</span>':'<label class="attendance-check"><input type="checkbox" data-code="'+esc(code)+'" data-existing="'+esc(saved)+'" data-bulk="0" '+(saved==='P'?'checked':'')+' '+(saved&&!editMode?'disabled':'')+'><span>'+ (saved==='A'?'<b class="status-pill status-a">A — Absent</b>':saved==='P'?'<b class="status-pill status-p">P — Present</b>':'<span class="muted-text">निवडा = P</span>')+'</span></label>'))+'</td></tr>';}).join('')+'</tbody></table></div>':'<p>प्रथम कर्मचारी Import करा.</p>';
-  const selectAll=root.querySelector('#attSelectAll');if(selectAll){const eligible=()=>[...root.querySelectorAll('input[data-code]')].filter(x=>x.dataset.existing!=='A');const list=eligible();selectAll.checked=list.length>0&&list.every(x=>x.checked);selectAll.indeterminate=list.some(x=>x.checked)&&!selectAll.checked;selectAll.onchange=()=>{eligible().forEach(x=>{if(selectAll.checked){if(!x.dataset.existing&&!x.checked){x.checked=true;x.dataset.bulk='1';}}else if(x.dataset.bulk==='1'){x.checked=false;x.dataset.bulk='0';}const label=x.parentElement.querySelector('span');label.innerHTML=x.checked?'<b class="status-pill status-p">P — Present</b>':(x.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');});selectAll.indeterminate=false;};}
-  root.querySelectorAll('input[data-code]').forEach(ch=>ch.onchange=()=>{ch.dataset.bulk='0';const label=ch.parentElement.querySelector('span');label.innerHTML=ch.checked?'<b class="status-pill status-p">P — Present</b>':(ch.dataset.existing==='A'?'<b class="status-pill status-a">A — Absent</b>':'<span class="muted-text">निवडा = P</span>');const all=root.querySelector('#attSelectAll'),eligible=[...root.querySelectorAll('input[data-code]')].filter(x=>x.dataset.existing!=='A');all.checked=eligible.length>0&&eligible.every(x=>x.checked);all.indeterminate=eligible.some(x=>x.checked)&&!all.checked;});
+ const today=new Date(),monthKey=()=>root.querySelector('#attMonth').value;
+ const fmtMonth=d=>d.toISOString().slice(0,7);
+ const currentMonth=fmtMonth(new Date(today.getFullYear(),today.getMonth(),1));
+ root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">MONTHLY ATTENDANCE</span><h2 class="module-title">Daily Attendance</h2><p class="module-sub">महिन्याच्या सर्व तारखांसाठी एका Grid मधून उपस्थिती भरा.</p></div><span class="module-count">'+read('employees').length+' कर्मचारी</span></div><div class="monthly-attendance-toolbar"><label>महिना निवडा<input id="attMonth" type="month" value="'+currentMonth+'"></label><label class="supreme-check"><input type="checkbox" id="attSupreme"> <span><strong>SUPREME SELECT ALL</strong><small>संपूर्ण महिन्याचे रिकामे कामाचे दिवस — P</small></span></label></div><div class="monthly-attendance-note">आधीची Attendance सुरक्षित राहील. WO / CL / EL / H / HP / WOP वगळले जातील.</div><div class="monthly-attendance-actions"><button class="primary-btn" id="saveMonth">Save Monthly Attendance</button><button class="small-action" id="toggleMonthEdit">Edit Saved Attendance</button><button class="small-action delete-day-btn" id="clearMonth">Delete Selected / Clear</button></div><div class="monthly-grid-scroll" id="monthlyGrid"></div><div id="monthMsg" class="inline-feedback" aria-live="polite"></div>';
+ let editMode=false,pending={};
+ const daysInMonth=m=>{const [y,mo]=m.split('-').map(Number);return new Date(y,mo,0).getDate();};
+ const dateKey=(m,n)=>m+'-'+String(n).padStart(2,'0');
+ const dayName=d=>['रवि','सोम','मंगळ','बुध','गुरु','शुक्र','शनि'][new Date(d+'T12:00:00').getDay()];
+ const isManual=s=>s==='P'||s==='A';
+ const statusHTML=(s,auto)=>{if(auto.length)return '<span class="grid-status status-'+auto[0].toLowerCase()+'">'+esc(auto.join('/'))+'</span>';if(s==='P')return '<span class="grid-status status-p">P</span>';if(s==='A')return '<span class="grid-status status-a">A</span>';if(s==='HP'||s==='WOP')return '<span class="grid-status status-'+s.toLowerCase()+'">'+esc(s)+'</span>';return '<span class="grid-empty">—</span>';};
+ const cloneMonth=m=>{const db=read('daily',{}),out={};for(let n=1;n<=daysInMonth(m);n++){const d=dateKey(m,n);out[d]={...(db[d]||{})};}return out;};
+ const configsNow=configs();
+ const employees=read('employees');
+ const refresh=()=>{
+  const m=monthKey(),days=daysInMonth(m),cfg=configs(),grid=root.querySelector('#monthlyGrid');
+  if(!m||!grid)return;
+  const cols=Array.from({length:days},(_,i)=>{const d=dateKey(m,i+1);return {date:d,n:i+1,weekday:dayName(d)};});
+  const header=cols.map(x=>'<th class="date-head"><span>'+x.n+'</span><small>'+x.weekday+'</small><label class="date-select-all" title="'+x.date+' सर्व पात्र कर्मचारी — P"><input type="checkbox" data-date-all="'+x.date+'"><small>All</small></label></th>').join('');
+  const rows=employees.map(e=>{
+   const code=String(e['Employee Code']);
+   const cells=cols.map(x=>{
+    const auto=configuredStatuses(e,x.date,cfg),s=(pending[x.date]||{})[code]||'',blocked=auto.length>0||s==='HP'||s==='WOP';
+    const checked=s==='P',saved=Boolean((read('daily',{})[x.date]||{})[code]);
+    const canEdit=editMode&&isManual(s)&&!blocked;
+    return '<td class="date-cell '+(blocked?'is-locked':'')+'">'+statusHTML(s,auto)+'<label class="grid-check-wrap"><input type="checkbox" data-grid-date="'+x.date+'" data-grid-code="'+esc(code)+'" '+(checked?'checked':'')+' '+((blocked||(saved&&!editMode))?'disabled':'')+' aria-label="'+esc(e['Employee Name'])+' '+x.date+'"></label>'+(canEdit?'<button type="button" class="grid-clear" data-clear-date="'+x.date+'" data-clear-code="'+esc(code)+'" aria-label="नोंद काढा">×</button>':'')+'</td>';
+   }).join('');
+   const present=cols.filter(x=>(pending[x.date]||{})[code]==='P').length,absent=cols.filter(x=>(pending[x.date]||{})[code]==='A').length;
+   return '<tr><th class="employee-sticky"><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(code)+'</small></th>'+cells+'<td class="summary-cell"><b>'+present+'</b><small>P</small> / <b>'+absent+'</b><small>A</small></td></tr>';
+  }).join('');
+  grid.innerHTML='<table class="monthly-attendance-table"><thead><tr><th class="employee-sticky employee-heading">कर्मचारी / कोड</th>'+header+'<th class="summary-heading">P / A</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  grid.querySelectorAll('[data-date-all]').forEach(ch=>ch.onchange=()=>{
+   if(!ch.checked)return;
+   const d=ch.dataset.dateAll;pending[d]=pending[d]||{};
+   for(const e of employees){const code=String(e['Employee Code']),s=pending[d][code]||'',auto=configuredStatuses(e,d,cfg);if(!s&&!auto.length)pending[d][code]='P';}
+   refresh();root.querySelector('#monthMsg').textContent=d+' : रिकाम्या पात्र नोंदी P म्हणून निवडल्या. Save करा.';
+  });
+  grid.querySelectorAll('[data-grid-date]').forEach(ch=>ch.onchange=()=>{
+   const d=ch.dataset.gridDate,c=ch.dataset.gridCode;pending[d]=pending[d]||{};
+   if(ch.checked)pending[d][c]='P';else if(editMode)delete pending[d][c];
+   refresh();
+  });
+  grid.querySelectorAll('[data-clear-date]').forEach(btn=>btn.onclick=()=>{
+   const d=btn.dataset.clearDate,c=btn.dataset.clearCode;pending[d]=pending[d]||{};delete pending[d][c];refresh();
+  });
+  const all=root.querySelector('#attSupreme');if(all)all.checked=false;
+  root.querySelector('#toggleMonthEdit').textContent=editMode?'Editing — Done':'Edit Saved Attendance';
+  root.querySelector('#clearMonth').hidden=!editMode;
  };
- draw();
- const deleteDay=root.querySelector('#deleteDay'),editDay=root.querySelector('#editDay');
- const refreshDelete=()=>{const saved=read('daily',{})[root.querySelector('#attDate').value]||{},hasSaved=Object.keys(saved).length>0;deleteDay.hidden=!hasSaved;editDay.hidden=!hasSaved;editDay.textContent=editMode?'Editing — Save Changes':'Edit Saved Attendance';};
- editDay.onclick=()=>{editMode=!editMode;draw();refreshDelete();root.querySelector('#attMsg').textContent=editMode?'Edit Mode सुरू आहे. बदल करून Save / Validate दाबा.':'Edit Mode बंद केले.';};
- refreshDelete();
- root.querySelector('#attDate').onchange=()=>{editMode=false;draw();refreshDelete();};
- deleteDay.onclick=()=>{
-  const date=root.querySelector('#attDate').value,db=read('daily',{}),saved=db[date]||{};
-  if(!Object.keys(saved).length){root.querySelector('#attMsg').textContent='या दिनांकाची सेव्ह केलेली नोंद उपलब्ध नाही.';return;}
-  const names=read('employees').filter(e=>Object.hasOwn(saved,String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' — '+esc(saved[String(e['Employee Code'])]));
-  modal(root.querySelector('#attendanceModalHost'),{title:'Daily Attendance Delete करायची?',body:date+' या दिवसाची संपूर्ण सेव्ह केलेली उपस्थिती कायमची काढली जाईल.',details:names.join('<br>'),confirmText:'होय, Delete करा',onConfirm:()=>{delete db[date];localStorage.setItem('attendance.daily',JSON.stringify(db));window.dispatchEvent(new Event('attendance:data-changed'));root.querySelector('#attendanceModalHost').replaceChildren();root.querySelector('#attMsg').textContent='त्या दिवसाची Attendance Delete झाली.';draw();refreshDelete();},onCancel:()=>root.querySelector('#attendanceModalHost').replaceChildren()});
+ pending=cloneMonth(currentMonth);
+ root.querySelector('#attMonth').onchange=()=>{pending=cloneMonth(monthKey());editMode=false;refresh();root.querySelector('#monthMsg').textContent='नवीन महिना निवडला. Unsaved बदल Save केलेले नाहीत.';};
+ root.querySelector('#attSupreme').onchange=()=>{
+  const m=monthKey(),cfg=configs(),days=daysInMonth(m);
+  for(let n=1;n<=days;n++){const d=dateKey(m,n);pending[d]=pending[d]||{};for(const e of employees){const c=String(e['Employee Code']),s=pending[d][c]||'',auto=configuredStatuses(e,d,cfg);if(!s&&!auto.length)pending[d][c]='P';}}
+  refresh();root.querySelector('#monthMsg').textContent='संपूर्ण महिन्यातील रिकाम्या कामाच्या दिवसांसाठी P निवडले. आधीच्या नोंदी सुरक्षित आहेत. Save करा.';
  };
- root.querySelector('#saveDay').onclick=()=>{
-  const d=root.querySelector('#attDate').value,emps=read('employees'),daily=read('daily',{}),day={...(daily[d]||{})},missing=[];
-  root.querySelectorAll('input[data-code]').forEach(ch=>{const code=ch.dataset.code;if(ch.checked)day[code]='P';else if(ch.dataset.existing==='A')day[code]='A';else{delete day[code];missing.push(code);}});
-  if(missing.length){const names=emps.filter(e=>missing.includes(String(e['Employee Code']))).map(e=>esc(e['Employee Name'])+' ('+esc(e['Employee Code'])+')');
-   root.querySelector('#attendanceModalHost').innerHTML='<div class="attendance-modal-backdrop"><section class="attendance-3d-modal" role="dialog" aria-modal="true"><div class="modal-icon">!</div><h3>Attendance Confirmation</h3><p class="modal-question">'+missing.length+' कर्मचाऱ्यांची नोंद रिकामी आहे. कोणता Status द्यायचा?</p><div class="modal-employee-list">'+names.join('<br>')+'</div><div class="modal-choice-buttons"><button class="choice-btn absent-btn" id="markAbsent"><b>A</b><span>Absent</span></button><button class="choice-btn present-btn" id="markPresent"><b>P</b><span>Present</span></button></div><button class="cancel-choice" id="cancelAttendance">Cancel — परत जा</button></section></div>';
-   const save=choice=>{missing.forEach(c=>day[c]=choice);daily[d]=day;localStorage.setItem('attendance.daily',JSON.stringify(daily));window.dispatchEvent(new Event('attendance:data-changed'));root.querySelector('#attendanceModalHost').replaceChildren();root.querySelector('#attMsg').textContent='Attendance सुरक्षितपणे सेव्ह झाली.';editMode=false;draw();refreshDelete();};
-   root.querySelector('#markAbsent').onclick=()=>save('A');root.querySelector('#markPresent').onclick=()=>save('P');root.querySelector('#cancelAttendance').onclick=()=>root.querySelector('#attendanceModalHost').replaceChildren();return;
+ root.querySelector('#toggleMonthEdit').onclick=()=>{editMode=!editMode;refresh();root.querySelector('#monthMsg').textContent=editMode?'Edit Mode सुरू. P/A बदलण्यासाठी checkbox वापरा; × ने नोंद काढा.':'Edit Mode बंद.';};
+ root.querySelector('#clearMonth').onclick=()=>{
+  const chosen=[...root.querySelectorAll('[data-grid-date]:checked')];
+  if(!chosen.length){root.querySelector('#monthMsg').textContent='Delete करण्यासाठी Edit Mode मध्ये नोंदी निवडा.';return;}
+  chosen.forEach(ch=>{const d=ch.dataset.gridDate,c=ch.dataset.gridCode;pending[d]=pending[d]||{};delete pending[d][c];});
+  refresh();root.querySelector('#monthMsg').textContent=chosen.length+' नोंदी काढण्यासाठी निवडल्या. Save करून बदल लागू करा.';
+ };
+ root.querySelector('#saveMonth').onclick=()=>{
+  const m=monthKey(),db=read('daily',{}),cfg=configs();let changed=0;
+  for(let n=1;n<=daysInMonth(m);n++){const d=dateKey(m,n),day={...(db[d]||{})},draft=pending[d]||{};for(const e of employees){const c=String(e['Employee Code']),auto=configuredStatuses(e,d,cfg),old=day[c],next=draft[c];if(auto.length||old==='HP'||old==='WOP')continue;if(next==='P'||next==='A'){if(old!==next){day[c]=next;changed++;}}else if(editMode&&isManual(old)){delete day[c];changed++;}}
+   if(Object.keys(day).length)db[d]=day;else delete db[d];
   }
-  daily[d]=day;localStorage.setItem('attendance.daily',JSON.stringify(daily));window.dispatchEvent(new Event('attendance:data-changed'));root.querySelector('#attMsg').textContent='Attendance सुरक्षितपणे सेव्ह झाली.';editMode=false;draw();refreshDelete();
+  localStorage.setItem('attendance.daily',JSON.stringify(db));window.dispatchEvent(new Event('attendance:data-changed'));pending=cloneMonth(m);editMode=false;refresh();root.querySelector('#monthMsg').textContent='महिन्याची Attendance सेव्ह झाली. '+changed+' बदल लागू झाले.';
  };
+ refresh();
 }
 export function renderSpecialAttendance(root){
  const employees=read('employees');
