@@ -278,3 +278,6 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .report-preview-header>div{display:flex;gap:8px;align-items:center}
 .report-preview-header .ghost-btn{margin:0;min-height:38px}
 .report-preview-panel iframe{display:block;flex:1 1 auto;width:100%;min-height:0;border:0;background:#dce4ed}
+
+.report-preview-pages{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:16px;padding:14px;background:#dce4ed;-webkit-overflow-scrolling:touch}
+.report-preview-page{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.22)}
