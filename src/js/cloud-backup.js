@@ -1,7 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential } from 'firebase/auth';
 import { SocialLogin } from '@capgo/capacitor-social-login';
-import { GoogleAuthProvider, signInWithCredential } from 'firebase/auth';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
