@@ -1,0 +1,7 @@
+{
+  "status": "LOCKED",
+  "template": "ESSL Monthly Status Report (Basic Report)",
+  "renderer": "src/js/essl-pdf.js",
+  "git_blob_sha1": "161863692a03098ca1e09f23aa21b510f8c88480",
+  "policy": "Do not modify the renderer, its geometry, typography, pagination, grid, header, footer, or drawing order during routine app updates. Any intentional template change requires explicit owner approval, a new original-vs-generated visual comparison, updated golden tests, and a reviewed lock fingerprint."
+}
