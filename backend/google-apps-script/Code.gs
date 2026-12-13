@@ -38,16 +38,24 @@ function saveBackup_(data,reason){
  validateBackup_(data);const folder=getOrCreateFolder_(),now=new Date();
  const stamp=Utilities.formatDate(now,Session.getScriptTimeZone(),'yyyyMMdd_HHmmss');
  const content=JSON.stringify({app:APP_NAME,schema:1,createdAt:now.toISOString(),reason:reason,account:PROP.getProperty('ADMIN_EMAIL'),records:data.records});
- const file=folder.createFile('Biometric_Attendance_Backup_'+stamp+'.json',content,MimeType.JSON);
- PROP.setProperty('LATEST_BACKUP_FILE_ID',file.getId());PROP.setProperty('LATEST_BACKUP_TIME',now.toISOString());PROP.setProperty('LATEST_BACKUP_JSON',content);
+ let file=null;
+ if(reason==='app-sync'){
+  const latestId=PROP.getProperty('LATEST_BACKUP_FILE_ID');
+  if(latestId){try{file=DriveApp.getFileById(latestId);file.setContent(content);}catch(e){file=null;}}
+ }
+ if(!file)file=folder.createFile('Biometric_Attendance_Backup_'+stamp+'.json',content,MimeType.JSON);
+ if(reason==='app-sync'||!PROP.getProperty('LATEST_BACKUP_FILE_ID')){
+  PROP.setProperty('LATEST_BACKUP_FILE_ID',file.getId());
+  PROP.setProperty('LATEST_BACKUP_TIME',now.toISOString());
+ }
  return {fileName:file.getName(),createdAt:now.toISOString(),fileId:file.getId()};
 }
 function validateBackup_(d){
  if(!d||d.app!==APP_NAME||d.schema!==1||!d.records||typeof d.records!=='object')throw new Error('Backup डेटा वैध नाही.');
  DATA_KEYS.forEach(k=>{if(Object.prototype.hasOwnProperty.call(d.records,k)&&d.records[k]===undefined)throw new Error('Backup मधील '+k+' डेटा अवैध आहे.');});
 }
-function loadLatestBackup_(){const raw=PROP.getProperty('LATEST_BACKUP_JSON');if(!raw)throw new Error('अद्याप कोणताही Backup उपलब्ध नाही.');return JSON.parse(raw);}
-function dailyBackup(){const raw=PROP.getProperty('LATEST_BACKUP_JSON');if(!raw)return;const d=JSON.parse(raw);saveBackup_({app:APP_NAME,schema:1,records:d.records},'daily-scheduled');}
+function loadLatestBackup_(){const id=PROP.getProperty('LATEST_BACKUP_FILE_ID');if(!id)throw new Error('अद्याप कोणताही Backup उपलब्ध नाही.');return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());}
+function dailyBackup(){const id=PROP.getProperty('LATEST_BACKUP_FILE_ID');if(!id)return;const d=JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());saveBackup_({app:APP_NAME,schema:1,records:d.records},'daily-scheduled');}
 function getOrCreateFolder_(){
  const id=PROP.getProperty('BACKUP_FOLDER_ID');if(id){try{return DriveApp.getFolderById(id);}catch(e){}}
  const it=DriveApp.getFoldersByName(BACKUP_FOLDER_NAME),f=it.hasNext()?it.next():DriveApp.createFolder(BACKUP_FOLDER_NAME);PROP.setProperty('BACKUP_FOLDER_ID',f.getId());return f;
