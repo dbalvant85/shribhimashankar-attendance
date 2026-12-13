@@ -54,5 +54,5 @@ function getOrCreateFolder_(){
 }
 function htmlResponse_(message){
  const json=JSON.stringify(message).replace(/</g,'\\u003c').replace(/>/g,'\\u003e').replace(/&/g,'\\u0026');
- return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>parent.postMessage('+json+', "*");</script><p>Biometric Attendance Backend response sent.</p>');
+ return HtmlService.createHtmlOutput('<!doctype html><meta charset="utf-8"><script>parent.postMessage('+json+', "*");</script><p>Biometric Attendance Backend response sent.</p>').setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
