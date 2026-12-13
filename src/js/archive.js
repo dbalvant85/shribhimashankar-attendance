@@ -23,7 +23,7 @@ function reportPeriod(item){
 }
 async function renderArchive(root,historyOnly=false){
  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
- root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">PDF DOCUMENT ARCHIVE</span><h2 class="module-title">'+(historyOnly?'Reports History':'Report Library')+'</h2><p class="module-sub">या डिव्हाइसवर तयार केलेले ESSL Monthly PDF Reports.</p></div></div><div class="archive-toolbar"><select id="archiveMonth" aria-label="महिना निवडा"><option value="">सर्व महिने</option>'+months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'</select><select id="archiveYear" aria-label="वर्ष निवडा"><option value="">सर्व वर्ष</option></select></div><div id="archiveList" class="archive-list" aria-live="polite">रिपोर्ट लोड होत आहेत…</div>';
+ root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">PDF DOCUMENT ARCHIVE</span><h2 class="module-title">'+'Reports Archive'+'</h2><p class="module-sub">या डिव्हाइसवर तयार केलेले ESSL Monthly PDF Reports.</p></div></div><div class="archive-toolbar"><select id="archiveMonth" aria-label="महिना निवडा"><option value="">सर्व महिने</option>'+months.map((m,i)=>'<option value="'+(i+1)+'">'+m+'</option>').join('')+'</select><select id="archiveYear" aria-label="वर्ष निवडा"><option value="">सर्व वर्ष</option></select></div><div id="archiveList" class="archive-list" aria-live="polite">रिपोर्ट लोड होत आहेत…</div>';
  const list=root.querySelector('#archiveList'),month=root.querySelector('#archiveMonth'),year=root.querySelector('#archiveYear');
  let items=[];
  try{items=await allReports();}catch(e){list.textContent='Report Library उघडता आली नाही: '+e.message;return;}
@@ -50,4 +50,5 @@ async function renderArchive(root,historyOnly=false){
  month.addEventListener('change',draw);year.addEventListener('change',draw);draw();
 }
 export const renderReportLibrary=root=>renderArchive(root,false);
-export const renderReportsHistory=root=>renderArchive(root,true);
+// Backward-compatible route alias: both legacy entry points now open the same archive.
+export const renderReportsHistory=root=>renderArchive(root,false);
