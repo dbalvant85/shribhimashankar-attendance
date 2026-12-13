@@ -4,6 +4,8 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
+import { renderReportLibrary, renderReportsHistory } from './archive.js';
+import { renderSettings } from './settings.js';
 import { enableAutomaticBackupListener } from './cloud-backup.js';
 
 const workspace=document.querySelector('#workspace');
@@ -53,8 +55,10 @@ const pages={
  holidays:()=>renderSetup(workspace,'holidays'),
  leaves:()=>renderSetup(workspace,'leaves'),
  reports:()=>renderReports(workspace),
+ library:()=>renderReportLibrary(workspace),
  backup:()=>renderBackup(workspace),
- settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
+ settings:()=>renderSettings(workspace),
+ history:()=>renderReportsHistory(workspace)
 };
 const appRoot=document.querySelector('#app');
 const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
@@ -77,6 +81,7 @@ function openModule(page){
  render();
  window.scrollTo({top:0,behavior:'smooth'});
 }
+window.addEventListener('attendance:navigate',e=>openModule(e.detail));
 function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
