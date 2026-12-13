@@ -8,7 +8,7 @@ const FILE_NAME='Biometric_Attendance_AutoBackup.json';
 let accessToken=null,expiresAt=0,backupTimer=null,authUser=null;
 let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
 const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
-const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+// Drive access is performed by the owner-authorized Apps Script backend; the app only needs Firebase Google sign-in.
 const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
 const config=()=>DEFAULT_FIREBASE_CONFIG;
 function getAuthInstance(){const c=config();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
@@ -21,21 +21,18 @@ export async function googleDriveLogin(){
    await SocialLogin.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID,mode:'online'}});
    socialLoginReady=true;
   }
-  const login=await SocialLogin.login({provider:'google',options:{scopes:[DRIVE_SCOPE]}});
+  const login=await SocialLogin.login({provider:'google',options:{}});
   const result=login?.result||{};
   if(!result.idToken)throw new Error('Google Sign-In ID Token मिळाला नाही. Android OAuth Client मधील Package Name आणि SHA-1 तपासा.');
-  const driveToken=typeof result.accessToken==='string'?result.accessToken:result.accessToken?.token;
-  if(!driveToken)throw new Error('Google Login झाले; पण Drive OAuth Access Token मिळाला नाही. Drive Scope मंजुरी पुन्हा द्या.');
   const credential=GoogleAuthProvider.credential(result.idToken);
   const firebaseResult=await signInWithCredential(a,credential);
-  accessToken=driveToken;expiresAt=Date.now()+50*60*1000;authUser=firebaseResult.user;
+  accessToken=null;expiresAt=0;authUser=firebaseResult.user;
   return {name:authUser.displayName||authUser.email,email:authUser.email};
  }
  if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
- const a=getAuthInstance();await persistFirebaseSession(a);const provider=new GoogleAuthProvider();provider.addScope(DRIVE_SCOPE);provider.setCustomParameters({prompt:'select_account'});
+ const a=getAuthInstance();await persistFirebaseSession(a);const provider=new GoogleAuthProvider();provider.setCustomParameters({prompt:'select_account'});
  const result=await signInWithPopup(a,provider),credential=GoogleAuthProvider.credentialFromResult(result);
- if(!credential?.accessToken)throw new Error('Google Drive Access Token मिळाला नाही. Firebase Google provider आणि Drive API तपासा.');
- accessToken=credential.accessToken;expiresAt=Date.now()+50*60*1000;authUser=result.user;
+ accessToken=null;expiresAt=0;authUser=result.user;
  return {name:result.user.displayName||result.user.email,email:result.user.email};
 }
 function token(){if(!accessToken||Date.now()>expiresAt)throw new Error('Google Session कालबाह्य झाली. कृपया पुन्हा Google Login करा.');return accessToken;}
