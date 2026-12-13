@@ -54,6 +54,7 @@ function returnToDashboard(){
  activePage=null;
  appRoot.classList.remove('module-open');
  dashboardElements.forEach(el=>el.hidden=false);
+ document.querySelector('#homeBtn').hidden=true;
  workspace.innerHTML='<div class="empty-state"><b>Biometric Attendance</b><p>सुविधा निवडून संबंधित मॉड्यूल उघडा.</p></div>';
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -63,13 +64,8 @@ function openModule(page){
  activePage=page;
  appRoot.classList.add('module-open');
  dashboardElements.forEach(el=>el.hidden=true);
+ document.querySelector('#homeBtn').hidden=false;
  render();
- const back=document.createElement('button');
- back.type='button';
- back.className='module-back-btn';
- back.innerHTML='<span aria-hidden="true">←</span> मुख्य स्क्रीनवर परत';
- back.addEventListener('click',returnToDashboard);
- workspace.prepend(back);
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function showExitConfirmation(){
@@ -88,6 +84,7 @@ function showExitConfirmation(){
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.page)));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
+document.querySelector('#homeBtn')?.addEventListener('click',returnToDashboard);
 function resetAppZoom(){
  const meta=document.querySelector('meta[name="viewport"]');
  if(!meta)return;
