@@ -35,7 +35,7 @@ const NOVEMBER_2026_EMPLOYEES=[
 ];
 if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('attendance.employees',JSON.stringify(NOVEMBER_2026_EMPLOYEES));}
 const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
-document.querySelector('#totalEmployees').textContent=employees.length;
+const totalEmployees=document.querySelector('#totalEmployees');if(totalEmployees)totalEmployees.textContent=employees.length;
 const pages={
  employees:()=>renderEmployees(workspace),
  attendance:()=>renderAttendance(workspace),
@@ -48,7 +48,7 @@ const pages={
  settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
 };
 const appRoot=document.querySelector('#app');
-const dashboardElements=[...document.querySelectorAll('.stats-grid,.section-heading,.feature-grid')];
+const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
 let activePage=null;
 function returnToDashboard(){
  activePage=null;
