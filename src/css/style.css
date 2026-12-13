@@ -240,3 +240,15 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .report-preview-pages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .report-preview-page{display:block;max-width:100%;height:auto;border:1px solid #c8d8e7;box-shadow:0 8px 20px #0a233c2e;background:#fff}
 @media(max-width:650px){.employee-filter-row{grid-template-columns:1fr}.report-actions button{width:100%;text-align:left}.report-preview-panel{height:96dvh}.report-preview-header>div{width:100%}.report-preview-header button{flex:1}}
+
+
+/* Dedicated full-screen module navigation */
+[hidden]{display:none!important}
+#app.module-open{display:block;min-height:calc(100dvh - 110px)}
+#app.module-open .workspace-card{display:block;min-height:calc(100dvh - 150px);padding:16px;margin:0;border-radius:18px}
+#app.module-open .fixed-rule{display:none}
+.module-back-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;width:100%;min-height:48px;margin:0 0 16px;padding:10px 14px;border:1px solid #b9d3e7;border-radius:13px;background:linear-gradient(145deg,#fff,#e5f0fa);color:#17466b;font-weight:850;box-shadow:0 4px 0 #b7c9d9,0 8px 14px rgba(20,53,83,.12),inset 0 1px 0 #fff}
+.module-back-btn span{font-size:23px;line-height:1}
+.module-back-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b7c9d9}
+#app.module-open .workspace-card>.module-back-btn{position:sticky;top:0;z-index:30}
+@media(max-width:650px){#app.module-open .workspace-card{padding:13px;min-height:calc(100dvh - 105px)}}
