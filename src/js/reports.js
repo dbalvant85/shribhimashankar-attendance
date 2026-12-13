@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { configuredStatuses } from './attendance-rules.js';
+import { paginateCompanyEmployees } from './report-pagination.js';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -50,16 +51,6 @@ function splitEmployeeName(value, font, maxWidth = 68, size = 6.5) {
   if (!best) throw new Error(`कर्मचारी नाव मूळ ESSL Name Column मध्ये 2 ओळींत बसत नाही: ${value}`);
   return best.lines;
 }
-function splitPages(employees) {
-  const pages = [];
-  let offset = 0;
-  while (offset < employees.length) {
-    const capacity = pages.length === 0 ? PAGE.firstRows : PAGE.nextRows;
-    pages.push(employees.slice(offset, offset + capacity));
-    offset += capacity;
-  }
-  return pages;
-}
 function groupCompanies(employees) {
   const groups = new Map();
   for (const employee of employees) {
@@ -71,7 +62,7 @@ function groupCompanies(employees) {
   return [...groups.entries()].map(([company, people]) => ({
     company,
     department: people.find(e => String(e.Department || '').trim())?.Department || '',
-    pages: splitPages(people)
+    pages: paginateCompanyEmployees(people)
   }));
 }
 function getDays(year, month) {
