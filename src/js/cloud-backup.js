@@ -1,5 +1,6 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential, setPersistence, browserLocalPersistence } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential, setPersistence, browserLocalPersistence, onAuthStateChanged } from 'firebase/auth';
+import { isAppsScriptBackupConfigured, appsScriptBackup, appsScriptRestore } from './apps-script-backup.js';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
@@ -46,6 +47,7 @@ async function driveFile(){
  const data=await response.json();return data.files?.[0]||null;
 }
 export async function uploadDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');return await appsScriptBackup(await user.getIdToken());}
  const t=token(),file=await driveFile(),metadata={name:FILE_NAME,mimeType:'application/json',appProperties:{app:'biometric-attendance',kind:'automatic-backup'}};
  const boundary='biometric_attendance_boundary';
  const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(makeBackup())+'\r\n--'+boundary+'--';
@@ -55,6 +57,7 @@ export async function uploadDriveBackup(){
  return await response.json();
 }
 export async function restoreDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');const data=await appsScriptRestore(await user.getIdToken());if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records)throw new Error('Backend Backup वैध नाही.');for(const key of KEYS)if(Object.hasOwn(data.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(data.records[key]));return data.createdAt;}
  const file=await driveFile();if(!file)throw new Error('Google Drive वर Biometric Attendance Backup उपलब्ध नाही.');
  const response=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token()}});
  if(!response.ok)throw new Error('Drive Backup डाउनलोड अयशस्वी ('+response.status+').');
@@ -63,6 +66,7 @@ export async function restoreDriveBackup(){
  return data.createdAt;
 }
 export function scheduleDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const user=auth?.currentUser;if(!user)return;clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);return;}
  if(!accessToken||Date.now()>expiresAt)return;
  clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);
 }
@@ -70,6 +74,9 @@ export function enableAutomaticBackupListener(){
  if(autoListenerEnabled)return;
  autoListenerEnabled=true;
  window.addEventListener('attendance:data-changed',scheduleDriveBackup);
+ window.addEventListener('online',scheduleDriveBackup);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleDriveBackup();});
+ const a=getAuthInstance();onAuthStateChanged(a,user=>{if(user){authUser=user;scheduleDriveBackup();}});
 }
 export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
 export function currentGoogleUser(){return authUser?{name:authUser.displayName,email:authUser.email}:null;}
