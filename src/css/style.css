@@ -324,3 +324,19 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .attendance-month-actions #saveMonth{background:linear-gradient(145deg,#24a9ef,#0753a8);border:1px solid #b7e7ff;color:#fff;box-shadow:0 5px 0 #073b78,0 9px 14px #123e6130,inset 0 1px 0 #ffffffa0}
 .attendance-month-actions #editMonth{background:linear-gradient(145deg,#f8fcff,#dcecff);border:1px solid #b7d4eb;color:#174a73;box-shadow:0 4px 0 #9cb8d0,0 7px 12px #123e6124}
 @media(max-width:390px){.topbar-actions{gap:5px}.home-app-btn,.exit-app-btn{padding:7px 9px;font-size:12px}.attendance-month-actions{gap:7px}.attendance-month-actions #saveMonth,.attendance-month-actions #editMonth{font-size:12px;padding:8px 5px}}
+
+
+/* Unified compact premium three-filter control used across every module */
+.employee-filter-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;align-items:stretch}
+.employee-filter{min-width:0!important;width:100%;margin:0!important}
+.employee-filter summary{width:100%;min-height:42px;height:42px;padding:7px 9px!important;display:flex!important;align-items:center;justify-content:space-between;gap:4px;border:1px solid #ffffff9c!important;border-radius:11px!important;color:#fff!important;font-size:clamp(10px,2.8vw,12px)!important;font-weight:900!important;line-height:1.1;white-space:nowrap;overflow:hidden;box-shadow:0 3px 0 #153c692e,0 6px 10px #163d5b20,inset 0 1px 0 #ffffffa6!important}
+.employee-filter summary span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.employee-filter summary b{flex:0 0 auto;font-size:9px!important;font-weight:850!important;opacity:.96}
+.employee-filter[data-filter="Department"] summary,.employee-filter.department summary{background:linear-gradient(145deg,#28a9ed,#0753a8)!important}
+.employee-filter[data-filter="Company"] summary,.employee-filter.company summary{background:linear-gradient(145deg,#b34cff,#5b16b5)!important}
+.employee-filter[data-filter="Designation"] summary,.employee-filter.designation summary{background:linear-gradient(145deg,#ffad36,#d56a09)!important}
+.employee-filter[open] summary{filter:brightness(1.08);outline:2px solid #9bd8f5;outline-offset:1px}
+.employee-filter-menu{min-width:0;max-width:min(260px,88vw);border-radius:12px!important}
+.employee-filter-panel{padding:10px!important}
+.employee-filter-heading{margin-bottom:8px!important}
+@media(max-width:360px){.employee-filter-row{gap:5px!important}.employee-filter summary{padding:6px 6px!important;font-size:10px!important}.employee-filter summary b{font-size:8px!important}}
