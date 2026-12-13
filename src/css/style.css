@@ -311,3 +311,16 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .monthly-att-cell span{color:#07864b}
 .monthly-attendance-table tbody tr:nth-child(even) td{background:#f1f8ff}
 .monthly-attendance-table tbody tr:nth-child(even) .monthly-employee-code,.monthly-attendance-table tbody tr:nth-child(even) .monthly-employee-name{background:#e2f0fc!important}
+
+
+/* Header Home control and equal monthly attendance actions */
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.topbar-actions .ghost-btn{margin-left:0}
+.home-app-btn{min-height:42px;padding:8px 13px;border:1px solid #a8d7f3;border-radius:13px;background:linear-gradient(145deg,#2ba9ef,#0753a8);color:#fff;font-weight:900;box-shadow:0 4px 0 #073b78,0 7px 12px #123e612e,inset 0 1px 0 #ffffffa0}
+.home-app-btn[hidden]{display:none!important}
+.exit-app-btn{margin-left:0}
+.attendance-month-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;align-items:stretch}
+.attendance-month-actions #saveMonth,.attendance-month-actions #editMonth{width:100%;min-width:0;min-height:52px;height:100%;margin:0;padding:10px 8px;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal;font-size:clamp(12px,3.3vw,15px);font-weight:900;border-radius:14px}
+.attendance-month-actions #saveMonth{background:linear-gradient(145deg,#24a9ef,#0753a8);border:1px solid #b7e7ff;color:#fff;box-shadow:0 5px 0 #073b78,0 9px 14px #123e6130,inset 0 1px 0 #ffffffa0}
+.attendance-month-actions #editMonth{background:linear-gradient(145deg,#f8fcff,#dcecff);border:1px solid #b7d4eb;color:#174a73;box-shadow:0 4px 0 #9cb8d0,0 7px 12px #123e6124}
+@media(max-width:390px){.topbar-actions{gap:5px}.home-app-btn,.exit-app-btn{padding:7px 9px;font-size:12px}.attendance-month-actions{gap:7px}.attendance-month-actions #saveMonth,.attendance-month-actions #editMonth{font-size:12px;padding:8px 5px}}
