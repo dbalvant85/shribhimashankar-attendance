@@ -75,8 +75,15 @@ function openScreen(key){
  screenHost.innerHTML='<header class="feature-screen-header"><button type="button" class="screen-back" aria-label="मागे जा">←</button><div><small>BIOMETRIC ATTENDANCE</small><h1>'+entry[0]+'</h1></div></header><main class="feature-screen-content" id="featureScreenContent"></main>';
  document.body.append(screenHost);
  screenHost.querySelector('.screen-back').addEventListener('click',closeScreen);
- entry[1](screenHost.querySelector('#featureScreenContent'));
- window.history.pushState({featureScreen:key},'','#'+key);
+ try{
+  entry[1](screenHost.querySelector('#featureScreenContent'));
+  window.history.pushState({featureScreen:key},'','#'+key);
+ }catch(error){
+  console.error('Feature module render failed:',key,error);
+  const content=screenHost.querySelector('#featureScreenContent');
+  content.innerHTML='<section class="notice" role="alert"><strong>हे मॉड्यूल उघडता आले नाही.</strong><p>कृपया पुन्हा प्रयत्न करा. समस्या कायम राहिल्यास Error तपासणे आवश्यक आहे.</p><button type="button" class="ghost-btn" data-retry>पुन्हा प्रयत्न करा</button></section>';
+  content.querySelector('[data-retry]').onclick=()=>openScreen(key);
+ }
 }
 function renderSettings(root){
  root.innerHTML='<div class="module-head"><div><span class="module-eyebrow">APP CONFIGURATION</span><h2 class="module-title">Settings</h2><p class="module-sub">Google Login आणि Automatic Backup साठी App Configuration.</p></div></div><section class="backup-card"><h3>Firebase Connection</h3><p>या App साठी Firebase Project आधीच जोडलेला आहे. वापरकर्त्याला Web Configuration manually paste करण्याची गरज नाही.</p><div class="inline-feedback">Firebase Authentication आणि Google Sign-In configuration App मध्ये उपलब्ध आहे.</div></section><div class="notice">Google Drive Backup साठी Google Login आणि Drive Permission आवश्यक आहे. Google चा Access Token कालबाह्य झाल्यास पुन्हा Authorization लागू शकते.</div><div class="notice">ESSL Print Layout Lock कायम आहे. या Settings मुळे PDF Renderer बदलत नाही.</div>';
