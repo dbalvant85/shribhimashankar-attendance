@@ -1,58 +1,44 @@
+import { googleDriveLogin, uploadDriveBackup, restoreDriveBackup, enableAutomaticBackupListener, currentGoogleUser } from './cloud-backup.js';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 
 const PREFIX='attendance.';
 const allowed=['employees','daily','weeklyOff','holidays','leaves','special'];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(PREFIX+key)??JSON.stringify(fallback));}catch{return fallback;}};
-const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function collectBackup(){
- const records={};allowed.forEach(key=>{const raw=localStorage.getItem(PREFIX+key);if(raw!==null)records[key]=JSON.parse(raw);});
- return {app:'Biometric Attendance',schema:1,createdAt:new Date().toISOString(),records};
+const timestamp=()=>new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
+function collectLocalBackup(){const records={};allowed.forEach(k=>{const raw=localStorage.getItem(PREFIX+k);if(raw!==null)records[k]=JSON.parse(raw);});return {app:'Biometric Attendance',schema:1,createdAt:new Date().toISOString(),records};}
+function validateLocalBackup(data){if(!data||data.app!=='Biometric Attendance'||data.schema!==1||!data.records||typeof data.records!=='object'||Array.isArray(data.records))throw new Error('ही वैध Biometric Attendance Backup फाइल नाही.');if(!Array.isArray(data.records.employees||[]))throw new Error('Employee Master डेटा चुकीचा आहे.');return data;}
+async function saveLocalBackup(){
+ const json=JSON.stringify(collectLocalBackup(),null,2),filename='Biometric_Attendance_Backup_'+timestamp()+'.json';
+ if(Capacitor.isNativePlatform()){
+  const base64=btoa(unescape(encodeURIComponent(json)));
+  const result=await Filesystem.writeFile({path:'Download/'+filename,data:base64,directory:Directory.ExternalStorage,recursive:true});
+  return 'Local Backup Download फोल्डरमध्ये सेव्ह झाला: '+result.uri;
+ }
+ const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);return 'Local Backup डाउनलोड सुरू झाला.';
 }
-function validateBackup(data){
- if(!data||data.app!=='Biometric Attendance'||data.schema!==1||!data.records||typeof data.records!=='object'||Array.isArray(data.records))throw new Error('ही वैध Biometric Attendance Backup फाइल नाही.');
- for(const key of allowed){if(Object.prototype.hasOwnProperty.call(data.records,key)){const value=data.records[key];if(!Array.isArray(value)&&(!value||typeof value!=='object'))throw new Error(key+' डेटा स्वरूप चुकीचे आहे.');}}
- if(!Array.isArray(data.records.employees||[]))throw new Error('Employee Master डेटा चुकीचा आहे.');
- return data;
-}
-function timestamp(){return new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);}
 export function renderBackup(root){
- root.innerHTML='<div class="backup-page"><div class="module-head"><div><span class="module-eyebrow">GOOGLE DRIVE · BACKUP & RESTORE</span><h2 class="module-title">Backup & Restore</h2><p class="module-sub">कर्मचारी, उपस्थिती, Weekly Off, सुट्ट्या आणि रजा यांचा सुरक्षित बॅकअप.</p></div><span class="module-count">LOCAL DATA</span></div>'+
- '<section class="backup-connection"><div class="backup-cloud-icon">☁</div><div><strong>Google Drive Connection</strong><p id="cloudStatus">Google Login / Drive Sync या आवृत्तीत सक्रिय नाही. खालील सुरक्षित Local Backup वापरा.</p></div><span class="backup-state-pending">Pending</span></section>'+
+ root.innerHTML='<div class="backup-page"><div class="module-head"><div><span class="module-eyebrow">GOOGLE DRIVE · BACKUP & RESTORE</span><h2 class="module-title">Backup & Restore</h2><p class="module-sub">Google Login करून Attendance डेटा Drive मध्ये सुरक्षित ठेवा.</p></div><span class="module-count">CLOUD SYNC</span></div>'+
+ '<section class="backup-connection"><div class="backup-cloud-icon">☁</div><div><strong>Google Drive Connection</strong><p id="cloudStatus">Google Account जोडलेले नाही. Login करून Drive Backup सुरू करा.</p><small id="googleUser" class="inline-feedback"></small></div><span id="cloudState" class="backup-state-pending">Login Required</span></section>'+
  '<div class="backup-metrics"><div><small>कर्मचारी</small><strong id="backupEmployees">0</strong></div><div><small>Attendance दिवस</small><strong id="backupDays">0</strong></div><div><small>Setup Records</small><strong id="backupSetup">0</strong></div></div>'+
- '<section class="backup-card backup-card-download"><div class="backup-card-title"><span>1</span><div><h3>Backup Now</h3><p>सध्याचा संपूर्ण डेटा JSON फाइलमध्ये जतन करा.</p></div></div><button class="backup-action backup-primary" id="exportData">☁  Backup Now</button><div id="exportMsg" class="inline-feedback" role="status"></div></section>'+
- '<section class="backup-card backup-card-restore"><div class="backup-card-title"><span>2</span><div><h3>Restore Data</h3><p>पूर्वी जतन केलेल्या Backup मधून डेटा परत आणा.</p></div></div><label class="backup-file-label">Backup JSON फाइल निवडा<input id="backupFile" type="file" accept=".json,application/json"></label><div class="backup-restore-warning">Restore केल्यावर निवडलेल्या Backup मधील उपलब्ध डेटा सध्याच्या नोंदींवर लागू होईल.</div><label class="restore-confirm"><input type="checkbox" id="confirmRestore"> सध्याचा डेटा बदलण्यास माझी संमती आहे.</label><button class="backup-action backup-restore-btn" id="restoreData">↻  Restore Data</button><div id="restoreMsg" class="inline-feedback" role="status"></div></section>'+
- '<p class="backup-footnote">टीप: Google Drive Automatic Backup आणि Google Login प्रत्यक्ष जोडणी व चाचणी पूर्ण झाल्यावरच Active दाखवले जातील.</p></div>';
+ '<section class="backup-card"><div class="backup-card-title"><span>1</span><div><h3>Google Account</h3><p>Verified Google Login आणि Drive परवानगी.</p></div></div><button class="backup-action backup-primary" id="googleLogin">G  Google Login / Connect Drive</button><div id="loginMsg" class="inline-feedback" role="status"></div></section>'+
+ '<section class="backup-card"><div class="backup-card-title"><span>2</span><div><h3>Automatic Cloud Backup</h3><p>कर्मचारी, Attendance, Weekly Off, Holiday आणि Leave बदल Drive वर आपोआप Sync होतील.</p></div></div><button class="backup-action backup-primary" id="backupNow">☁  Backup Now</button><div id="autoMsg" class="inline-feedback" role="status"></div><div id="lastBackup" class="backup-footnote">Login झाल्यानंतर पहिला Backup तयार होईल. Server वरील Daily Backup वेळ: रात्री 2:00.</div></section>'+
+ '<section class="backup-card"><div class="backup-card-title"><span>3</span><div><h3>Restore from Google Drive</h3><p>Drive मधील शेवटचा App Backup या मोबाईलवर परत आणा.</p></div></div><div class="backup-restore-warning">Restore केल्यावर सध्याचा डेटा बदलू शकतो. आधी Local Backup घ्या.</div><label class="restore-confirm"><input type="checkbox" id="confirmDriveRestore"> सध्याचा डेटा बदलण्यास माझी संमती आहे.</label><button class="backup-action backup-restore-btn" id="restoreDrive">↻  Restore Data</button><div id="restoreDriveMsg" class="inline-feedback" role="status"></div></section>'+
+ '<section class="backup-card"><div class="backup-card-title"><span>4</span><div><h3>Local Backup</h3><p>Google Drive व्यतिरिक्त स्वतंत्र JSON फाइल.</p></div></div><button class="backup-action backup-primary" id="exportData">↓  Download Local Backup</button><div id="localMsg" class="inline-feedback" role="status"></div><label class="backup-file-label">Restore JSON फाइल निवडा<input id="backupFile" type="file" accept=".json,application/json"></label><label class="restore-confirm"><input type="checkbox" id="confirmLocalRestore"> Local Restore साठी संमती आहे.</label><button class="backup-action backup-restore-btn" id="restoreLocal">Local Restore</button></section>'+
+ '<p class="backup-footnote">Google Drive Backup साठी Firebase Verified Google Account आवश्यक आहे. इंटरनेट नसताना Cloud Sync होणार नाही; Local Backup वापरा.</p></div>';
+ enableAutomaticBackupListener();
  const employees=read('employees',[]),daily=read('daily',{}),weekly=read('weeklyOff',[]),holidays=read('holidays',[]),leaves=read('leaves',[]);
  root.querySelector('#backupEmployees').textContent=employees.length;
  root.querySelector('#backupDays').textContent=Object.keys(daily||{}).length;
  root.querySelector('#backupSetup').textContent=weekly.length+holidays.length+leaves.length;
- root.querySelector('#exportData').onclick=async()=>{
-  const msg=root.querySelector('#exportMsg');msg.textContent='Backup तयार होत आहे…';
-  try{
-   const data=collectBackup(),json=JSON.stringify(data,null,2),filename='Biometric_Attendance_Backup_'+timestamp()+'.json';
-   if(Capacitor.isNativePlatform()){
-    const base64=btoa(unescape(encodeURIComponent(json)));
-    const saved=await Filesystem.writeFile({path:'Download/'+filename,data:base64,directory:Directory.ExternalStorage,recursive:true});
-    msg.textContent='Backup Download फोल्डरमध्ये सेव्ह झाला.';
-    try{await Share.share({title:'Biometric Attendance Backup',text:filename,url:saved.uri,dialogTitle:'Backup Share / Save'});}catch{}
-   }else{
-    const blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);msg.textContent='Backup फाइल Downloads मध्ये सेव्ह झाली.';
-   }
-  }catch(error){msg.textContent='Backup अयशस्वी: '+(error?.message||error);}
- };
- root.querySelector('#restoreData').onclick=async()=>{
-  const file=root.querySelector('#backupFile').files[0],msg=root.querySelector('#restoreMsg');
-  if(!file){msg.textContent='Backup JSON फाइल निवडा.';return;}
-  if(!root.querySelector('#confirmRestore').checked){msg.textContent='Restore करण्यासाठी संमती द्या.';return;}
-  try{
-   const data=validateBackup(JSON.parse(await file.text()));
-   const previous={};allowed.forEach(key=>{previous[key]=localStorage.getItem(PREFIX+key);});
-   try{for(const key of allowed){if(Object.prototype.hasOwnProperty.call(data.records,key))localStorage.setItem(PREFIX+key,JSON.stringify(data.records[key]));}}
-   catch(error){allowed.forEach(key=>{if(previous[key]===null)localStorage.removeItem(PREFIX+key);else localStorage.setItem(PREFIX+key,previous[key]);});throw error;}
-   msg.textContent='Restore पूर्ण झाले. डेटा पडताळण्यासाठी ॲप पुन्हा उघडा.';
-   root.querySelector('#backupEmployees').textContent=(data.records.employees||employees).length;
-  }catch(error){msg.textContent='Restore अयशस्वी: '+(error?.message||error);}
- };
+ const status=root.querySelector('#cloudStatus'),state=root.querySelector('#cloudState'),user=root.querySelector('#googleUser'),loginMsg=root.querySelector('#loginMsg'),autoMsg=root.querySelector('#autoMsg');
+ const showUser=account=>{if(!account)return;user.textContent='Connected: '+account.email;status.textContent='Google Login उपलब्ध. Cloud Backup सुरू करता येईल.';state.textContent='Connected';state.className='backup-state-pending backup-state-connected';};
+ showUser(currentGoogleUser());
+ root.querySelector('#googleLogin').onclick=async()=>{const b=root.querySelector('#googleLogin');b.disabled=true;loginMsg.textContent='Google Login सुरू आहे…';try{const account=await googleDriveLogin();showUser(account);const result=await uploadDriveBackup();autoMsg.textContent='पहिला Google Drive Backup पूर्ण: '+(result.fileName||result.name||'Biometric Attendance Backup');root.querySelector('#lastBackup').textContent='शेवटचा Backup: '+new Date().toLocaleString('en-IN');}catch(e){loginMsg.textContent='Google Login / Drive जोडणी अयशस्वी: '+(e.message||e);state.textContent='Connection Error';}finally{b.disabled=false;}};
+ root.querySelector('#backupNow').onclick=async()=>{const b=root.querySelector('#backupNow');b.disabled=true;autoMsg.textContent='Google Drive वर Backup होत आहे…';try{const result=await uploadDriveBackup();autoMsg.textContent='Backup यशस्वी: '+(result.fileName||result.name||'Biometric Attendance Backup');root.querySelector('#lastBackup').textContent='शेवटचा Backup: '+new Date().toLocaleString('en-IN');}catch(e){autoMsg.textContent='Backup अयशस्वी: '+(e.message||e);}finally{b.disabled=false;}};
+ root.querySelector('#restoreDrive').onclick=async()=>{const msg=root.querySelector('#restoreDriveMsg');if(!root.querySelector('#confirmDriveRestore').checked){msg.textContent='Restore करण्यासाठी संमती द्या.';return;}const b=root.querySelector('#restoreDrive');b.disabled=true;try{const date=await restoreDriveBackup();msg.textContent='Google Drive Restore पूर्ण. Backup तारीख: '+date+' · कृपया ॲप पुन्हा उघडा.';const e=read('employees',[]);root.querySelector('#backupEmployees').textContent=e.length;const total=document.querySelector('#totalEmployees');if(total)total.textContent=e.length;}catch(e){msg.textContent='Restore अयशस्वी: '+(e.message||e);}finally{b.disabled=false;}};
+ root.querySelector('#exportData').onclick=async()=>{const msg=root.querySelector('#localMsg');try{msg.textContent=await saveLocalBackup();}catch(e){msg.textContent='Local Backup अयशस्वी: '+(e.message||e);}};
+ root.querySelector('#restoreLocal').onclick=async()=>{const msg=root.querySelector('#localMsg'),file=root.querySelector('#backupFile').files[0];if(!file){msg.textContent='Backup JSON फाइल निवडा.';return;}if(!root.querySelector('#confirmLocalRestore').checked){msg.textContent='Restore करण्यासाठी संमती द्या.';return;}try{const data=validateLocalBackup(JSON.parse(await file.text()));const old={};allowed.forEach(k=>old[k]=localStorage.getItem(PREFIX+k));try{allowed.forEach(k=>{if(Object.hasOwn(data.records,k))localStorage.setItem(PREFIX+k,JSON.stringify(data.records[k]));});}catch(error){allowed.forEach(k=>old[k]===null?localStorage.removeItem(PREFIX+k):localStorage.setItem(PREFIX+k,old[k]));throw error;}msg.textContent='Local Restore पूर्ण. ॲप पुन्हा उघडा.';}catch(e){msg.textContent='Restore अयशस्वी: '+(e.message||e);}};
+ window.addEventListener('attendance:backup-complete',()=>{autoMsg.textContent='Automatic Google Drive Backup पूर्ण.';root.querySelector('#lastBackup').textContent='शेवटचा Backup: '+new Date().toLocaleString('en-IN');});
+ window.addEventListener('attendance:backup-error',e=>{autoMsg.textContent='Automatic Backup त्रुटी: '+e.detail;});
 }
