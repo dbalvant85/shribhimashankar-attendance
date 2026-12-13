@@ -43,7 +43,7 @@ function saveBackup_(data,reason){
   const latestId=PROP.getProperty('LATEST_BACKUP_FILE_ID');
   if(latestId){try{file=DriveApp.getFileById(latestId);file.setContent(content);}catch(e){file=null;}}
  }
- if(!file)file=folder.createFile('Biometric_Attendance_Backup_'+stamp+'.json',content,MimeType.JSON);
+ if(!file)file=folder.createFile('Biometric_Attendance_Backup_'+stamp+'.json',content,'application/json');
  if(reason==='app-sync'||!PROP.getProperty('LATEST_BACKUP_FILE_ID')){
   PROP.setProperty('LATEST_BACKUP_FILE_ID',file.getId());
   PROP.setProperty('LATEST_BACKUP_TIME',now.toISOString());
