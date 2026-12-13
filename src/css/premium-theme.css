@@ -1,0 +1,151 @@
+/* Biometric Attendance — Premium 3D visual system
+   Additive UI-only theme. Does not alter attendance logic or ESSL PDF generation. */
+:root{
+  color-scheme:light;
+  --ba-ink:#153653;
+  --ba-ink-soft:#49677f;
+  --ba-blue:#12618e;
+  --ba-cyan:#25b4ce;
+  --ba-purple:#7141c5;
+  --ba-green:#159b69;
+  --ba-orange:#df8a20;
+  --ba-red:#c83d50;
+  --ba-line:#c9dced;
+  --ba-surface:#f7fbff;
+  --ba-shadow:0 5px 0 rgba(24,65,101,.16),0 12px 22px rgba(22,57,91,.12),inset 0 1px 0 rgba(255,255,255,.94);
+}
+html{background:#eaf1fa}
+body{
+  color:var(--ba-ink);
+  background:
+    radial-gradient(ellipse at 5% 12%,rgba(35,180,206,.14),transparent 34%),
+    radial-gradient(ellipse at 95% 24%,rgba(113,65,197,.12),transparent 32%),
+    radial-gradient(ellipse at 12% 88%,rgba(21,155,105,.09),transparent 30%),
+    linear-gradient(145deg,#f8fbff 0%,#eaf1fa 56%,#f6f8fd 100%);
+}
+.app-shell{max-width:1050px}
+.topbar{
+  position:relative;padding:12px 14px 16px;border:1px solid rgba(255,255,255,.7);
+  border-radius:22px;background:linear-gradient(115deg,#0d3158,#12618e 62%,#17467a);
+  color:#fff;box-shadow:0 7px 0 #0b2948,0 15px 28px rgba(10,39,69,.2),inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand-mark{border:1px solid rgba(255,255,255,.55);background:linear-gradient(145deg,#2ac3dc,#17618e);box-shadow:0 5px 0 #0c385c,0 9px 16px rgba(0,0,0,.2),inset 0 1px 0 #fff}
+.brand-copy strong{letter-spacing:.08em;text-shadow:0 1px 3px rgba(0,0,0,.25)}
+.brand-copy small{color:#d8efff}
+.main-content{gap:17px}
+.workspace-card,.stat-card,.backup-card,.employee-manual-card,.employee-import-card,.employee-edit-card,
+.setup-card,.report-library-card,.saved-entry,.employee-record,.report-preview-panel,.feature-screen-content>section{
+  border:1px solid rgba(192,214,235,.95);border-radius:19px;
+  background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(235,244,253,.94));
+  box-shadow:var(--ba-shadow),inset 0 0 0 1px rgba(255,255,255,.45);
+}
+.feature-grid{gap:12px}
+.feature-card{
+  min-height:116px;border-radius:19px!important;border:1px solid rgba(255,255,255,.8)!important;
+  box-shadow:0 7px 0 rgba(13,43,72,.35),0 13px 22px rgba(14,46,78,.18),inset 0 1px 0 rgba(255,255,255,.65)!important;
+}
+.feature-card b{font-size:15px;line-height:1.25}
+.feature-card small{font-size:11px}
+.feature-card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #36bdd8;outline-offset:3px}
+button,.primary-btn,.ghost-btn,.small-action,.exit-app-btn,.screen-back,.report-library-actions button{
+  border-radius:13px;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+button:not(:disabled):active,.primary-btn:active,.ghost-btn:active,.small-action:active,.screen-back:active{
+  transform:translateY(3px) scale(.985);filter:saturate(1.12);
+}
+.primary-btn{
+  min-height:45px;padding:11px 17px;border:1px solid #78d8e8!important;border-radius:15px!important;
+  background:linear-gradient(145deg,#27b9ce 0%,#167fa7 54%,#12466f 100%)!important;color:#fff!important;
+  font-weight:850;letter-spacing:.01em;text-shadow:0 1px 2px rgba(0,0,0,.2);
+  box-shadow:0 6px 0 #0d385d,0 11px 18px rgba(13,54,88,.2),inset 0 1px 0 rgba(255,255,255,.55)!important;
+}
+.ghost-btn{
+  min-height:42px;padding:9px 14px;border:1px solid #c6d9eb!important;
+  background:linear-gradient(145deg,#fff,#e4eff9)!important;color:#214d70!important;
+  font-weight:800;box-shadow:0 4px 0 #bdcfe0,0 8px 14px rgba(27,67,101,.12),inset 0 1px 0 #fff!important;
+}
+.small-action{
+  min-height:34px;padding:7px 11px;border:1px solid #c5d8e9!important;
+  background:linear-gradient(145deg,#fff,#e8f1fa)!important;color:#245777!important;
+  font-weight:800;box-shadow:0 3px 0 #bfd0df,0 6px 10px rgba(25,60,92,.1)!important;
+}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+  width:100%;min-height:43px;padding:10px 12px;border:1px solid #c4d7e8;border-radius:13px;
+  background:linear-gradient(145deg,#fff,#f3f8fd);color:#163b59;font:inherit;
+  box-shadow:inset 0 2px 4px rgba(30,69,103,.06),0 3px 0 rgba(193,211,228,.7);
+}
+input::placeholder,textarea::placeholder{color:#7e94a8}
+input:focus,select:focus,textarea:focus{border-color:#29a9c7;box-shadow:0 0 0 3px rgba(41,169,199,.14),inset 0 1px 3px rgba(30,69,103,.05);outline:none}
+input[type=checkbox],input[type=radio]{accent-color:#168fb4;width:19px;height:19px;vertical-align:middle}
+label{color:#31536d;font-weight:750}
+.form-grid,.employee-manual-grid{gap:13px}
+.form-grid label,.employee-manual-grid label{display:flex;flex-direction:column;gap:7px}
+.module-head{align-items:center;padding:3px 1px 12px}
+.module-title{color:#153e63;font-weight:900;letter-spacing:-.02em}
+.module-eyebrow,.module-sub{color:#64839d}
+.module-count{border:1px solid #d2e3f1;background:linear-gradient(145deg,#fff,#e3f1fb);box-shadow:0 4px 0 #c6d8e8,0 7px 12px rgba(25,66,101,.1)}
+.notice,.monthly-attendance-note,.fixed-rule{
+  border:1px solid #f2d99c;border-radius:15px;background:linear-gradient(145deg,#fff8df,#ffefc5);
+  color:#74531e;box-shadow:0 4px 0 rgba(185,139,48,.13),0 8px 15px rgba(80,61,21,.06);
+}
+.employee-record,.saved-entry{padding:13px 14px;margin:9px 0}
+.employee-record strong,.saved-entry strong{color:#163e5f}
+.employee-record small{color:#627e94}
+.table-wrap,.monthly-grid-scroll{border:1px solid #cbddec;border-radius:17px;background:#fff;box-shadow:0 6px 16px rgba(24,65,101,.1)}
+.employee-table th,.monthly-attendance-table th{background:linear-gradient(145deg,#e4f2fc,#cfe5f6);color:#174668}
+.employee-table td,.employee-table th{border-color:#d4e2ee}
+.report-actions{gap:10px}
+.report-actions button{min-height:43px}
+.inline-feedback{color:#216b55;font-weight:750}
+.feature-screen{
+  background:
+    radial-gradient(ellipse at 10% 5%,rgba(35,180,206,.12),transparent 35%),
+    radial-gradient(ellipse at 95% 20%,rgba(113,65,197,.1),transparent 33%),
+    linear-gradient(145deg,#f8fbff,#eaf2fb);
+}
+.feature-screen-header{
+  border:1px solid rgba(255,255,255,.55);border-radius:0 0 22px 22px;
+  background:linear-gradient(110deg,#0d3158,#12618e 65%,#194a7d);
+  box-shadow:0 7px 0 #0b2948,0 13px 23px rgba(10,39,69,.18);
+}
+.feature-screen-header small{color:#cceaff;letter-spacing:.14em;font-weight:850}
+.feature-screen-header h1{color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.screen-back{
+  border:1px solid #9be7f4!important;background:linear-gradient(145deg,#29c1db,#17658f)!important;
+  color:#fff!important;box-shadow:0 5px 0 #0c385c,0 9px 14px rgba(0,0,0,.2),inset 0 1px 0 #fff!important;
+}
+.monthly-attendance-toolbar,.monthly-attendance-actions,.setup-toolbar,.report-library-toolbar{
+  border:1px solid #d2e2ef;border-radius:17px;padding:12px;
+  background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(232,242,251,.94));
+  box-shadow:0 5px 0 rgba(35,83,123,.1),0 9px 16px rgba(24,65,101,.08);
+}
+.supreme-check{
+  border:1px solid #72dfc1!important;border-radius:17px!important;
+  background:linear-gradient(145deg,#d6fff1,#69dfba 52%,#159c79)!important;color:#064f48!important;
+  box-shadow:0 7px 0 #08765f,0 12px 20px rgba(9,119,93,.22),inset 0 1px 0 #fff!important;
+}
+.supreme-check strong{color:#064c47}
+.report-preview-backdrop,.attendance-modal-backdrop,.app-modal-backdrop{
+  backdrop-filter:blur(12px) saturate(1.15);
+}
+.report-preview-panel{overflow:hidden}
+.report-preview-header{background:linear-gradient(110deg,#10365e,#17658f);color:#fff}
+.report-preview-page{border:1px solid #c8d8e7;box-shadow:0 8px 20px rgba(10,35,60,.18)}
+@media(max-width:650px){
+  .app-shell{padding:10px}
+  .topbar{border-radius:17px;padding:10px}
+  .feature-grid{gap:10px}
+  .feature-card{min-height:105px;padding:12px}
+  .module-head{gap:8px}
+  .form-grid,.employee-manual-grid{grid-template-columns:1fr}
+  .report-actions{display:grid;grid-template-columns:1fr 1fr}
+  .report-actions button{min-width:0;font-size:12px}
+}
+@media(max-width:380px){
+  .report-actions{grid-template-columns:1fr}
+  .module-count{font-size:10px;padding:6px 8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
+}
+/* Intentionally no print/PDF overrides: ESSL renderer and page geometry remain untouched. */
