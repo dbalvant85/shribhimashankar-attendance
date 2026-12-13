@@ -12,7 +12,7 @@ function request(action,idToken,data=null){
   const field=document.createElement('input');field.type='hidden';field.name='payload';field.value=JSON.stringify({action,idToken,nonce,data});form.append(field);
   let finished=false;const cleanup=()=>{window.removeEventListener('message',onMessage);form.remove();frame.remove();clearTimeout(timer);};
   const done=(fn,value)=>{if(finished)return;finished=true;cleanup();fn(value);};
-  const onMessage=event=>{if(event.source!==frame.contentWindow||!event.data||event.data.nonce!==nonce)return;if(event.data.ok)done(resolve,event.data.result);else done(reject,new Error(event.data.error||'Apps Script Backup अयशस्वी.'));};
+  const onMessage=event=>{if(!event.data||event.data.nonce!==nonce)return;if(event.data.ok)done(resolve,event.data.result);else done(reject,new Error(event.data.error||'Apps Script Backup अयशस्वी.'));};
   window.addEventListener('message',onMessage);const timer=setTimeout(()=>done(reject,new Error('Backup Backend कडून प्रतिसाद मिळाला नाही. इंटरनेट किंवा Web App Deployment तपासा.')),45000);
   document.body.append(frame,form);try{form.submit();}catch(error){done(reject,error);}
  });
