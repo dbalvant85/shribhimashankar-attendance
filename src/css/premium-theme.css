@@ -149,3 +149,25 @@ label{color:#31536d;font-weight:750}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 /* Intentionally no print/PDF overrides: ESSL renderer and page geometry remain untouched. */
+
+/* Compact three-dimension employee filters shared by Daily Attendance and Monthly Reports */
+.employee-filter-panel{margin:12px 0 15px;padding:10px;border:1px solid #c9ddec;border-radius:17px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(231,242,252,.96));box-shadow:0 5px 0 rgba(28,73,111,.12),0 9px 16px rgba(23,62,97,.08),inset 0 1px 0 #fff}
+.employee-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;color:#1a4769;font-size:13px}
+.filter-all-state{padding:4px 8px;border:1px solid #a9e6cf;border-radius:20px;background:linear-gradient(145deg,#e4fff3,#c1f2df);color:#08734f;font-size:10px;font-weight:850}
+.employee-filter-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.employee-filter{position:relative;min-width:0}
+.employee-filter summary{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:48px;padding:7px 9px;border:1px solid rgba(255,255,255,.9);border-radius:12px;list-style:none;cursor:pointer;font-size:11px;font-weight:850;color:#fff;box-shadow:0 4px 0 rgba(12,48,76,.28),0 7px 11px rgba(16,54,83,.14),inset 0 1px 0 #fff8}
+.employee-filter summary::-webkit-details-marker{display:none}
+.employee-filter summary b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:750}
+.employee-filter.department summary{background:linear-gradient(145deg,#35c7e3,#1476a9)}
+.employee-filter.company summary{background:linear-gradient(145deg,#a57af0,#6536bd)}
+.employee-filter.designation summary{background:linear-gradient(145deg,#ffbd55,#db7419)}
+.employee-filter[open] summary{filter:brightness(1.06);transform:translateY(1px)}
+.employee-filter-menu{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:80;max-height:240px;overflow:auto;padding:7px;border:1px solid #c5d9e9;border-radius:13px;background:rgba(250,253,255,.97);backdrop-filter:blur(12px);box-shadow:0 9px 0 rgba(17,52,81,.14),0 16px 24px rgba(16,48,77,.22)}
+.filter-option{display:flex;align-items:center;gap:7px;min-height:35px;padding:5px 6px;border-bottom:1px solid #e5edf5;color:#214b68;font-size:11px;font-weight:650}
+.filter-option:last-child{border-bottom:0}
+.filter-option input{flex:0 0 auto;width:16px;height:16px;accent-color:#168eae}
+.filter-select-all{position:sticky;top:-7px;z-index:1;margin:-7px -7px 4px;padding:9px 8px;border-bottom:1px solid #c9deed;background:linear-gradient(145deg,#e8f6ff,#d8ecfb);font-weight:900}
+.report-month-field{margin:10px 0}
+.report-month-field label{display:flex;flex-direction:column;gap:6px}
+@media(max-width:370px){.employee-filter-row{gap:5px}.employee-filter summary{padding:6px 6px;font-size:10px}.employee-filter summary b{font-size:9px}.employee-filter-menu{max-height:200px}}
