@@ -1,5 +1,5 @@
 import { initializeApp, getApps } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential, setPersistence, browserLocalPersistence } from 'firebase/auth';
 import { SocialLogin } from '@capgo/capacitor-social-login';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
@@ -9,12 +9,13 @@ let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
 const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
 const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
-const config=()=>JSON.parse(localStorage.getItem('attendance.firebaseConfig')||JSON.stringify(DEFAULT_FIREBASE_CONFIG));
-function requireConfig(){const c=config();if(!c?.apiKey||!c?.authDomain||!c?.projectId||!c?.appId)throw new Error('Settings मध्ये Firebase Web Configuration आधी सेव्ह करा.');return c;}
-function getAuthInstance(){const c=requireConfig();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
+const config=()=>DEFAULT_FIREBASE_CONFIG;
+function getAuthInstance(){const c=config();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
+async function persistFirebaseSession(instance){try{await setPersistence(instance,browserLocalPersistence);}catch(error){console.warn('Firebase local persistence could not be enabled:',error);}}
 export async function googleDriveLogin(){
  if(window.Capacitor?.isNativePlatform?.()){
   const a=getAuthInstance();
+  await persistFirebaseSession(a);
   if(!socialLoginReady){
    await SocialLogin.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID,mode:'online'}});
    socialLoginReady=true;
@@ -30,7 +31,7 @@ export async function googleDriveLogin(){
   return {name:authUser.displayName||authUser.email,email:authUser.email};
  }
  if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
- const a=getAuthInstance(),provider=new GoogleAuthProvider();provider.addScope(DRIVE_SCOPE);provider.setCustomParameters({prompt:'consent select_account'});
+ const a=getAuthInstance();await persistFirebaseSession(a);const provider=new GoogleAuthProvider();provider.addScope(DRIVE_SCOPE);provider.setCustomParameters({prompt:'select_account'});
  const result=await signInWithPopup(a,provider),credential=GoogleAuthProvider.credentialFromResult(result);
  if(!credential?.accessToken)throw new Error('Google Drive Access Token मिळाला नाही. Firebase Google provider आणि Drive API तपासा.');
  accessToken=credential.accessToken;expiresAt=Date.now()+50*60*1000;authUser=result.user;
