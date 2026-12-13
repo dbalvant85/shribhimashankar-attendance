@@ -4,8 +4,17 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
+import { enableAutomaticBackupListener } from './cloud-backup.js';
 
 const workspace=document.querySelector('#workspace');
+enableAutomaticBackupListener();
+const originalStorageSetItem=Storage.prototype.setItem;
+Storage.prototype.setItem=function(key,value){
+ originalStorageSetItem.call(this,key,value);
+ if(this===localStorage&&typeof key==='string'&&key.startsWith('attendance.')&&!key.startsWith('attendance.backup')){
+  window.dispatchEvent(new CustomEvent('attendance:data-changed',{detail:{key}}));
+ }
+};
 // Seed the November 2026 ESSL employee directory only on first launch.
 // Existing imported/edited employee data is never overwritten.
 const NOVEMBER_2026_EMPLOYEES=[
