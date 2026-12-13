@@ -82,6 +82,8 @@ jobs:
               rm -rf android
               npx cap add android
             fi
+            # Generate the branded launcher icon before Capacitor sync/build.
+            node scripts/generate-android-icons.mjs
             # Firebase native config must be present before Capacitor/Gradle sync.
             mkdir -p android/app
             cp firebase/google-services.json android/app/google-services.json
