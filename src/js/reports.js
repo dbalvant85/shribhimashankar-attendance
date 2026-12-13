@@ -4,6 +4,7 @@ import { paginateCompanyEmployees } from './report-pagination.js';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { saveReportArchive } from './archive.js';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 
@@ -314,6 +315,7 @@ export function renderReports(root) {
       const { year, month, configs } = getReportData();
       currentPdf = await createEsslMonthlyPdf({ employees: selected, daily: read('daily', {}), year, month, printedOn: new Date(), configs });
       filename = monthLabel(year, month) + ' Biometric Report.pdf';
+      try { await saveReportArchive(currentPdf, filename); } catch (archiveError) { console.warn('Local Report Library save failed:', archiveError); }
       saveBlob(currentPdf, filename);
       root.querySelector('#previewReport').disabled = false;
       root.querySelector('#shareReport').disabled = false;
