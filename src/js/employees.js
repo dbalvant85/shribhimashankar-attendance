@@ -45,7 +45,7 @@ export function renderEmployees(root){
    <div class="em-tools">
     <button class="em-tool em-download" id="downloadSample">↓ Sample Excel Download</button>
     <button class="em-tool em-template" id="downloadTemplate">▤ Import Template</button>
-   </div>
+   </div><div id="employeeDownloadMsg" class="inline-feedback" role="status"></div>
    <section class="em-form-card" id="employeeFormCard" hidden>
     <div class="em-section-title"><span>✚</span><h3 id="employeeFormTitle">नवीन कर्मचारी नोंदणी</h3></div>
     <form id="employeeForm" class="em-form-grid">
@@ -79,8 +79,8 @@ export function renderEmployees(root){
   root.querySelector('#downloadSample').onclick=async()=>{try{await downloadWorkbook([
    {Sl:1,'Employee Code':'162196024','Employee Name':'Sample Staff Name',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade',Designation:'Staff'},
    {Sl:2,'Employee Code':'163727025','Employee Name':'Sample Student Name',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade',Designation:'Students'}
-  ],'Biometric_Attendance_Employee_Sample.xlsx');root.querySelector('#employeeFormMsg').textContent='Sample Excel Download फोल्डरमध्ये सेव्ह झाला.';}catch(err){root.querySelector('#employeeFormMsg').textContent=err.message;}};
-  root.querySelector('#downloadTemplate').onclick=()=>{const card=root.querySelector('#importCard');card.hidden=false;formCard.hidden=true;root.querySelector('#empFile').click();};
+  ],'Biometric_Attendance_Employee_Sample.xlsx');root.querySelector('#employeeDownloadMsg').textContent='Sample Excel फाइल Download/ मध्ये सेव्ह झाली.';}catch(err){root.querySelector('#employeeDownloadMsg').textContent=err.message;}};
+  root.querySelector('#downloadTemplate').onclick=()=>{const card=root.querySelector('#importCard');card.hidden=false;formCard.hidden=true;root.querySelector('#employeeDownloadMsg').textContent='तुमची Excel फाइल निवडा. Preview तपासून Import Excel दाबा.';root.querySelector('#empFile').click();};
   form.onsubmit=e=>{
    e.preventDefault();const data=new FormData(form),item={...blank,'Employee Code':String(data.get('code')).trim(),'Employee Name':String(data.get('name')).trim(),Department:String(data.get('department')).trim(),Company:String(data.get('company')).trim(),Designation:String(data.get('designation')).trim()};
    const current=get();if(current.some(x=>String(x['Employee Code'])===item['Employee Code'])){root.querySelector('#employeeFormMsg').textContent='हा Employee Code आधीपासून आहे.';return;}
