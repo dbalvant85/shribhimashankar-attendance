@@ -1,4 +1,6 @@
 import * as XLSX from 'xlsx';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
 
 const COLS=['Sl','Employee Code','Employee Name','Department','Company','Designation'];
 const LEGACY_COLS=COLS.slice(0,5);
@@ -7,11 +9,16 @@ const get=()=>JSON.parse(localStorage.getItem('attendance.employees')||'[]');
 const save=rows=>{localStorage.setItem('attendance.employees',JSON.stringify(rows));const total=document.querySelector('#totalEmployees');if(total)total.textContent=rows.length;};
 const blank={ 'Employee Code':'','Employee Name':'',Department:'',Company:'',Designation:'' };
 
-function downloadWorkbook(rows,name){
+async function downloadWorkbook(rows,name){
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows,{header:COLS});
  ws['!cols']=[{wch:8},{wch:18},{wch:30},{wch:22},{wch:42},{wch:20}];
  XLSX.utils.book_append_sheet(wb,ws,'Employees');
- XLSX.writeFile(wb,name);
+ if(Capacitor.isNativePlatform()){
+  const base64=XLSX.write(wb,{bookType:'xlsx',type:'base64'});
+  try{const saved=await Filesystem.writeFile({path:'Download/'+name,data:base64,directory:Directory.ExternalStorage,recursive:true});return {saved:true,uri:saved.uri,location:'Download/'+name};}
+  catch(error){throw new Error('Download फोल्डरमध्ये फाइल सेव्ह करता आली नाही: '+(error?.message||error));}
+ }
+ XLSX.writeFile(wb,name);return {saved:true,location:'Downloads'};
 }
 function normalizeHeader(value){
  const s=String(value??'').trim().toLowerCase().replace(/[ _-]+/g,'');
@@ -30,7 +37,7 @@ export function renderEmployees(root){
  const draw=()=>{
   const rows=get(),shown=rows.map((r,i)=>({...r,__index:i})).filter(r=>[r['Employee Code'],r['Employee Name'],r.Department,r.Company,r.Designation].some(v=>String(v??'').toLowerCase().includes(searchTerm)));
   root.innerHTML=`
-   <div class="module-head employee-head"><div><span class="module-eyebrow">STAFF DIRECTORY</span><h2 class="module-title">Employee Master</h2><p class="module-sub">कर्मचारी नोंदी पाहा, जोडा, संपादित करा किंवा हटवा.</p></div><span class="module-count">${rows.length} कर्मचारी</span></div>
+   <div class="module-head employee-head"><div><span class="module-eyebrow">STAFF DIRECTORY</span><h2 class="module-title">Employee Master</h2></div><span class="module-count">${rows.length} कर्मचारी</span></div>
    <section class="em-hero-actions">
     <button class="em-btn em-add" id="showEmployeeForm"><span>＋</span><b>नवीन कर्मचारी नोंदणी</b><small>Manual Entry</small></button>
     <button class="em-btn em-upload" id="showImport"><span>▦</span><b>Excel Bulk Upload</b><small>कर्मचारी आयात</small></button>
@@ -62,18 +69,18 @@ export function renderEmployees(root){
       <div class="em-avatar">♟</div><div class="employee-record-main"><div><strong>${esc(r['Employee Name'])}</strong><small>${esc(r['Employee Code'])} · ${esc(r.Department||'')}</small><small>${esc(r.Company||'')}</small><small class="em-designation">${esc(r.Designation||'Designation नोंदवलेले नाही')}</small></div></div>
       <div class="employee-record-actions"><button class="small-action edit-employee" data-index="${r.__index}">✎</button><button class="small-action delete-employee" data-index="${r.__index}">▣</button></div>
      </article>`).join('')||'<p class="muted-text">कर्मचारी आढळले नाहीत.</p>'}</div>
-   </section><div id="editPanel"></div>`;
+   </section>`;
   root.querySelector('#employeeSearch').oninput=e=>{searchTerm=e.target.value.toLowerCase().trim();draw();const field=root.querySelector('#employeeSearch');field.focus();field.setSelectionRange(field.value.length,field.value.length);};
   const formCard=root.querySelector('#employeeFormCard'),form=root.querySelector('#employeeForm');
   root.querySelector('#showEmployeeForm').onclick=()=>{formCard.hidden=!formCard.hidden;root.querySelector('#importCard').hidden=true;};
   root.querySelector('#cancelEmployeeForm').onclick=()=>{form.reset();formCard.hidden=true;};
   root.querySelector('#showImport').onclick=()=>{root.querySelector('#importCard').hidden=!root.querySelector('#importCard').hidden;formCard.hidden=true;};
   root.querySelector('#cancelImport').onclick=()=>{root.querySelector('#importCard').hidden=true;};
-  root.querySelector('#downloadSample').onclick=()=>downloadWorkbook([
+  root.querySelector('#downloadSample').onclick=async()=>{try{await downloadWorkbook([
    {Sl:1,'Employee Code':'162196024','Employee Name':'Sample Staff Name',Department:'DSWO Nashik',Company:'Shribhimashankar Madhyamik Ashramshala Shripurwade',Designation:'Staff'},
    {Sl:2,'Employee Code':'163727025','Employee Name':'Sample Student Name',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade',Designation:'Students'}
-  ],'Biometric_Attendance_Employee_Sample.xlsx');
-  root.querySelector('#downloadTemplate').onclick=()=>downloadWorkbook([], 'Biometric_Attendance_Employee_Template.xlsx');
+  ],'Biometric_Attendance_Employee_Sample.xlsx');root.querySelector('#employeeFormMsg').textContent='Sample Excel Download फोल्डरमध्ये सेव्ह झाला.';}catch(err){root.querySelector('#employeeFormMsg').textContent=err.message;}};
+  root.querySelector('#downloadTemplate').onclick=()=>{const card=root.querySelector('#importCard');card.hidden=false;formCard.hidden=true;root.querySelector('#empFile').click();};
   form.onsubmit=e=>{
    e.preventDefault();const data=new FormData(form),item={...blank,'Employee Code':String(data.get('code')).trim(),'Employee Name':String(data.get('name')).trim(),Department:String(data.get('department')).trim(),Company:String(data.get('company')).trim(),Designation:String(data.get('designation')).trim()};
    const current=get();if(current.some(x=>String(x['Employee Code'])===item['Employee Code'])){root.querySelector('#employeeFormMsg').textContent='हा Employee Code आधीपासून आहे.';return;}
@@ -96,10 +103,13 @@ export function renderEmployees(root){
    }catch(err){msg.textContent='Import थांबवला: '+err.message;}
   };
   root.querySelectorAll('.edit-employee').forEach(btn=>btn.onclick=()=>{
-   const index=Number(btn.dataset.index),r=get()[index],panel=root.querySelector('#editPanel');
-   panel.innerHTML='<section class="em-form-card"><h3>कर्मचारी माहिती संपादित करा</h3><form id="editEmployeeForm" class="em-form-grid"><label>Employee Code *<input name="code" required value="'+esc(r['Employee Code'])+'"></label><label>Employee Name *<input name="name" required value="'+esc(r['Employee Name'])+'"></label><label>Department *<input name="department" required value="'+esc(r.Department)+'"></label><label>Company *<input name="company" required value="'+esc(r.Company)+'"></label><label class="em-full">Designation<input name="designation" value="'+esc(r.Designation||'')+'"></label><div class="em-form-actions"><button class="em-save">Save Changes</button><button class="em-cancel" type="button" id="cancelEdit">Cancel</button><span id="editMsg"></span></div></form></section>';
-   panel.querySelector('#cancelEdit').onclick=()=>panel.replaceChildren();
-   panel.querySelector('#editEmployeeForm').onsubmit=e=>{e.preventDefault();const d=new FormData(e.currentTarget),code=String(d.get('code')).trim();if(get().some((x,i)=>i!==index&&String(x['Employee Code'])===code)){panel.querySelector('#editMsg').textContent='हा Employee Code आधीपासून आहे.';return;}const all=get();all[index]={...r,'Employee Code':code,'Employee Name':String(d.get('name')).trim(),Department:String(d.get('department')).trim(),Company:String(d.get('company')).trim(),Designation:String(d.get('designation')).trim()};save(all);draw();};
+   const index=Number(btn.dataset.index),r=get()[index],card=btn.closest('.em-record');
+   root.querySelectorAll('.inline-employee-editor').forEach(x=>x.remove());
+   const editor=document.createElement('section');editor.className='em-form-card inline-employee-editor';
+   editor.innerHTML='<h3>कर्मचारी माहिती संपादित करा</h3><form class="em-form-grid"><label>Employee Code *<input name="code" required value="'+esc(r['Employee Code'])+'"></label><label>Employee Name *<input name="name" required value="'+esc(r['Employee Name'])+'"></label><label>Department *<input name="department" required value="'+esc(r.Department)+'"></label><label>Company *<input name="company" required value="'+esc(r.Company)+'"></label><label class="em-full">Designation<input name="designation" value="'+esc(r.Designation||'')+'"></label><div class="em-form-actions"><button class="em-save">Save Changes</button><button class="em-cancel" type="button">Cancel</button><span class="edit-msg"></span></div></form>';
+   card.insertAdjacentElement('afterend',editor);editor.querySelector('[type="button"]').onclick=()=>editor.remove();
+   editor.querySelector('form').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.currentTarget),code=String(d.get('code')).trim(),all=get();if(all.some((x,i)=>i!==index&&String(x['Employee Code'])===code)){editor.querySelector('.edit-msg').textContent='हा Employee Code आधीपासून आहे.';return;}all[index]={...r,'Employee Code':code,'Employee Name':String(d.get('name')).trim(),Department:String(d.get('department')).trim(),Company:String(d.get('company')).trim(),Designation:String(d.get('designation')).trim()};save(all);draw();};
+   editor.scrollIntoView({behavior:'smooth',block:'center'});
   });
   root.querySelectorAll('.delete-employee').forEach(btn=>btn.onclick=()=>{const all=get(),r=all[Number(btn.dataset.index)];if(!confirm('कर्मचारी '+r['Employee Name']+' हटवायचा आहे का?'))return;all.splice(Number(btn.dataset.index),1);save(all);draw();});
  };
