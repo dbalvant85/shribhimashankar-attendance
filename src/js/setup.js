@@ -1,4 +1,5 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
+import {confirmDialog} from './dialogs.js';
 const read=k=>JSON.parse(localStorage.getItem('attendance.'+k)||'[]');
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));window.dispatchEvent(new Event('attendance:data-changed'));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,7 +27,7 @@ export function renderSetup(root,type){
   const sync=day=>{const col=checks.filter(c=>Number(c.dataset.day)===day),master=form.querySelector('[data-day-all="'+day+'"]');master.checked=col.length>0&&col.every(c=>c.checked);master.indeterminate=col.some(c=>c.checked)&&!master.checked;};
   days.forEach((_,i)=>{const master=form.querySelector('[data-day-all="'+i+'"]');sync(i);master.onchange=()=>{checks.filter(c=>Number(c.dataset.day)===i).forEach(c=>c.checked=master.checked);sync(i);};});
   checks.forEach(c=>c.onchange=()=>sync(Number(c.dataset.day)));
-  form.querySelector('#clearWeekly').onclick=()=>{checks.forEach(c=>c.checked=false);days.forEach((_,i)=>sync(i));};
+  form.querySelector('#clearWeekly').onclick=async()=>{const approved=await confirmDialog({title:'सर्व Weekly Off निवडी Clear करायच्या?',message:'या फॉर्ममधील सर्व निवडी रद्द होतील. सेव्ह केलेल्या Weekly Off नोंदी Save Weekly Off दाबेपर्यंत बदलणार नाहीत.',confirmText:'होय, Clear करा',cancelText:'नाही, ठेवा',tone:'danger',icon:'!'});if(!approved)return;checks.forEach(c=>c.checked=false);days.forEach((_,i)=>sync(i));};
   form.querySelector('#saveWeekly').onclick=()=>{const map=new Map();checks.forEach(c=>{if(c.checked){if(!map.has(c.dataset.code))map.set(c.dataset.code,[]);map.get(c.dataset.code).push(Number(c.dataset.day));}});const next=employees.filter(e=>map.has(String(e['Employee Code']))).map(e=>({employeeCode:String(e['Employee Code']),days:map.get(String(e['Employee Code']))}));saveWithReconciliation(root,key,entries,next,'Weekly Off बदल सेव्ह करायचा?','साप्ताहिक सुट्टीतील बदल लागू होतील. प्रभावित Attendance खाली दाखवले आहे.');};
   root.querySelector('#setupSaved').innerHTML=entries.map(x=>{const e=employees.find(y=>String(y['Employee Code'])===String(x.employeeCode));return '<div class="saved-entry"><strong>'+esc(e?.['Employee Name']||x.employeeCode)+'</strong><span>'+x.days.map(d=>days[d].slice(0,3)).join(', ')+'</span><button class="small-action delete-setup" data-code="'+esc(x.employeeCode)+'">Delete</button></div>';}).join('')||'<p class="muted-text">Weekly Off सेट केलेले नाहीत.</p>';
   root.querySelectorAll('.delete-setup').forEach(b=>b.onclick=()=>{const next=entries.filter(x=>String(x.employeeCode)!==b.dataset.code);saveWithReconciliation(root,key,entries,next,'Weekly Off Delete करायचा?','या कर्मचाऱ्याचा Weekly Off सेटअप काढला जाईल.');});
