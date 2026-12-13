@@ -1,4 +1,4 @@
-const BACKEND_URL = ''; // Deployed Apps Script URL ending in /exec.
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbyXqn73sCVKgblp9RZ9ia_uLBsI2DwQ0Ijl7dGU_1iV6xwTUE73V9o8YgWxmLGuA6sX/exec'; // Deployed Apps Script Web App URL.
 const KEYS = ['employees','daily','weeklyOff','holidays','leaves','special'];
 let sequence = 0;
 export const isAppsScriptBackupConfigured = () => BACKEND_URL.startsWith('https://script.google.com/macros/s/') && BACKEND_URL.endsWith('/exec');
