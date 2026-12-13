@@ -1,6 +1,7 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { configuredStatuses } from './attendance-rules.js';
 import { paginateCompanyEmployees } from './report-pagination.js';
+import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import * as pdfjsLib from 'pdfjs-dist';
@@ -214,14 +215,24 @@ function saveBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 async function sharePdf(blob, filename) {
-  const base64 = await new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result).split(',')[1]);
-    reader.onerror = () => reject(reader.error || new Error('PDF वाचता आला नाही.'));
-    reader.readAsDataURL(blob);
-  });
-  const saved = await Filesystem.writeFile({ path: filename, data: base64, directory: Directory.Cache });
-  await Share.share({ title: filename.replace(/\.pdf$/i, ''), text: 'PDF Report: ' + filename, files: [saved.uri], dialogTitle: 'PDF सेव्ह / Share करा' });
+  if (Capacitor.isNativePlatform()) {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = () => reject(reader.error || new Error('PDF वाचता आला नाही.'));
+      reader.readAsDataURL(blob);
+    });
+    const saved = await Filesystem.writeFile({ path: filename, data: base64, directory: Directory.Cache });
+    await Share.share({ title: filename.replace(/\.pdf$/i, ''), text: 'PDF Report: ' + filename, files: [saved.uri], dialogTitle: 'PDF सेव्ह / Share करा' });
+    return 'shared';
+  }
+  const file = new File([blob], filename, { type: 'application/pdf' });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    await navigator.share({ files: [file], title: filename.replace(/\.pdf$/i, '') });
+    return 'shared';
+  }
+  saveBlob(blob, filename);
+  return 'downloaded';
 }
 async function showPdfPreview(blob, filename) {
   const modal = document.createElement('section');
@@ -311,7 +322,7 @@ export function renderReports(root) {
   };
   root.querySelector('#shareReport').onclick = async () => {
     if (!currentPdf) return;
-    try { await sharePdf(currentPdf, filename); downloadMessage.textContent = 'PDF Share शीट उघडली.'; }
+    try { const result = await sharePdf(currentPdf, filename); downloadMessage.textContent = result === 'shared' ? 'PDF Share शीट उघडली.' : 'या Browser मध्ये File Share उपलब्ध नाही; PDF Download केला.'; }
     catch (error) { downloadMessage.textContent = 'Share करता आले नाही: ' + error.message; }
   };
 }
