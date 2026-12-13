@@ -212,3 +212,31 @@ input[type=checkbox]{width:19px;height:19px;accent-color:#197eaa;vertical-align:
 .em-record .small-action{min-width:35px;padding:8px 9px;border:1px solid #fff;border-radius:11px;background:linear-gradient(145deg,#38d878,#087d40);color:white;font-weight:900;box-shadow:0 4px 0 #07552f,0 7px 10px rgba(0,0,0,.13)}
 .em-record .delete-employee{background:linear-gradient(145deg,#ff7777,#bd1e36);box-shadow:0 4px 0 #781b2b,0 7px 10px rgba(0,0,0,.13)}
 @media(max-width:430px){.em-form-grid{grid-template-columns:1fr}.em-full,.em-form-actions{grid-column:1}.em-btn{min-height:94px;font-size:13px}.em-record{gap:7px;padding:9px!important}.em-avatar{flex-basis:35px;height:35px}.em-record .employee-record-actions{gap:4px}.em-record .small-action{min-width:31px;padding:7px}}
+
+
+/* ESSL monthly report controls and PDF preview */
+.report-month-field{margin:12px 0}
+.report-month-field label{display:flex;flex-direction:column;gap:7px;color:#234964;font-weight:800}
+.report-month-field input{min-height:48px;padding:10px 12px;border:1px solid #cbd9e6;border-radius:12px;background:#fff;color:#173b63;font:inherit}
+.employee-filter-panel{margin:12px 0 15px;padding:12px;border:1px solid #c9ddec;border-radius:17px;background:linear-gradient(145deg,#fff,#e7f2fc);box-shadow:0 5px #1c496f1f,0 9px 16px #173e6114}
+.employee-filter-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;color:#1a4769;font-size:13px}
+.filter-all-state{padding:4px 8px;border:1px solid #a9e6cf;border-radius:20px;background:#e4fff3;color:#08734f;font-size:10px;font-weight:850}
+.employee-filter-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.employee-filter{position:relative;min-width:0}
+.employee-filter summary{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px;border:1px solid #c8d9e8;border-radius:10px;background:linear-gradient(145deg,#fff,#edf5fc);color:#214966;font-size:12px;font-weight:800;cursor:pointer}
+.employee-filter summary b{font-size:10px}
+.employee-filter-menu{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;max-height:240px;overflow:auto;padding:8px;border:1px solid #c7d9e8;border-radius:12px;background:#fff;box-shadow:0 10px 24px #173e612b}
+.filter-option{display:flex;align-items:center;gap:7px;padding:7px 3px;color:#24465f;font-size:12px;overflow-wrap:anywhere}
+.filter-option input{flex:0 0 auto}
+.filter-select-all{border-bottom:1px solid #e0eaf2;margin-bottom:4px}
+.report-actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:16px 0}
+.report-actions button{width:100%;min-height:48px}
+#reportResult,#reportDownload{display:block;width:100%;margin:10px 0;padding:10px 12px;line-height:1.55;overflow-wrap:anywhere}
+#reportResult:empty,#reportDownload:empty{display:none}
+.report-preview-backdrop{position:fixed;inset:0;z-index:13000;display:grid;place-items:center;padding:10px;background:#05111fc7;backdrop-filter:blur(8px)}
+.report-preview-panel{display:flex;flex-direction:column;width:min(100%,1100px);height:min(96dvh,900px);overflow:hidden;border:1px solid #d4e1ed;border-radius:16px;background:#f4f7fb;box-shadow:0 18px 48px #0009}
+.report-preview-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;background:linear-gradient(110deg,#10365e,#17658f);color:#fff}
+.report-preview-header>div{display:flex;gap:7px}
+.report-preview-pages{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.report-preview-page{display:block;max-width:100%;height:auto;border:1px solid #c8d8e7;box-shadow:0 8px 20px #0a233c2e;background:#fff}
+@media(max-width:650px){.employee-filter-row{grid-template-columns:1fr}.report-actions button{width:100%;text-align:left}.report-preview-panel{height:96dvh}.report-preview-header>div{width:100%}.report-preview-header button{flex:1}}
