@@ -9,6 +9,19 @@ const get=()=>JSON.parse(localStorage.getItem('attendance.employees')||'[]');
 const save=rows=>{localStorage.setItem('attendance.employees',JSON.stringify(rows));const total=document.querySelector('#totalEmployees');if(total)total.textContent=rows.length;};
 const blank={ 'Employee Code':'','Employee Name':'',Department:'',Company:'',Designation:'' };
 
+function confirmEmployeeDelete(name){
+ return new Promise(resolve=>{
+  const host=document.createElement('div');host.className='app-modal-backdrop';
+  host.innerHTML='<section class="app-3d-modal" role="dialog" aria-modal="true" aria-labelledby="deleteEmployeeTitle"><div class="app-modal-symbol">!</div><p class="app-modal-kicker">EMPLOYEE MASTER</p><h2 id="deleteEmployeeTitle">कर्मचारी हटवायचा आहे?</h2><p class="app-modal-copy"></p><div class="app-modal-actions"><button type="button" class="app-action-btn app-action-secondary" data-cancel>रद्द करा</button><button type="button" class="app-action-btn app-action-danger" data-confirm>होय, हटवा</button></div></section>';
+  host.querySelector('.app-modal-copy').textContent='कर्मचारी '+name+' यांची नोंद हटवायची आहे का? ही कृती पूर्ववत करता येणार नाही.';
+  const finish=value=>{host.remove();resolve(value);};
+  host.querySelector('[data-cancel]').onclick=()=>finish(false);
+  host.querySelector('[data-confirm]').onclick=()=>finish(true);
+  host.addEventListener('click',e=>{if(e.target===host)finish(false);});
+  document.body.append(host);host.querySelector('[data-cancel]').focus();
+ });
+}
+
 async function downloadWorkbook(rows,name){
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.json_to_sheet(rows,{header:COLS});
  ws['!cols']=[{wch:8},{wch:18},{wch:30},{wch:22},{wch:42},{wch:20}];
@@ -111,7 +124,7 @@ export function renderEmployees(root){
    editor.querySelector('form').onsubmit=ev=>{ev.preventDefault();const d=new FormData(ev.currentTarget),code=String(d.get('code')).trim(),all=get();if(all.some((x,i)=>i!==index&&String(x['Employee Code'])===code)){editor.querySelector('.edit-msg').textContent='हा Employee Code आधीपासून आहे.';return;}all[index]={...r,'Employee Code':code,'Employee Name':String(d.get('name')).trim(),Department:String(d.get('department')).trim(),Company:String(d.get('company')).trim(),Designation:String(d.get('designation')).trim()};save(all);draw();};
    editor.scrollIntoView({behavior:'smooth',block:'center'});
   });
-  root.querySelectorAll('.delete-employee').forEach(btn=>btn.onclick=()=>{const all=get(),r=all[Number(btn.dataset.index)];if(!confirm('कर्मचारी '+r['Employee Name']+' हटवायचा आहे का?'))return;all.splice(Number(btn.dataset.index),1);save(all);draw();});
+  root.querySelectorAll('.delete-employee').forEach(btn=>btn.onclick=async()=>{const all=get(),index=Number(btn.dataset.index),r=all[index];if(!r)return;const approved=await confirmEmployeeDelete(r['Employee Name']);if(!approved)return;all.splice(index,1);save(all);draw();});
  };
  draw();
 }
