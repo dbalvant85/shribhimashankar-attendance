@@ -4,7 +4,7 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
-import { renderReportLibrary, renderReportsHistory } from './archive.js';
+import { renderReportLibrary } from './archive.js';
 import { renderSettings } from './settings.js';
 import { enableAutomaticBackupListener } from './cloud-backup.js';
 
@@ -58,7 +58,7 @@ const pages={
  library:()=>renderReportLibrary(workspace),
  backup:()=>renderBackup(workspace),
  settings:()=>renderSettings(workspace),
- history:()=>renderReportsHistory(workspace)
+ history:()=>renderReportLibrary(workspace)
 };
 const appRoot=document.querySelector('#app');
 const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
