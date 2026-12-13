@@ -202,7 +202,7 @@ function renderFilters(host, employees, onChange) {
     host.querySelector('.filter-all-state').textContent = filtered ? 'Filtered View' : '✓ All Selected';
     onChange(employees.filter(e => FILTERS.every(f => state[f.key] === null || state[f.key].has(String(e[f.key] ?? '').trim()))));
   };
-  for ( (const filter of FILTERS) ) {
+  for (const filter of FILTERS) {
     const section = host.querySelector('[data-filter="' + filter.key + '"]');
     const all = section.querySelector('[data-all]');
     const checks = [...section.querySelectorAll('[data-value]')];
@@ -324,3 +324,12 @@ export function renderReports(root) {
     catch (error) { downloadMessage.textContent = 'Share करता आले नाही: ' + error.message; }
   };
 }
+
+export function getEsslReportPageCounts(employeeCount) {
+  if (!Number.isInteger(employeeCount) || employeeCount < 0) throw new TypeError('employeeCount must be a non-negative integer');
+  const counts = [];
+  let remaining = employeeCount;
+  while (remaining > 0) { const count = counts.length === 0 ? PAGE.firstRows : PAGE.nextRows; const rows = Math.min(count, remaining); counts.push(rows); remaining -= rows; }
+  return counts;
+}
+export function getEsslStatusSummary(statuses) { return summaryFor(statuses); }
