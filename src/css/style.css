@@ -477,3 +477,8 @@ button{font-weight:850}
 .archive-preview-backdrop .report-preview-panel{background:linear-gradient(145deg,#fafdff,#eaf3fc)!important;border:1px solid #c5dcee!important;border-radius:18px!important;box-shadow:0 6px 0 #afc7d9,0 14px 28px #244d7025!important}
 .archive-preview-backdrop .report-preview-header{background:linear-gradient(110deg,#eaf5ff,#f4efff)!important}
 @media(max-width:390px){.feature-card{min-height:116px!important;padding:12px!important}.feature-card b{font-size:14px!important}.feature-card span{width:45px!important;height:45px!important}.report-actions{gap:8px!important}.report-actions button{min-height:58px!important;padding:9px 6px!important;font-size:13px!important}.archive-toolbar{grid-template-columns:minmax(0,1fr) 100px!important}}
+
+/* Crisp, consistent line icons with embossed tile depth */
+.feature-card .feature-icon{display:grid!important;place-items:center!important;width:50px!important;height:50px!important;border:1px solid #ffffffc9!important;border-radius:16px!important;background:linear-gradient(145deg,#ffffff48,#123b6325)!important;color:#fff!important;box-shadow:0 5px 0 #244b70a8,0 9px 15px #173b6038,inset 0 1px 0 #ffffffd9!important}
+.feature-card .feature-icon svg{width:31px!important;height:31px!important;stroke:currentColor!important;fill:none!important;stroke-width:2.15!important;stroke-linecap:round!important;stroke-linejoin:round!important;filter:drop-shadow(0 1px 1px #173b6050)}
+@media(max-width:390px){.feature-card .feature-icon{width:46px!important;height:46px!important}.feature-card .feature-icon svg{width:29px!important;height:29px!important}}
