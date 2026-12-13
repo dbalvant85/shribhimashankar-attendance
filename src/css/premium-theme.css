@@ -266,3 +266,8 @@ footer{color:#68839a;font-weight:650;text-align:center;padding:14px}
  button,.feature-card,.employee-record,.saved-entry,.employee-pick{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
  .feature-card:hover,.employee-record:hover,.saved-entry:hover{transform:translateY(-2px)}
 }
+
+/* Critical navigation fix: feature screens must overlay the hidden dashboard, not flow below it. */
+.feature-screen{position:fixed!important;inset:0!important;z-index:10050!important;display:flex!important;flex-direction:column!important;min-height:0!important;height:100dvh!important;overflow:hidden!important}
+.feature-screen-header{flex:0 0 auto!important}
+.feature-screen-content{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
