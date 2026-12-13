@@ -97,6 +97,7 @@ function resetAppZoom(){
 }
 CapacitorApp.addListener('backButton',()=>{
  if(window.visualViewport&&window.visualViewport.scale>1.05){resetAppZoom();return;}
+ if(activePage){returnToDashboard();return;}
  showExitConfirmation();
 }).catch(()=>{});
 let promptEvent;
