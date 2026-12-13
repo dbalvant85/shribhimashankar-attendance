@@ -214,9 +214,17 @@ async function saveBlob(blob, filename) {
   if (Capacitor.isNativePlatform()) {
     const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(reader.error || new Error('PDF वाचता आला नाही.')); reader.readAsDataURL(blob); });
     const safeName = filename.replace(/[\\/:*?"<>|]/g, '_');
-    const saved = await Filesystem.writeFile({ path: 'Biometric Attendance/' + safeName, data: base64, directory: Directory.Cache, recursive: true });
-    await Share.share({ title: safeName.replace(/\\.pdf$/i, ''), text: 'PDF Report: ' + safeName, files: [saved.uri], dialogTitle: 'PDF डाउनलोड / सेव्ह करा' });
-    return 'shared';
+    try {
+      await Filesystem.writeFile({ path: 'Download/' + safeName, data: base64, directory: Directory.ExternalStorage, recursive: true });
+      return 'downloads';
+    } catch (externalError) {
+      try {
+        await Filesystem.writeFile({ path: 'Biometric Attendance/' + safeName, data: base64, directory: Directory.Documents, recursive: true });
+        return 'documents';
+      } catch (documentsError) {
+        throw new Error('Download फोल्डरमध्ये PDF सेव्ह करता आला नाही. ' + (documentsError?.message || externalError?.message || 'Storage access उपलब्ध नाही.'));
+      }
+    }
   }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
@@ -324,10 +332,10 @@ export function renderReports(root) {
       currentPdf = await createEsslMonthlyPdf({ employees: selected, daily: read('daily', {}), year, month, printedOn: new Date(), configs });
       filename = monthLabel(year, month) + ' Biometric Report.pdf';
       try { await saveReportArchive(currentPdf, filename); } catch (archiveError) { console.warn('Local Report Library save failed:', archiveError); }
-      await saveBlob(currentPdf, filename);
+      const savedTo = await saveBlob(currentPdf, filename);
       root.querySelector('#previewReport').disabled = false;
       root.querySelector('#shareReport').disabled = false;
-      downloadMessage.textContent = 'PDF तयार झाला: ' + filename + ' · ' + (currentPdf.size / 1024).toFixed(1) + ' KB';
+      downloadMessage.textContent = 'PDF तयार झाला: ' + filename + ' · ' + (currentPdf.size / 1024).toFixed(1) + ' KB · ' + (savedTo === 'downloads' ? 'Download फोल्डरमध्ये सेव्ह झाला.' : savedTo === 'documents' ? 'Documents / Biometric Attendance मध्ये सेव्ह झाला.' : 'डाउनलोड सुरू झाले.');
     } catch (error) {
       currentPdf = null;
       root.querySelector('#previewReport').disabled = true;
