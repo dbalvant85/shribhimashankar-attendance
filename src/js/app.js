@@ -47,6 +47,31 @@ const pages={
  backup:()=>renderBackup(workspace),
  settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
 };
+const appRoot=document.querySelector('#app');
+const dashboardElements=[...document.querySelectorAll('.stats-grid,.section-heading,.feature-grid')];
+let activePage=null;
+function returnToDashboard(){
+ activePage=null;
+ appRoot.classList.remove('module-open');
+ dashboardElements.forEach(el=>el.hidden=false);
+ workspace.innerHTML='<div class="empty-state"><b>Biometric Attendance</b><p>सुविधा निवडून संबंधित मॉड्यूल उघडा.</p></div>';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function openModule(page){
+ const render=pages[page];
+ if(!render)return;
+ activePage=page;
+ appRoot.classList.add('module-open');
+ dashboardElements.forEach(el=>el.hidden=true);
+ render();
+ const back=document.createElement('button');
+ back.type='button';
+ back.className='module-back-btn';
+ back.innerHTML='<span aria-hidden="true">←</span> मुख्य स्क्रीनवर परत';
+ back.addEventListener('click',returnToDashboard);
+ workspace.prepend(back);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
 function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
@@ -61,7 +86,7 @@ function showExitConfirmation(){
  host.addEventListener('click',e=>{if(e.target===host)host.remove();});
  host.querySelector('[data-exit-cancel]').focus();
 }
-document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>pages[b.dataset.page]?.()));
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.page)));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
 function resetAppZoom(){
  const meta=document.querySelector('meta[name="viewport"]');
