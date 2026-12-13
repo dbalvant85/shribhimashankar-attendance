@@ -67,12 +67,12 @@ jobs:
           if "com.google.gms.google-services" not in root_text:
               if "plugins {" not in root_text:
                   raise SystemExit("Root Gradle plugins block not found")
-              root_text = root_text.replace("plugins {", "plugins {\\n    " + plugin, 1)
+              root_text = root_text.replace("plugins {", "plugins {" + chr(10) + "    " + plugin, 1)
           app_plugin = "id 'com.google.gms.google-services'"
           if app_plugin not in app_text:
               if "plugins {" not in app_text:
                   raise SystemExit("App Gradle plugins block not found")
-              app_text = app_text.replace("plugins {", "plugins {\\n    " + app_plugin, 1)
+              app_text = app_text.replace("plugins {", "plugins {" + chr(10) + "    " + app_plugin, 1)
           root.write_text(root_text)
           app.write_text(app_text)
           PY
