@@ -200,6 +200,8 @@ function renderFilters(host, employees, onChange) {
     const checks = [...section.querySelectorAll('[data-value]')];
     all.addEventListener('change', () => { checks.forEach(c => { c.checked = false; }); update(); });
     checks.forEach(c => c.addEventListener('change', () => { if (checks.some(x => x.checked)) all.checked = false; else all.checked = true; update(); }));
+    section.addEventListener('toggle', () => { if (section.open) host.querySelectorAll('.employee-filter[open]').forEach(other => { if (other !== section) other.open = false; }); });
+    section.querySelector('.employee-filter-menu').addEventListener('click', e => { if (e.target.matches('input')) setTimeout(() => { section.open = false; }, 0); });
   }
   update();
 }
