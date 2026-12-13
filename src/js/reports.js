@@ -210,12 +210,20 @@ function read(key, fallback) {
   try { return JSON.parse(localStorage.getItem('attendance.' + key) || JSON.stringify(fallback)); }
   catch { return fallback; }
 }
-function saveBlob(blob, filename) {
+async function saveBlob(blob, filename) {
+  if (Capacitor.isNativePlatform()) {
+    const base64 = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result).split(',')[1]); reader.onerror = () => reject(reader.error || new Error('PDF वाचता आला नाही.')); reader.readAsDataURL(blob); });
+    const safeName = filename.replace(/[\\/:*?"<>|]/g, '_');
+    const saved = await Filesystem.writeFile({ path: 'Biometric Attendance/' + safeName, data: base64, directory: Directory.Cache, recursive: true });
+    await Share.share({ title: safeName.replace(/\\.pdf$/i, ''), text: 'PDF Report: ' + safeName, files: [saved.uri], dialogTitle: 'PDF डाउनलोड / सेव्ह करा' });
+    return 'shared';
+  }
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url; anchor.download = filename; anchor.style.display = 'none';
   document.body.append(anchor); anchor.click(); anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return 'downloaded';
 }
 async function sharePdf(blob, filename) {
   if (Capacitor.isNativePlatform()) {
@@ -249,7 +257,7 @@ async function showPdfPreview(blob, filename) {
   const pages = modal.querySelector('.report-preview-pages');
   modal.querySelector('[data-print]').onclick = () => {
     const url = URL.createObjectURL(blob);
-    window.open(url, '_blank', 'noopener');
+    if (Capacitor.isNativePlatform()) { sharePdf(blob, filename).catch(error => { pages.textContent = 'PDF उघडता आले नाही: ' + error.message; }); } else { const link = document.createElement('a'); link.href = url; link.target = '_blank'; link.rel = 'noopener'; link.click(); }
     setTimeout(() => URL.revokeObjectURL(url), 120000);
   };
   try {
@@ -280,8 +288,8 @@ export function renderReports(root) {
   let filename = '';
   const now = new Date();
   root.innerHTML = '<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2><p class="module-sub">मूळ ESSL A4 Landscape रचनेवर आधारित PDF रिपोर्ट.</p></div></div>' +
-    '<div class="report-month-field"><label class="att-month-picker-label">महिना निवडा<button type="button" id="reportMonthOpen" class="att-month-open"></button><input id="reportMonth" type="month" value="' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '" hidden></label></div>>' +
-    '<div id="reportFilters"></div><div class="notice">Department, Company आणि Designation Filters निवडा. Select All केल्यास सर्व कर्मचारी समाविष्ट होतील. मूळ ESSL PDF मांडणी कायम राहील.</div>' +
+    '<div class="report-month-field"><label class="att-month-picker-label">महिना निवडा<button type="button" id="reportMonthOpen" class="att-month-open"></button><input id="reportMonth" type="month" value="' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '" hidden></label></div>' +
+    '<div id="reportFilters"></div>' +
     '<div class="report-actions"><button class="primary-btn" id="reportCheck">रिपोर्ट डेटा तपासा</button><button class="primary-btn" id="downloadReport">PDF तयार करा / Download</button><button class="ghost-btn" id="previewReport" disabled>PDF Preview</button><button class="ghost-btn" id="shareReport" disabled>PDF Share करा</button></div>' +
     '<div id="reportResult" class="inline-feedback" aria-live="polite"></div><div id="reportDownload" class="inline-feedback"></div>';
   const monthInput = root.querySelector('#reportMonth');
@@ -316,7 +324,7 @@ export function renderReports(root) {
       currentPdf = await createEsslMonthlyPdf({ employees: selected, daily: read('daily', {}), year, month, printedOn: new Date(), configs });
       filename = monthLabel(year, month) + ' Biometric Report.pdf';
       try { await saveReportArchive(currentPdf, filename); } catch (archiveError) { console.warn('Local Report Library save failed:', archiveError); }
-      saveBlob(currentPdf, filename);
+      await saveBlob(currentPdf, filename);
       root.querySelector('#previewReport').disabled = false;
       root.querySelector('#shareReport').disabled = false;
       downloadMessage.textContent = 'PDF तयार झाला: ' + filename + ' · ' + (currentPdf.size / 1024).toFixed(1) + ' KB';
