@@ -1,0 +1,139 @@
+import { initializeApp, getApps } from 'firebase/app';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential, setPersistence, browserLocalPersistence, onAuthStateChanged } from 'firebase/auth';
+import { isAppsScriptBackupConfigured, appsScriptBackup, appsScriptRestore } from './apps-script-backup.js';
+import { SocialLogin } from '@capgo/capacitor-social-login';
+
+const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
+const FILE_NAME='Biometric_Attendance_AutoBackup.json';
+let accessToken=null,expiresAt=0,backupTimer=null,authUser=null;
+let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
+const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
+const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
+const config=()=>DEFAULT_FIREBASE_CONFIG;
+function getAuthInstance(){const c=config();appInstance=getApps().length?getApps()[0]:initializeApp(c);auth=getAuth(appInstance);return auth;}
+async function persistFirebaseSession(instance){try{await setPersistence(instance,browserLocalPersistence);}catch(error){console.warn('Firebase local persistence could not be enabled:',error);}}
+export async function googleDriveLogin(){
+ if(window.Capacitor?.isNativePlatform?.()){
+  const a=getAuthInstance();
+  await persistFirebaseSession(a);
+  if(!socialLoginReady){
+   await SocialLogin.initialize({google:{webClientId:GOOGLE_WEB_CLIENT_ID,mode:'online'}});
+   socialLoginReady=true;
+  }
+  const login=await SocialLogin.login({provider:'google',options:{scopes:[DRIVE_SCOPE]}});
+  const result=login?.result||{};
+  if(!result.idToken)throw new Error('Google Sign-In ID Token मिळाला नाही. Android OAuth Client मधील Package Name आणि SHA-1 तपासा.');
+  const driveToken=typeof result.accessToken==='string'?result.accessToken:result.accessToken?.token;
+  if(!driveToken)throw new Error('Google Login झाले; पण Drive OAuth Access Token मिळाला नाही. Drive Scope मंजुरी पुन्हा द्या.');
+  const credential=GoogleAuthProvider.credential(result.idToken);
+  const firebaseResult=await signInWithCredential(a,credential);
+  accessToken=driveToken;expiresAt=Date.now()+50*60*1000;authUser=firebaseResult.user;
+  return {name:authUser.displayName||authUser.email,email:authUser.email};
+ }
+ if(location.protocol!=='https:'&&location.hostname!=='localhost')throw new Error('Google Login साठी HTTPS आवश्यक आहे.');
+ const a=getAuthInstance();await persistFirebaseSession(a);const provider=new GoogleAuthProvider();provider.addScope(DRIVE_SCOPE);provider.setCustomParameters({prompt:'select_account'});
+ const result=await signInWithPopup(a,provider),credential=GoogleAuthProvider.credentialFromResult(result);
+ if(!credential?.accessToken)throw new Error('Google Drive Access Token मिळाला नाही. Firebase Google provider आणि Drive API तपासा.');
+ accessToken=credential.accessToken;expiresAt=Date.now()+50*60*1000;authUser=result.user;
+ return {name:result.user.displayName||result.user.email,email:result.user.email};
+}
+function token(){if(!accessToken||Date.now()>expiresAt)throw new Error('Google Session कालबाह्य झाली. कृपया पुन्हा Google Login करा.');return accessToken;}
+function makeBackup(){const records={};for(const key of KEYS){const raw=localStorage.getItem('attendance.'+key);if(raw!==null)records[key]=JSON.parse(raw);}return {app:'Biometric Attendance',schema:1,createdAt:new Date().toISOString(),records};}
+async function driveFile(){
+ const t=token(),q=encodeURIComponent("name='"+FILE_NAME+"' and trashed=false");
+ const response=await fetch('https://www.googleapis.com/drive/v3/files?q='+q+'&fields=files(id,name,modifiedTime)&spaces=drive',{headers:{Authorization:'Bearer '+t}});
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||e.error?.errors?.[0]?.reason||'';}catch{}throw new Error('Drive file शोधता आली नाही ('+response.status+'): '+(detail||'OAuth Drive Permission तपासा.'));}
+ const data=await response.json();return data.files?.[0]||null;
+}
+export async function uploadDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');return await appsScriptBackup(await user.getIdToken());}
+ const t=token(),file=await driveFile(),metadata={name:FILE_NAME,mimeType:'application/json',appProperties:{app:'biometric-attendance',kind:'automatic-backup'}};
+ const boundary='biometric_attendance_boundary';
+ const body='--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(metadata)+'\r\n--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(makeBackup())+'\r\n--'+boundary+'--';
+ const url=file?'https://www.googleapis.com/upload/drive/v3/files/'+file.id+'?uploadType=multipart':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+ const response=await fetch(url,{method:file?'PATCH':'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'multipart/related; boundary='+boundary},body});
+ if(!response.ok)throw new Error('Google Drive Backup अयशस्वी ('+response.status+').');
+ return await response.json();
+}
+export async function restoreDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');const data=await appsScriptRestore(await user.getIdToken());if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records)throw new Error('Backend Backup वैध नाही.');for(const key of KEYS)if(Object.hasOwn(data.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(data.records[key]));return data.createdAt;}
+ const file=await driveFile();if(!file)throw new Error('Google Drive वर Biometric Attendance Backup उपलब्ध नाही.');
+ const response=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok)throw new Error('Drive Backup डाउनलोड अयशस्वी ('+response.status+').');
+ const data=await response.json();if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records)throw new Error('Drive वरील Backup फाईल वैध नाही.');
+ for(const key of KEYS)if(Object.hasOwn(data.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(data.records[key]));
+ return data.createdAt;
+}
+export function scheduleDriveBackup(){
+ if(isAppsScriptBackupConfigured()){const user=auth?.currentUser;if(!user)return;clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);return;}
+ if(!accessToken||Date.now()>expiresAt)return;
+ clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);
+}
+export function enableAutomaticBackupListener(){
+ if(autoListenerEnabled)return;
+ autoListenerEnabled=true;
+ window.addEventListener('attendance:data-changed',scheduleDriveBackup);
+ window.addEventListener('online',scheduleDriveBackup);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleDriveBackup();});
+ const a=getAuthInstance();onAuthStateChanged(a,user=>{if(user){authUser=user;scheduleDriveBackup();}});
+}
+export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
+export function currentGoogleUser(){return authUser?{name:authUser.displayName,email:authUser.email}:null;}
+
+const REPORTS_FOLDER='Reports';
+async function findDriveItem(query){
+ let response;
+ try{
+  response=await fetch('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent(query)+'&fields=files(id,name,mimeType,modifiedTime)&spaces=drive',{headers:{Authorization:'Bearer '+token()}});
+ }catch(error){throw new Error('Google Drive API शी संपर्क झाला नाही: '+(error?.message||'Network/CORS error')+'. इंटरनेट आणि Google Drive API तपासा.');}
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('Google Drive शोध अयशस्वी ('+response.status+'): '+(detail||response.statusText));}
+ const data=await response.json();return data.files?.[0]||null;
+}
+export async function ensureReportsFolder(){
+ let folder=await findDriveItem("name='"+REPORTS_FOLDER+"' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+ if(folder)return folder;
+ let response;
+ try{
+  response=await fetch('https://www.googleapis.com/drive/v3/files?fields=id,name,mimeType',{method:'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'application/json'},body:JSON.stringify({name:REPORTS_FOLDER,mimeType:'application/vnd.google-apps.folder',appProperties:{app:'biometric-attendance',kind:'monthly-reports'}})});
+ }catch(error){throw new Error('Reports folder तयार करताना Network/CORS त्रुटी: '+(error?.message||'Failed to fetch'));}
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('Reports folder तयार करता आली नाही ('+response.status+'): '+(detail||response.statusText));}
+ return await response.json();
+}
+export async function listDriveReports(){
+ const folder=await ensureReportsFolder();
+ const query=encodeURIComponent("'"+folder.id+"' in parents and mimeType='application/pdf' and trashed=false");
+ const response=await fetch('https://www.googleapis.com/drive/v3/files?q='+query+'&fields=files(id,name,mimeType,size,modifiedTime)&pageSize=100&orderBy=name',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('Drive Reports यादी मिळाली नाही ('+response.status+'): '+(detail||response.statusText));}
+ const data=await response.json();return data.files||[];
+}
+export async function downloadDriveReport(fileId){
+ const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fileId)+'?alt=media',{headers:{Authorization:'Bearer '+token()}});
+ if(!response.ok)throw new Error('Drive PDF डाउनलोड अयशस्वी ('+response.status+').');
+ return await response.blob();
+}
+export async function saveReportToDrive(blob,fileName){
+ if(!(blob instanceof Blob)||blob.type!=='application/pdf')throw new Error('वैध PDF रिपोर्ट उपलब्ध नाही.');
+ const folder=await ensureReportsFolder();
+ const escapedName=String(fileName).replace(/\\\\/g,'\\\\\\\\').replace(/'/g,"\\\\'");
+ const existing=await findDriveItem("name='"+escapedName+"' and '"+folder.id+"' in parents and trashed=false");
+ const metadata={name:fileName,mimeType:'application/pdf',...(existing?{}:{parents:[folder.id]}),appProperties:{app:'biometric-attendance',kind:'monthly-report'}};
+ const boundary='biometric_report_boundary';
+ const crlf='\r\n';
+ const body=new Blob([
+  '--'+boundary+crlf,
+  'Content-Type: application/json; charset=UTF-8'+crlf+crlf,
+  JSON.stringify(metadata)+crlf,
+  '--'+boundary+crlf,
+  'Content-Type: application/pdf'+crlf+crlf,
+  blob,
+  crlf+'--'+boundary+'--'+crlf
+ ],{type:'multipart/related; boundary='+boundary});
+ const url=existing?'https://www.googleapis.com/upload/drive/v3/files/'+existing.id+'?uploadType=multipart':'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+ let response;
+ try{
+  response=await fetch(url,{method:existing?'PATCH':'POST',headers:{Authorization:'Bearer '+token(),'Content-Type':'multipart/related; boundary='+boundary},body});
+ }catch(error){throw new Error('PDF Upload करताना Google Drive शी संपर्क झाला नाही: '+(error?.message||'Network/CORS error')+'. पुन्हा प्रयत्न करा.');}
+ if(!response.ok){let detail='';try{const e=await response.json();detail=e.error?.message||'';}catch{}throw new Error('PDF Reports folder मध्ये सेव्ह करता आला नाही ('+response.status+'): '+(detail||response.statusText));}
+ return await response.json();
+}
