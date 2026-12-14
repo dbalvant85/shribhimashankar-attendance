@@ -51,11 +51,16 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run build
       - run: npx cap add android
-      - name: Generate original branded Android launcher icons
+      - run: npx cap sync android
+      - name: Generate premium BA launcher icons AFTER Capacitor sync
         run: |
           npm install --no-save sharp
           node scripts/generate-android-icons.mjs
-      - run: npx cap sync android
+      - name: Verify branded launcher assets exist
+        run: |
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
       - run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
