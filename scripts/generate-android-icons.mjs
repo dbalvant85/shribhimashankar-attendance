@@ -40,6 +40,9 @@ manifest = manifest.replace(/<application\b([^>]*)>/, (tag, attrs) => {
   const next = attrs.replace(/\sandroid:icon="[^"]*"/g, '').replace(/\sandroid:roundIcon="[^"]*"/g, '');
   return '<application' + next + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">';
 });
+if (!manifest.includes('android:icon="@mipmap/ic_launcher"') || !manifest.includes('android:roundIcon="@mipmap/ic_launcher_round"')) {
+  throw new Error('Branded launcher icon assignment failed in AndroidManifest.xml');
+}
 await writeFile(manifestPath, manifest);
 
 const anydpi = resolve(root, 'mipmap-anydpi-v26');
