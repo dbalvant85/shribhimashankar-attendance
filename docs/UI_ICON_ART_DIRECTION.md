@@ -6,11 +6,11 @@ Upgrade the **module illustrations/icons only** to the premium, polished 3D illu
 
 ## Non-negotiable scope lock
 
-**Change only the artwork used for the ten Home Dashboard module icons. Do not redesign or alter any other part of the app.**
+**Change only (a) the artwork used for the ten Home Dashboard module icons and (b) a subtle, controlled darker gradient overlay in the lower text-bearing area of those same ten dashboard cards. Do not redesign or alter any other part of the app.**
 
 Preserve exactly:
 - Existing Home Dashboard structure, 2-column grid, card order, card dimensions, spacing, corner radii and responsive behaviour.
-- Existing card background colours/gradients, borders, shadows, typography, text colours, labels, subtitles and text positions.
+- Existing card base colour identities, card dimensions, borders, shadows, typography, text colours, labels, subtitles and text positions. The only permitted card-surface adjustment is the specifically requested lower-half darkening gradient described below.
 - Existing header, BA brand mark, school name, navigation, footer and page backgrounds.
 - All other screens, controls, dropdowns, confirmation dialogs, forms, tables, filters and interactions.
 - All attendance, employee, weekly-off, holiday, leave, report, archive, backup, restore and settings logic.
@@ -25,9 +25,10 @@ Create a consistent family of custom, premium 3D illustrated icons inspired by t
 - High-quality, polished 3D object illustrations with clear silhouettes and instantly understandable meaning.
 - Tactile dimensional forms, rounded bevels, subtle metallic/glass highlights and carefully controlled glossy reflections.
 - Soft studio lighting, gentle ambient occlusion and a restrained soft shadow to lift the objects from the card.
-- Refined, tasteful colour accents that harmonize with each card's **existing** colour; do not change the card's colour.
+- Refined, tasteful colour accents that harmonize with each card's **existing** colour; retain each card's current colour identity and do not replace its palette.
 - Clean, professional, school-administration/business software aesthetic. Premium and lively, but not childish, cartoonish, noisy or excessively sparkly.
 - Strong contrast and legibility at small mobile sizes. Avoid tiny decorative details, clutter, text inside illustrations, excessive glow and over-saturated neon.
+- **Card text contrast treatment (explicitly approved):** add a subtle darker gradient to only the lower half / text-bearing portion of each of the ten dashboard cards, starting as a soft transparent transition around the middle and becoming moderately darker toward the bottom edge. Keep the upper icon area lighter so the 3D illustration remains prominent. The darkening must be a tonal shade of that card's existing hue (for example, blue remains deep blue, green remains deep green, violet remains deep violet); do not turn all cards black or apply one generic dark overlay. Keep white title and subtitle text unchanged, crisp, readable and visually dominant. The transition must be smooth, restrained and consistent across cards, with no hard horizontal band, muddy colour, excessive contrast, or change to card geometry, borders, corner radii, shadows or spacing.
 - Consistent visual scale, perspective, lighting direction, finish, edge quality and level of detail across all ten icons.
 - Keep every illustration within the current icon container and preserve its existing size, alignment and placement. No overlap with card labels or subtitles.
 - Use appropriate vector or locally bundled raster assets; optimize for Android/PWA performance and sharp rendering on high-density displays. Avoid remote runtime image dependencies.
@@ -59,7 +60,8 @@ Create a consistent family of custom, premium 3D illustrated icons inspired by t
 
 - [ ] Exactly ten dashboard module icons receive the new consistent 3D illustration treatment.
 - [ ] Each illustration clearly matches its module's function.
-- [ ] Existing card colours, grid, sizing, spacing, text, header and footer are visually unchanged.
+- [ ] Existing card colour identities are preserved; only a subtle same-hue darker gradient is added to the lower text-bearing half of each card, while the upper icon area stays lighter.
+- [ ] Grid, sizing, spacing, text styling/position, borders, card shadows, header and footer are otherwise unchanged.
 - [ ] No label overlap, clipping, horizontal overflow or layout shift on mobile.
 - [ ] All ten cards still open the same screens and preserve existing behaviour.
 - [ ] No changes to attendance data, employee data, scheduling rules, reports, backups or restore.
@@ -68,4 +70,4 @@ Create a consistent family of custom, premium 3D illustrated icons inspired by t
 
 ## Final instruction
 
-Treat this as a **strict icon-art replacement task**, not a UI redesign. If an icon cannot be replaced without changing the existing card layout or behaviour, stop and report the blocker instead of making a wider design change.
+Treat this as a **strict icon-art replacement plus lower-card text-contrast gradient task**, not a UI redesign. If an icon cannot be replaced without changing the existing card layout or behaviour, stop and report the blocker instead of making a wider design change.
