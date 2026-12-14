@@ -40,11 +40,11 @@ const versionCode = Math.max(1, Number(process.env.GITHUB_RUN_NUMBER || '1') + 1
 if (/versionCode\s+\d+/.test(gradle)) {
   gradle = gradle.replace(/versionCode\s+\d+/, 'versionCode ' + versionCode);
 } else if (/defaultConfig\s*\{/.test(gradle)) {
-  gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\\n        versionCode ' + versionCode);
+  gradle = gradle.replace(/defaultConfig\s*\{/, match => match + '\n        versionCode ' + versionCode);
 } else {
   throw new Error('Could not locate defaultConfig block to set Android versionCode.');
 }
-if (!new RegExp('versionCode\\\\s+' + versionCode).test(gradle)) {
+if (!gradle.includes('versionCode ' + versionCode)) {
   throw new Error('Could not set monotonically increasing Android versionCode.');
 }
 
