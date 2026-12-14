@@ -883,3 +883,48 @@ button{font-weight:850}
 }
 #app .feature-card b{font-size:clamp(15px,4vw,19px)!important;line-height:1.25!important}
 #app .feature-card small{font-size:clamp(12px,3.35vw,15px)!important;line-height:1.35!important}
+
+
+/* Supreme custom 3D dashboard icons + seamless same-hue lower-card shading.
+   Scope is limited to the ten Home Dashboard feature cards. */
+#app .feature-card{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ background-image:linear-gradient(180deg,
+  rgba(5,24,43,0) 0%,
+  rgba(5,24,43,.025) 28%,
+  rgba(5,24,43,.10) 48%,
+  rgba(5,24,43,.23) 68%,
+  rgba(5,24,43,.38) 84%,
+  rgba(5,24,43,.48) 100%)!important;
+}
+#app .feature-card .feature-icon{
+ display:grid!important;place-items:center!important;
+ width:60px!important;height:60px!important;
+ background:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.12))!important;
+ border:1px solid rgba(255,255,255,.62)!important;
+ border-radius:19px!important;
+ box-shadow:0 7px 13px rgba(10,35,58,.18),inset 0 2px 3px rgba(255,255,255,.78)!important;
+}
+#app .feature-card .feature-icon img{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:58px!important;max-height:58px!important;object-fit:contain!important;
+ filter:drop-shadow(0 4px 4px rgba(7,25,43,.25))!important;
+}
+#app .feature-card b,#app .feature-card small{
+ position:relative!important;z-index:1!important;
+ color:#fff!important;font-weight:900!important;
+ -webkit-text-fill-color:#fff!important;
+ -webkit-text-stroke:1.15px rgba(7,24,40,.88)!important;
+ paint-order:stroke fill!important;
+ text-shadow:0 2px 3px rgba(0,0,0,.72),0 4px 8px rgba(0,0,0,.42)!important;
+}
+#app .feature-card b{font-size:clamp(15px,4vw,19px)!important;line-height:1.25!important}
+#app .feature-card small{font-size:clamp(12px,3.35vw,15px)!important;line-height:1.35!important}
+@media(prefers-reduced-motion:no-preference){
+ #app .feature-card .feature-icon img{transition:transform .2s ease,filter .2s ease}
+ #app .feature-card:active .feature-icon img{transform:translateY(2px) scale(.94);filter:drop-shadow(0 2px 2px rgba(7,25,43,.3))!important}
+}
+@media(max-width:420px){
+ #app .feature-card .feature-icon{width:56px!important;height:56px!important}
+ #app .feature-card .feature-icon img{max-width:54px!important;max-height:54px!important}
+}
