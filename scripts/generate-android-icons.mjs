@@ -47,7 +47,7 @@ await writeFile(manifestPath, manifest);
 
 const anydpi = resolve(root, 'mipmap-anydpi-v26');
 await mkdir(anydpi, { recursive: true });
-const adaptive = '<adaptive-icon xmlns="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
+const adaptive = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
 await writeFile(resolve(anydpi, 'ic_launcher.xml'), adaptive);
 await writeFile(resolve(anydpi, 'ic_launcher_round.xml'), adaptive);
 const values = resolve(root, 'values');
