@@ -36,8 +36,8 @@ for (const [folder, size] of Object.entries(sizes)) {
 const manifestPath = resolve('android/app/src/main/AndroidManifest.xml');
 let manifest = await readFile(manifestPath, 'utf8');
 if (!manifest.includes('<application')) throw new Error('Android application manifest is missing.');
-manifest = manifest.replace(/<application\\b([^>]*)>/, (tag, attrs) => {
-  const next = attrs.replace(/\\sandroid:icon="[^"]*"/g, '').replace(/\\sandroid:roundIcon="[^"]*"/g, '');
+manifest = manifest.replace(/<application\b([^>]*)>/, (tag, attrs) => {
+  const next = attrs.replace(/\sandroid:icon="[^"]*"/g, '').replace(/\sandroid:roundIcon="[^"]*"/g, '');
   return '<application' + next + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">';
 });
 await writeFile(manifestPath, manifest);
