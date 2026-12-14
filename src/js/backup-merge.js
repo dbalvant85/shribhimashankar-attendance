@@ -16,14 +16,14 @@ function arrayIdentity(item,collection){
  return null;
 }
 function mergeValue(local,incoming,path,stats){
- if(local===undefined){stats.added++;return clone(incoming);}
+ if(local===undefined)return clone(incoming);
  if(incoming===undefined)return clone(local);
  if(Array.isArray(local)&&Array.isArray(incoming)){
   const collection=path.split('.').at(-1),out=clone(local),index=new Map();
   out.forEach((item,i)=>{const id=arrayIdentity(item,collection);if(id)index.set(id,i);});
   for(const item of incoming){
    const id=arrayIdentity(item,collection),match=id?index.get(id):out.findIndex(x=>same(x,item));
-   if(match!==undefined&&match!==-1){const i=typeof match==='number'?match:match;out[i]=mergeValue(out[i],item,path+'.item',stats);}
+   if(match!==undefined&&match!==-1){const i=match;if(same(out[i],item))stats.duplicates++;else out[i]=mergeValue(out[i],item,path+'.item',stats);}
    else{out.push(clone(item));if(id)index.set(id,out.length-1);stats.added++;}
   }
   return out;
@@ -31,12 +31,12 @@ function mergeValue(local,incoming,path,stats){
  if(local&&incoming&&typeof local==='object'&&typeof incoming==='object'&&!Array.isArray(local)&&!Array.isArray(incoming)){
   const out=clone(local);
   for(const [key,value] of Object.entries(incoming)){
-   if(!Object.hasOwn(out,key)){out[key]=clone(value);stats.added++;}
+   if(!Object.hasOwn(out,key)){out[key]=clone(value);if(path==='records.daily')stats.added++;}
    else out[key]=mergeValue(out[key],value,path+'.'+key,stats);
   }
   return out;
  }
- if(same(local,incoming)){stats.duplicates++;return clone(local);}
+ if(same(local,incoming))return clone(local);
  stats.conflicts++;
  return clone(local);
 }
