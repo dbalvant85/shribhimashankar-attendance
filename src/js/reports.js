@@ -294,7 +294,7 @@ export function renderReports(root) {
   let currentPdf = null;
   let filename = '';
   const now = new Date();
-  root.innerHTML = '<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2><p class="module-sub">मूळ ESSL A4 Landscape रचनेवर आधारित PDF रिपोर्ट.</p></div></div>' +
+  root.innerHTML = '<div class="module-head"><div><span class="module-eyebrow">ESSL BASIC REPORT</span><h2 class="module-title">Monthly Reports</h2></div></div>' +
     '<div class="report-month-field"><label class="att-month-picker-label">महिना निवडा<button type="button" id="reportMonthOpen" class="att-month-open"></button><input id="reportMonth" type="month" value="' + now.getFullYear() + '-' + pad(now.getMonth() + 1) + '" hidden></label></div>' +
     '<div id="reportFilters"></div>' +
     '<div class="report-actions"><button class="primary-btn" id="reportCheck">रिपोर्ट डेटा तपासा</button><button class="primary-btn" id="downloadReport">PDF तयार करा / Download</button><button class="ghost-btn" id="previewReport" disabled>PDF Preview</button><button class="ghost-btn" id="shareReport" disabled>PDF Share करा</button></div>' +
