@@ -80,7 +80,7 @@ export function renderEmployees(root){
     <div class="em-list-title"><h3>कर्मचारी यादी (${rows.length})</h3><input id="employeeSearch" type="search" placeholder="कर्मचारी नाव / कोड / Designation शोधा..." value="${esc(searchTerm)}"></div>
     <div class="employee-list">${shown.map(r=>`<article class="employee-record em-record">
       <div class="em-avatar">♟</div><div class="employee-record-main"><div><strong>${esc(r['Employee Name'])}</strong><small>${esc(r['Employee Code'])} · ${esc(r.Department||'')}</small><small>${esc(r.Company||'')}</small><small class="em-designation">${esc(r.Designation||'Designation नोंदवलेले नाही')}</small></div></div>
-      <div class="employee-record-actions"><button class="small-action edit-employee" data-index="${r.__index}">✎</button><button class="small-action delete-employee" data-index="${r.__index}">▣</button></div>
+      <div class="employee-record-actions"><button class="small-action edit-employee" data-index="${r.__index}" aria-label="Edit employee" title="Edit employee">✏</button><button class="small-action delete-employee" data-index="${r.__index}" aria-label="Delete employee" title="Delete employee">▤</button></div>
      </article>`).join('')||'<p class="muted-text">कर्मचारी आढळले नाहीत.</p>'}</div>
    </section>`;
   root.querySelector('#employeeSearch').oninput=e=>{searchTerm=e.target.value.toLowerCase().trim();draw();const field=root.querySelector('#employeeSearch');field.focus();field.setSelectionRange(field.value.length,field.value.length);};
