@@ -6,7 +6,7 @@ function arrayIdentity(item,collection){
  if(collection==='weeklyOff'){const code=String(item?.employeeCode??'').trim();return code?'weekly:'+code:null;}
  if(collection==='holidays'||collection==='leaves'){
   if(!item||typeof item!=='object')return null;
-  const value={from:item.from??'',to:item.to??'',reason:item.reason??'',type:item.type??'',employeeCodes:[...(item.employeeCodes||[])].map(String).sort()};
+  const value={from:item.from??'',to:item.to??'',reason:item.reason??'',type:item.type??''};
   return 'range:'+JSON.stringify(value);
  }
  if(item&&typeof item==='object'){
