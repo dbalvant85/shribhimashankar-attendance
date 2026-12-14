@@ -1,7 +1,7 @@
 name: Biometric Attendance CI
 on:
   push:
-    branches: [main]
+    branches: [main, feature/ui-reference-12-screens-build284]
   pull_request:
     branches: [main]
   workflow_dispatch:
