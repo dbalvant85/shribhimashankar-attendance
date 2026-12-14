@@ -2,6 +2,7 @@ import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, signInWithCredential, setPersistence, browserLocalPersistence, onAuthStateChanged } from 'firebase/auth';
 import { isAppsScriptBackupConfigured, appsScriptBackup, appsScriptRestore } from './apps-script-backup.js';
 import { SocialLogin } from '@capgo/capacitor-social-login';
+import { mergeBackupRecords } from './backup-merge.js';
 
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
@@ -53,14 +54,21 @@ export async function uploadDriveBackup(){
  if(!response.ok)throw new Error('Google Drive Backup अयशस्वी ('+response.status+').');
  return await response.json();
 }
-export async function restoreDriveBackup(){
- if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');const data=await appsScriptRestore(await user.getIdToken());if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records)throw new Error('Backend Backup वैध नाही.');for(const key of KEYS)if(Object.hasOwn(data.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(data.records[key]));return data.createdAt;}
- const file=await driveFile();if(!file)throw new Error('Google Drive वर Biometric Attendance Backup उपलब्ध नाही.');
- const response=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token()}});
- if(!response.ok)throw new Error('Drive Backup डाउनलोड अयशस्वी ('+response.status+').');
- const data=await response.json();if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records)throw new Error('Drive वरील Backup फाईल वैध नाही.');
- for(const key of KEYS)if(Object.hasOwn(data.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(data.records[key]));
- return data.createdAt;
+function applyRestoredRecords(data,mode){
+ if(data.app!=='Biometric Attendance'||data.schema!==1||!data.records||typeof data.records!=='object'||Array.isArray(data.records))throw new Error('Backup फाईल वैध नाही.');
+ const current={};for(const key of KEYS){const raw=localStorage.getItem('attendance.'+key);if(raw!==null){try{current[key]=JSON.parse(raw);}catch{throw new Error('सध्याचा '+key+' डेटा वाचता येत नाही. Restore थांबवला.');}}}
+ const incoming={};for(const key of KEYS)if(Object.hasOwn(data.records,key))incoming[key]=data.records[key];
+ const result=mode==='merge'?mergeBackupRecords(current,incoming):{records:incoming,stats:{added:0,duplicates:0,conflicts:0}};
+ const previous={};for(const key of KEYS)previous[key]=localStorage.getItem('attendance.'+key);
+ try{for(const key of KEYS){if(Object.hasOwn(result.records,key))localStorage.setItem('attendance.'+key,JSON.stringify(result.records[key]));else if(mode!=='merge')localStorage.removeItem('attendance.'+key);}}
+ catch(error){for(const key of KEYS){if(previous[key]===null)localStorage.removeItem('attendance.'+key);else localStorage.setItem('attendance.'+key,previous[key]);}throw error;}
+ return {createdAt:data.createdAt||null,stats:result.stats,mode};
+}
+export async function restoreDriveBackup(mode='merge'){
+ let data;
+ if(isAppsScriptBackupConfigured()){const a=getAuthInstance(),user=a.currentUser;if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');data=await appsScriptRestore(await user.getIdToken());}
+ else{const file=await driveFile();if(!file)throw new Error('Google Drive वर Biometric Attendance Backup उपलब्ध नाही.');const response=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token()}});if(!response.ok)throw new Error('Drive Backup डाउनलोड अयशस्वी ('+response.status+').');data=await response.json();}
+ return applyRestoredRecords(data,mode);
 }
 export function scheduleDriveBackup(){
  if(isAppsScriptBackupConfigured()){const user=auth?.currentUser;if(!user)return;clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);return;}
