@@ -1193,3 +1193,25 @@ button{font-weight:850}
  #app.module-open .employee-filter summary span{font-size:15px!important}
  #app.module-open .employee-filter summary{height:62px!important;min-height:62px!important}
 }
+
+/* Monthly Reports: keep all three filter names on one line */
+#reportFilters .employee-filter-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#reportFilters .employee-filter{min-width:0!important}
+#reportFilters .employee-filter summary{
+ min-height:58px!important;height:58px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:6px 4px!important;gap:0!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;
+ font-size:clamp(10px,3.15vw,14px)!important;font-weight:800!important;line-height:1!important;
+}
+#reportFilters .employee-filter summary span{
+ display:block!important;width:100%!important;min-width:0!important;
+ white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;
+ text-align:center!important;font-size:inherit!important;font-weight:800!important;
+ letter-spacing:-.35px!important;
+}
+#reportFilters .employee-filter summary b{display:none!important}
+#reportFilters .employee-filter summary::-webkit-details-marker{display:none}
+@media(max-width:380px){
+ #reportFilters .employee-filter summary{font-size:10px!important;letter-spacing:-.45px!important}
+}
