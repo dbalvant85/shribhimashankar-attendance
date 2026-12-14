@@ -179,7 +179,7 @@ function renderFilters(host, employees, onChange) {
   const values = key => [...new Set(employees.map(e => String(e[key] ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   host.className = 'employee-filter-panel';
   host.innerHTML = '<div class="employee-filter-heading"><strong>Filters</strong><span class="filter-all-state">✓ All Selected</span></div><div class="employee-filter-row">' +
-    FILTERS.map(f => '<details class="employee-filter ' + f.tone + '" data-filter="' + f.key + '"><summary><span>' + f.label + '</span><b>Select All</b></summary><div class="employee-filter-menu"><label class="filter-option filter-select-all"><input type="checkbox" data-all checked><strong>Select All</strong></label>' +
+    FILTERS.map(f => '<details class="employee-filter ' + f.tone + '" data-filter="' + f.key + '"><summary><span>' + f.label + '</span></summary><div class="employee-filter-menu"><label class="filter-option filter-select-all"><input type="checkbox" data-all checked><strong>Select All</strong></label>' +
       values(f.key).map(v => '<label class="filter-option"><input type="checkbox" data-value="' + escapeHtml(v) + '"><span>' + escapeHtml(v) + '</span></label>').join('') + '</div></details>').join('') + '</div>';
   const update = () => {
     for (const filter of FILTERS) {
@@ -189,7 +189,6 @@ function renderFilters(host, employees, onChange) {
       const selected = checks.filter(c => c.checked).map(c => c.dataset.value);
       all.checked = selected.length === 0 || selected.length === checks.length;
       state[filter.key] = all.checked ? null : new Set(selected);
-      section.querySelector('summary b').textContent = all.checked ? 'Select All' : selected.length + ' Selected';
     }
     const filtered = FILTERS.some(f => state[f.key] !== null);
     host.querySelector('.filter-all-state').textContent = filtered ? 'Filtered View' : '✓ All Selected';
