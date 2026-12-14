@@ -928,3 +928,34 @@ button{font-weight:850}
  #app .feature-card .feature-icon{width:56px!important;height:56px!important}
  #app .feature-card .feature-icon img{max-width:54px!important;max-height:54px!important}
 }
+
+
+/* RESTORE ORIGINAL DASHBOARD CARD HUES.
+   Keep the established blue/green/violet/orange/pink/teal/slate/lime palette;
+   apply a continuous same-hue gradient that deepens gently toward the text.
+   This deliberately replaces the dark neutral overlay that washed every card grey.
+   Dashboard cards only — no layout, icon, navigation, or ESSL/PDF changes. */
+#app .feature-card:nth-child(8n+1){
+ background:linear-gradient(180deg,#56afe0 0%,#2d8bce 34%,#1d6da6 70%,#14517f 100%)!important;
+}
+#app .feature-card:nth-child(8n+2){
+ background:linear-gradient(180deg,#58c99c 0%,#22a879 34%,#187e5d 70%,#126347 100%)!important;
+}
+#app .feature-card:nth-child(8n+3){
+ background:linear-gradient(180deg,#b095ed 0%,#8b63d9 34%,#6945b2 70%,#53319a 100%)!important;
+}
+#app .feature-card:nth-child(8n+4){
+ background:linear-gradient(180deg,#f7bb67 0%,#ed9a36 34%,#c87325 70%,#a94d16 100%)!important;
+}
+#app .feature-card:nth-child(8n+5){
+ background:linear-gradient(180deg,#ee8da7 0%,#d95778 34%,#b43b64 70%,#922b53 100%)!important;
+}
+#app .feature-card:nth-child(8n+6){
+ background:linear-gradient(180deg,#55b6c8 0%,#258fa5 34%,#1b7188 70%,#15536b 100%)!important;
+}
+#app .feature-card:nth-child(8n+7){
+ background:linear-gradient(180deg,#91a5bd 0%,#687e9c 34%,#4b5d7b 70%,#35445f 100%)!important;
+}
+#app .feature-card:nth-child(8n){
+ background:linear-gradient(180deg,#a7c85b 0%,#799b35 34%,#587627 70%,#405b18 100%)!important;
+}
