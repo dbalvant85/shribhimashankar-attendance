@@ -13,8 +13,7 @@ const sizes = {
   'mipmap-xxxhdpi': 192
 };
 
-// Use a private resource namespace so Capacitor's default ic_launcher resources
-// can never shadow the approved Design 3 artwork during Android resource merging.
+// Private resource names prevent collisions with Capacitor's default launcher assets.
 for (const [folder, size] of Object.entries(sizes)) {
   const dir = resolve(root, folder);
   await mkdir(dir, { recursive: true });
@@ -35,11 +34,13 @@ for (const [folder, size] of Object.entries(sizes)) {
 
 const manifestPath = resolve('android/app/src/main/AndroidManifest.xml');
 let manifest = await readFile(manifestPath, 'utf8');
-if (!manifest.includes('<application')) throw new Error('Android application manifest is missing.');
-manifest = manifest.replace(/<application\\b([^>]*)>/, (tag, attrs) => {
-  const next = attrs.replace(/\\sandroid:icon="[^"]*"/g, '').replace(/\\sandroid:roundIcon="[^"]*"/g, '');
-  return '<application' + next + ' android:icon="@mipmap/ic_ba_launcher" android:roundIcon="@mipmap/ic_ba_launcher_round">';
-});
+const appStart = manifest.indexOf('<application');
+const appEnd = manifest.indexOf('>', appStart);
+if (appStart < 0 || appEnd < 0) throw new Error('Android application manifest is missing.');
+let openingTag = manifest.slice(appStart, appEnd);
+openingTag = openingTag.replace(/ android:icon="[^"]*"/g, '').replace(/ android:roundIcon="[^"]*"/g, '');
+openingTag += ' android:icon="@mipmap/ic_ba_launcher" android:roundIcon="@mipmap/ic_ba_launcher_round"';
+manifest = manifest.slice(0, appStart) + openingTag + manifest.slice(appEnd);
 if (!manifest.includes('android:icon="@mipmap/ic_ba_launcher"') ||
     !manifest.includes('android:roundIcon="@mipmap/ic_ba_launcher_round"')) {
   throw new Error('Design 3 launcher icon assignment failed in AndroidManifest.xml');
@@ -48,13 +49,13 @@ await writeFile(manifestPath, manifest);
 
 const anydpi = resolve(root, 'mipmap-anydpi-v26');
 await mkdir(anydpi, { recursive: true });
-const adaptive = '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_ba_launcher_background"/><foreground android:drawable="@mipmap/ic_ba_launcher_foreground"/></adaptive-icon>\\n';
+const adaptive = `<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_ba_launcher_background"/><foreground android:drawable="@mipmap/ic_ba_launcher_foreground"/></adaptive-icon>\n`;
 await writeFile(resolve(anydpi, 'ic_ba_launcher.xml'), adaptive);
 await writeFile(resolve(anydpi, 'ic_ba_launcher_round.xml'), adaptive);
 const values = resolve(root, 'values');
 await mkdir(values, { recursive: true });
 await writeFile(resolve(values, 'ic_ba_launcher_background.xml'),
-  '<resources><color name="ic_ba_launcher_background">#08264B</color></resources>\\n');
+  '<resources><color name="ic_ba_launcher_background">#08264B</color></resources>\n');
 
 for (const folder of Object.keys(sizes)) {
   for (const file of ['ic_ba_launcher.png', 'ic_ba_launcher_round.png', 'ic_ba_launcher_foreground.png']) {
