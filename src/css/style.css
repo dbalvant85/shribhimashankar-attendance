@@ -1239,3 +1239,27 @@ button{font-weight:850}
 @media(max-width:380px){
  #attendanceFilters .employee-filter summary span{font-size:11px!important;letter-spacing:-.65px!important}
 }
+
+/* Center month selectors on Daily Attendance and Monthly Reports */
+.att-month-picker-label{justify-items:center!important;text-align:center!important}
+.att-month-picker-label .att-month-open{display:block!important;text-align:center!important;padding-left:12px!important;padding-right:12px!important}
+.report-month-field .att-month-picker-label{width:100%!important}
+.report-month-field .att-month-open{width:100%!important;text-align:center!important}
+/* Keep all three filter names intact on one line in both modules */
+#attendanceFilters .employee-filter-row,#reportFilters .employee-filter-row{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#attendanceFilters .employee-filter,#reportFilters .employee-filter{min-width:0!important;width:100%!important}
+#attendanceFilters .employee-filter summary,#reportFilters .employee-filter summary{
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:0!important;
+ min-width:0!important;width:100%!important;min-height:64px!important;height:64px!important;
+ padding:5px 2px!important;white-space:nowrap!important;overflow:hidden!important;text-align:center!important
+}
+#attendanceFilters .employee-filter summary span,#reportFilters .employee-filter summary span{
+ display:block!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:100%!important;
+ white-space:nowrap!important;word-break:normal!important;overflow-wrap:normal!important;
+ font-size:clamp(10px,3.45vw,14px)!important;line-height:1!important;letter-spacing:-.55px!important;
+ text-align:center!important
+}
+#attendanceFilters .employee-filter summary b,#reportFilters .employee-filter summary b{display:none!important}
+@media(max-width:380px){
+ #attendanceFilters .employee-filter summary span,#reportFilters .employee-filter summary span{font-size:10px!important;letter-spacing:-.65px!important}
+}
