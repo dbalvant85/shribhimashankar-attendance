@@ -56,12 +56,16 @@ jobs:
         run: |
           npm install --no-save sharp
           node scripts/generate-android-icons.mjs
-      - name: Verify branded launcher assets exist
+      - name: Verify Design 3 resources are generated
         run: |
-          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          test -s android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png
-          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher_foreground.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_ba_launcher.xml
+          grep -q 'android:icon="@mipmap/ic_ba_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_ba_launcher_round"' android/app/src/main/AndroidManifest.xml
       - run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Verify actual launcher images inside APK
+        run: node scripts/verify-android-apk-icons.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: biometric-attendance-debug-apk
