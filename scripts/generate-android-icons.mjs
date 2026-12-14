@@ -1,5 +1,5 @@
 import sharp from 'sharp';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
 const source = resolve('public/manifest-icon.svg');
@@ -32,6 +32,16 @@ for (const [folder, size] of Object.entries(sizes)) {
   await writeFile(resolve(dir, 'ic_launcher_foreground.png'), foreground);
 }
 
+// Explicitly pin both launcher attributes in the generated Android manifest.
+const manifestPath = resolve('android/app/src/main/AndroidManifest.xml');
+let manifest = await readFile(manifestPath, 'utf8');
+if (!manifest.includes('<application')) throw new Error('Android application manifest is missing.');
+manifest = manifest.replace(/<application\\b([^>]*)>/, (tag, attrs) => {
+  const next = attrs.replace(/\\sandroid:icon="[^"]*"/g, '').replace(/\\sandroid:roundIcon="[^"]*"/g, '');
+  return '<application' + next + ' android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round">';
+});
+await writeFile(manifestPath, manifest);
+
 const anydpi = resolve(root, 'mipmap-anydpi-v26');
 await mkdir(anydpi, { recursive: true });
 const adaptive = '<adaptive-icon xmlns="http://schemas.android.com/apk/res/android"><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>\n';
@@ -41,4 +51,10 @@ const values = resolve(root, 'values');
 await mkdir(values, { recursive: true });
 await writeFile(resolve(values, 'ic_launcher_background.xml'),
   '<resources><color name="ic_launcher_background">#08264B</color></resources>\n');
-console.log('Premium BA Biometric Attendance launcher icons generated after Capacitor sync.');
+for (const folder of Object.keys(sizes)) {
+  for (const file of ['ic_launcher.png', 'ic_launcher_round.png', 'ic_launcher_foreground.png']) {
+    const meta = await sharp(resolve(root, folder, file)).metadata();
+    if (!meta.width || !meta.height) throw new Error('Invalid launcher asset: ' + folder + '/' + file);
+  }
+}
+console.log('Verified premium BA launcher icons generated and explicitly assigned in AndroidManifest.xml.');
