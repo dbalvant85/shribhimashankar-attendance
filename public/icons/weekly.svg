@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><defs>
+<linearGradient id="blue" x2="0.8" y2="1"><stop stop-color="#9ceaff"/><stop offset=".48" stop-color="#268ec9"/><stop offset="1" stop-color="#075080"/></linearGradient>
+<linearGradient id="green" x2=".7" y2="1"><stop stop-color="#c4ffe3"/><stop offset=".5" stop-color="#38bd91"/><stop offset="1" stop-color="#08745b"/></linearGradient>
+<linearGradient id="violet" x2=".8" y2="1"><stop stop-color="#e0c9ff"/><stop offset=".5" stop-color="#9b69d7"/><stop offset="1" stop-color="#54348f"/></linearGradient>
+<linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff0a5"/><stop offset=".5" stop-color="#efb94f"/><stop offset="1" stop-color="#ad641c"/></linearGradient>
+<linearGradient id="coral" x2=".8" y2="1"><stop stop-color="#ffc0ad"/><stop offset=".5" stop-color="#f07b72"/><stop offset="1" stop-color="#b74351"/></linearGradient>
+<linearGradient id="cyan" x2=".8" y2="1"><stop stop-color="#c5f8ff"/><stop offset="1" stop-color="#3297c3"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfe5f4"/></linearGradient>
+<filter id="ds" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="4" in="SourceAlpha"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><g filter="url(#ds)" stroke-linejoin="round"><rect x='18' y='20' width='104' height='96' rx='17' fill='url(#paper)' stroke='#fff' stroke-width='5'/><path d='M18 47h104' stroke='#65a8dc' stroke-width='13'/><path d='M43 12v23M97 12v23' stroke='#f4c85c' stroke-width='9' stroke-linecap='round'/><path d='M42 70h15M77 70h15M42 91h15' stroke='#458ebd' stroke-width='8' stroke-linecap='round'/><circle cx='96' cy='91' r='17' fill='url(#green)' stroke='#fff' stroke-width='4'/><path d='m87 91 7 7 12-15' fill='none' stroke='#fff' stroke-width='5' stroke-linecap='round'/></g></svg>
