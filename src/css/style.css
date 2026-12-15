@@ -1339,3 +1339,32 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  outline:3px solid #42B9D5!important;outline-offset:2px;
 }
 #app .employee-pick,#app .saved-entry,#app .settings-card,#app .stat-card,#app .workspace-card{border-radius:18px}
+
+/* GLOBAL 3D OUTLINE SYSTEM — keep every existing background, gradient and text color */
+#app :is(
+ .feature-card,.workspace-card,.settings-card,.settings-row,.stat-card,
+ .employee-pick,.saved-entry,.employee-record,.em-record,.em-form-card,
+ .em-import-card,.em-list-card,.backup-card,.report-preview-panel,
+ .employee-filter-panel,.attendance-filter-panel,.employee-filter,
+ .employee-filter-menu,.filter-option,.filter-select-all,.modal-employee-list,
+ .modal-choice-buttons,.select-all-control,.employee-pick-grid,
+ .employee-list,.employee-record-main,.employee-record-actions,
+ .employee-search,.search-box,.form-grid>label,.report-month-field,
+ .date3d-parts select,.designation-filter-row select,.app-lock-panel
+){
+ border:1px solid #34495E!important;
+ box-shadow:0 5px 0 rgba(22,42,63,.23),0 9px 15px rgba(18,37,58,.12),inset 0 1px 0 rgba(255,255,255,.78)!important;
+}
+#app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){
+ border:1px solid #34495E!important;
+ box-shadow:0 5px 0 rgba(22,42,63,.23),0 9px 15px rgba(18,37,58,.12),inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
+#app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus{
+ outline:3px solid #42B9D5!important;outline-offset:2px;
+}
+/* Preserve existing rounded shapes and gradients; outline only */
+#app .feature-card,#app .employee-record,#app .em-record,#app .employee-pick,
+#app .saved-entry,#app .settings-card,#app .settings-row,#app .backup-card,
+#app .report-preview-panel,#app .employee-filter-panel,#app .attendance-filter-panel{
+ border-radius:inherit;
+}
