@@ -1296,3 +1296,18 @@ html.is-app-locked body>*:not(.app-lock-overlay){filter:blur(5px);pointer-events
 .app-lock-overlay{touch-action:auto}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{scroll-margin:90px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.workspace-enter,#app.module-enter .workspace-card,#app.dashboard-enter .section-heading,#app.dashboard-enter .feature-grid{animation:none!important}.app-lock-overlay,.app-lock-panel{transition:none!important}}
+
+/* Public Holiday Setup: dark fine borders and deep tactile field treatment */
+.setup-holidays .form-grid>label,.setup-holidays .designation-filter-row>label{display:grid;gap:9px;font-weight:800;color:#173b63}
+.setup-holidays input:not([type=checkbox]),.setup-holidays select,.setup-holidays .date3d-parts select,.setup-holidays .employee-pick,.setup-holidays .saved-entry,.setup-holidays .setup-toolbar{border:1px solid #34495e!important;box-shadow:0 5px 0 rgba(22,42,63,.25),0 9px 15px rgba(18,37,58,.14),inset 0 1px 0 rgba(255,255,255,.9)!important}
+.setup-holidays .employee-pick{border-radius:16px;background:linear-gradient(150deg,#fff,#e5f2fc);padding:12px}
+.setup-holidays .employee-pick[hidden]{display:none!important}
+.setup-holidays .setup-toolbar{border-radius:15px;padding:12px;background:linear-gradient(145deg,#f8fcff,#e4f0f9)}
+.setup-holidays .saved-entry{border-radius:13px;padding:12px;background:linear-gradient(145deg,#fff,#e9f3fb);margin:10px 0}
+.designation-filter-row{margin:14px 0}
+.designation-filter-row select{width:100%;min-height:54px;padding:12px;border-radius:14px;background:linear-gradient(145deg,#fff,#e7f2fc);font:inherit}
+.date3d-field{display:grid;gap:9px;font-weight:800;color:#173b63}
+.date3d-parts{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:9px}
+.date3d-parts select{width:100%;min-width:0;min-height:58px;padding:10px 8px;border:1px solid #34495e;border-radius:15px;background:linear-gradient(150deg,#fff,#e4f1fb);color:#173b63;font:700 16px inherit;box-shadow:0 6px 0 #9eb4c7,0 10px 16px rgba(18,37,58,.15),inset 0 1px 0 #fff;appearance:auto}
+.date3d-parts select:focus,.designation-filter-row select:focus{outline:3px solid #69c7e1;outline-offset:2px}
+.date3d-parts select:active{transform:translateY(3px);box-shadow:0 2px 0 #9eb4c7,0 4px 8px rgba(18,37,58,.13)}
