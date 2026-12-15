@@ -23,7 +23,8 @@
     "@capacitor/share": "^7.0.2",
     "pdfjs-dist": "^4.10.38",
     "@capacitor-firebase/authentication": "^7.1.0",
-    "@capgo/capacitor-social-login": "7.8.3"
+    "@capgo/capacitor-social-login": "7.8.3",
+    "@aparajita/capacitor-biometric-auth": "8.0.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
