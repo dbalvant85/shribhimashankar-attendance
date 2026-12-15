@@ -1271,3 +1271,28 @@ html[data-theme="dark"] body{background:#101b2b;color:#e7eef8}html[data-theme="d
 /* App Lock modal and complete light/dark surfaces */
 .app-lock-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(5,18,39,.94);backdrop-filter:blur(12px)}.app-lock-panel{width:min(100%,390px);padding:28px 22px;border-radius:26px;text-align:center;background:linear-gradient(150deg,#fff,#dceeff);box-shadow:0 12px 0 #0d2945,0 28px 60px #0008;color:#173b63}.app-lock-mark{font-size:42px}.app-lock-panel input{box-sizing:border-box;width:100%;padding:15px;border:2px solid #7bb5df;border-radius:13px;text-align:center;font-size:24px;letter-spacing:12px}.app-lock-panel #appUnlockError,.app-lock-panel #pinDialogError{min-height:22px;color:#b42332}.app-lock-panel button{width:100%;margin-top:12px;padding:13px;border-radius:13px}.app-lock-bio{background:linear-gradient(145deg,#27a8bc,#145b83);color:white;border:0;font-weight:800}.app-lock-bio[hidden]{display:none}
 html[data-theme="dark"]{color-scheme:dark;background:#101b2b;color:#e7eef8}html[data-theme="dark"] body,html[data-theme="dark"] .app-shell{background:#101b2b;color:#e7eef8}html[data-theme="dark"] .settings-card,html[data-theme="dark"] .workspace-card,html[data-theme="dark"] .stat-card,html[data-theme="dark"] .feature-card{background:linear-gradient(150deg,#263c56,#17283d)!important;color:#f2f7ff!important;border-color:#405a76!important}html[data-theme="dark"] .settings-card p,html[data-theme="dark"] .settings-row small,html[data-theme="dark"] .module-sub{color:#c2d2e2}html[data-theme="dark"] .settings-row{color:#fff}html[data-theme="light"]{color-scheme:light;background:#f7f9fd}html[data-theme="light"] body,html[data-theme="light"] .app-shell{background:#f7f9fd;color:#17324e}
+
+/* Fluid app navigation and touch feedback */
+:root{--motion-fast:180ms;--motion-base:280ms;--motion-ease:cubic-bezier(.22,.72,.22,1)}
+html{scroll-behavior:smooth;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{overscroll-behavior-y:contain}
+.app-shell,.topbar,.main-content,.workspace-card{transition:background-color var(--motion-base) var(--motion-ease),box-shadow var(--motion-base) var(--motion-ease)}
+.feature-grid,.section-heading{transition:opacity var(--motion-base) var(--motion-ease),transform var(--motion-base) var(--motion-ease)}
+#app.module-enter .workspace-card{animation:workspaceIn 340ms var(--motion-ease) both}
+#app.dashboard-enter .section-heading,#app.dashboard-enter .feature-grid{animation:dashboardIn 360ms var(--motion-ease) both}
+#app.dashboard-enter .feature-grid{animation-delay:45ms}
+.workspace-enter{animation:workspaceIn 300ms var(--motion-ease) both}
+@keyframes workspaceIn{from{opacity:0;transform:translate3d(0,13px,0) scale(.992);filter:blur(3px)}to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0)}}
+@keyframes dashboardIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+button,.feature-card,.settings-card,.workspace-card,.employee-pick,.stat-card{transition:transform 200ms var(--motion-ease),box-shadow 220ms var(--motion-ease),background-color 220ms var(--motion-ease),border-color 220ms var(--motion-ease),filter 220ms var(--motion-ease)}
+.settings-row{transition:transform 190ms var(--motion-ease),filter 190ms var(--motion-ease),box-shadow 190ms var(--motion-ease)}
+.settings-row:active,.employee-pick:active{transform:scale(.985)}
+.app-lock-overlay{opacity:0;transition:opacity 220ms var(--motion-ease)}
+.app-lock-overlay.visible{opacity:1}
+.app-lock-panel{transform:translateY(12px) scale(.985);transition:transform 260ms var(--motion-ease)}
+.app-lock-overlay.visible .app-lock-panel{transform:translateY(0) scale(1)}
+html.is-app-locked,html.is-app-locked body{overflow:hidden!important;touch-action:none!important}
+html.is-app-locked body>*:not(.app-lock-overlay){filter:blur(5px);pointer-events:none;user-select:none}
+.app-lock-overlay{touch-action:auto}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{scroll-margin:90px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.workspace-enter,#app.module-enter .workspace-card,#app.dashboard-enter .section-heading,#app.dashboard-enter .feature-grid{animation:none!important}.app-lock-overlay,.app-lock-panel{transition:none!important}}
