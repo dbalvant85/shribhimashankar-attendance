@@ -1,7 +1,7 @@
 name: Biometric Attendance CI
 on:
   push:
-    branches: [main]
+    branches: [main, feature/ui-reference-12-screens-build284, fix/auto-restore-first-login]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -52,7 +52,31 @@ jobs:
       - run: npm run build
       - run: npx cap add android
       - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Configure persistent Android signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          GITHUB_RUN_NUMBER: ${{ github.run_number }}
+        run: node scripts/configure-android-signing.mjs
+      - name: Generate premium BA launcher icons AFTER Capacitor sync
+        run: |
+          npm install --no-save sharp
+          node scripts/generate-android-icons.mjs
+      - name: Verify Design 3 resources are generated
+        run: |
+          test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher.png
+          test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher_foreground.png
+          test -s android/app/src/main/res/mipmap-anydpi-v26/ic_ba_launcher.xml
+          grep -q 'android:icon="@mipmap/ic_ba_launcher"' android/app/src/main/AndroidManifest.xml
+          grep -q 'android:roundIcon="@mipmap/ic_ba_launcher_round"' android/app/src/main/AndroidManifest.xml
+      - name: Build signed Android debug APK
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+      - name: Verify actual launcher images inside APK
+        run: node scripts/verify-android-apk-icons.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: biometric-attendance-debug-apk

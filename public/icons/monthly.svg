@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140"><defs>
+<linearGradient id="blue" x2="0.8" y2="1"><stop stop-color="#9ceaff"/><stop offset=".48" stop-color="#268ec9"/><stop offset="1" stop-color="#075080"/></linearGradient>
+<linearGradient id="green" x2=".7" y2="1"><stop stop-color="#c4ffe3"/><stop offset=".5" stop-color="#38bd91"/><stop offset="1" stop-color="#08745b"/></linearGradient>
+<linearGradient id="violet" x2=".8" y2="1"><stop stop-color="#e0c9ff"/><stop offset=".5" stop-color="#9b69d7"/><stop offset="1" stop-color="#54348f"/></linearGradient>
+<linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#fff0a5"/><stop offset=".5" stop-color="#efb94f"/><stop offset="1" stop-color="#ad641c"/></linearGradient>
+<linearGradient id="coral" x2=".8" y2="1"><stop stop-color="#ffc0ad"/><stop offset=".5" stop-color="#f07b72"/><stop offset="1" stop-color="#b74351"/></linearGradient>
+<linearGradient id="cyan" x2=".8" y2="1"><stop stop-color="#c5f8ff"/><stop offset="1" stop-color="#3297c3"/></linearGradient>
+<linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfe5f4"/></linearGradient>
+<filter id="ds" x="-30%" y="-30%" width="160%" height="170%"><feGaussianBlur stdDeviation="4" in="SourceAlpha"/><feOffset dy="5"/><feComponentTransfer><feFuncA type="linear" slope=".35"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs><g filter="url(#ds)" stroke-linejoin="round"><rect x='19' y='20' width='102' height='96' rx='16' fill='url(#paper)' stroke='#fff' stroke-width='5'/><path d='M19 47h102' stroke='#e87964' stroke-width='13'/><path d='M44 12v22M96 12v22' stroke='#f4cb6c' stroke-width='9' stroke-linecap='round'/><path d='M42 68h18M75 68h22M42 91h18M75 91h22' stroke='#438ab7' stroke-width='8' stroke-linecap='round'/><circle cx='102' cy='98' r='22' fill='url(#coral)' stroke='#fff' stroke-width='4'/><text x='102' y='105' font-size='16' text-anchor='middle' font-weight='900' fill='#fff'>PDF</text></g></svg>
