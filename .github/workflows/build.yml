@@ -1,7 +1,7 @@
 name: Biometric Attendance CI
 on:
   push:
-    branches: [main, feature/ui-reference-12-screens-build284, fix/auto-restore-first-login, feature/launcher-design2-app-lock-settings, feature/final-3d-gold-ui-lock]
+    branches: [main, feature/ui-reference-12-screens-build284, fix/auto-restore-first-login, feature/launcher-design2-app-lock-settings, feature/final-3d-gold-ui-lock, feature/rounded-ui-fingerprint-primary]
   pull_request:
     branches: [main]
   workflow_dispatch:
