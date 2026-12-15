@@ -122,6 +122,7 @@ function showExitConfirmation(){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.page)));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
 document.querySelector('#homeBtn')?.addEventListener('click',returnToDashboard);
+renderHomeBackupCard();
 function resetAppZoom(){
  const meta=document.querySelector('meta[name="viewport"]');
  if(!meta)return;
