@@ -1493,3 +1493,82 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+
+
+/* ==========================================================
+   FINAL UI POLISH — remove nested square outlines and unify
+   module controls. Screen-only; ESSL print template untouched.
+   ========================================================== */
+@media screen{
+ /* Form labels are layout wrappers, not visual cards. */
+ #app .form-grid>label,
+ #app .workspace-card>label,
+ #app .date3d-field,
+ #app .report-month-field,
+ #app .designation-filter-row,
+ #app .form-row,
+ #app .employee-filter-row,
+ #app .employee-filter{
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  border-radius:0!important;
+ }
+ /* Remove square outlines around select-all rows and their checkbox label. */
+ #app .select-all-control,
+ #app .setup-toolbar,
+ #app .filter-select-all,
+ #app .employee-filter-panel,
+ #app .attendance-filter-panel{
+  outline:0!important;
+ }
+ #app .select-all-control{
+  border:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+ }
+ /* Keep the actual employee/select-all container as one rounded surface. */
+ #app .setup-toolbar{
+  border:1.5px solid rgba(212,154,54,.72)!important;
+  border-radius:22px!important;
+  background:linear-gradient(145deg,#f9fdff,#dceefa)!important;
+  box-shadow:0 7px 0 rgba(20,43,65,.22),0 12px 18px rgba(12,34,56,.10),inset 0 2px 0 #fff!important;
+ }
+ /* Date, month and dropdown controls: rounded 3D surfaces, never square. */
+ #app .date3d-parts select,
+ #app .designation-filter-row select,
+ #app .archive-toolbar select,
+ #app .att-month-open,
+ #app .report-month-field select,
+ #app input:not([type=checkbox]):not([type=radio]):not([type=hidden]),
+ #app select,
+ #app textarea{
+  border-radius:18px!important;
+ }
+ /* Employee tiles and archive entries receive the same soft gold edge. */
+ #app .employee-list .employee-record,
+ #app .employee-pick,
+ #app .archive-item,
+ #app .saved-entry,
+ #app .backup-card,
+ #app .report-preview-panel,
+ #app .settings-card,
+ #app .stat-card{
+  border-radius:23px!important;
+  outline:1px solid rgba(176,126,42,.72)!important;
+ }
+ /* Filter buttons themselves remain tactile; remove any nested wrapper frames. */
+ #app .employee-filter summary{
+  border-radius:18px!important;
+  outline:0!important;
+ }
+ /* Prevent browser/default fieldset frames from leaking through module screens. */
+ #app fieldset{
+  border:0!important;
+  min-width:0;
+  margin:0;
+  padding:0;
+ }
+}
