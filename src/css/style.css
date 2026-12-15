@@ -1645,3 +1645,62 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media print{
  /* Print output remains governed by the original ESSL template rules. */
 }
+
+
+/* FINAL OVERRIDE — remove nested rectangular frames visible on Reports,
+   Leave Entry, HP/WOP and employee selection screens. Screen UI only. */
+@media screen{
+  /* Form labels and date wrappers are layout containers, not cards. */
+  #app .form-grid>label,
+  #app .form-grid label,
+  #app .date3d-field,
+  #app .designation-filter-row>label,
+  #app .report-month-field,
+  #app .report-month-field>.att-month-picker-label,
+  #app .form-row,
+  #app .employee-filter-row,
+  #app .employee-filter,
+  #app .employee-filter-menu .filter-option,
+  #app .filter-select-all,
+  #app .select-all-control,
+  #app .employee-record-main,
+  #app .employee-record-main>div,
+  #app .employee-record-actions{
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+  }
+  /* Keep the Reports filter panel as one rounded container, but never
+     draw an extra square around each Department/Company/Designation tile. */
+  #reportFilters .employee-filter{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
+  #reportFilters .employee-filter summary{
+    border:1px solid rgba(255,255,255,.82)!important;
+    border-radius:18px!important;
+    outline:0!important;
+  }
+  /* The select-all label is plain content inside the rounded toolbar.
+     The checkbox itself remains a visible, tappable checkbox. */
+  #app .setup-toolbar .select-all-control,
+  #app .setup-toolbar .filter-select-all,
+  #app .employee-filter-menu .filter-select-all{
+    display:flex!important;
+    align-items:center!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    border-radius:0!important;
+    padding:0!important;
+  }
+  /* The employee picker cards retain their individual rounded 3D frames. */
+  #app .employee-pick-grid{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+  #app .employee-pick{border:2px solid rgba(255,255,255,.96)!important;border-radius:23px!important;outline:1px solid rgba(176,126,42,.72)!important}
+  /* Preserve rounded date/select controls; only their parent frames disappear. */
+  #app .date3d-parts,
+  #app .date3d-footer{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
+  #app .date3d-parts select,
+  #app .designation-filter-row select,
+  #app .report-month-field .att-month-open{border-radius:18px!important}
+  /* Do not affect ESSL PDF rendering/printing. */
+}
