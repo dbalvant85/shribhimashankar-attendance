@@ -7,9 +7,11 @@ import { renderBackup } from './backup.js';
 import { renderReportLibrary } from './archive.js';
 import { renderSettings } from './settings.js';
 import { enableAutomaticBackupListener } from './cloud-backup.js';
+import { initializeAppLock } from './app-lock.js';
 
 const workspace=document.querySelector('#workspace');
 enableAutomaticBackupListener();
+initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
 Storage.prototype.setItem=function(key,value){
  originalStorageSetItem.call(this,key,value);
