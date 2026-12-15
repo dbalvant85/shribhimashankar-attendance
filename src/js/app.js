@@ -6,7 +6,7 @@ import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
 import { renderReportLibrary } from './archive.js';
 import { renderSettings } from './settings.js';
-import { enableAutomaticBackupListener } from './cloud-backup.js';
+import { enableAutomaticBackupListener, googleBackupStatus } from './cloud-backup.js';
 import { initializeAppLock } from './app-lock.js';
 
 const workspace=document.querySelector('#workspace');
@@ -65,6 +65,19 @@ const pages={
 const appRoot=document.querySelector('#app');
 const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
 let activePage=null;
+
+function renderHomeBackupCard(){
+ const refresh=()=>{
+  const s=googleBackupStatus();
+  const connected=s.connected;
+  const last=s.lastSuccessAt?new Date(s.lastSuccessAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'अद्याप यशस्वी Backup झालेला नाही';
+  workspace.innerHTML=`<section class="home-backup-card" aria-label="Google Backup Status"><div class="home-backup-card-inner"><div class="home-backup-top"><span class="home-google-logo" aria-hidden="true">G</span><div class="home-backup-heading"><strong>Google Backup Status</strong><small>Backup & Restore</small></div><span class="home-backup-badge ${connected?'home-backup-connected':'home-backup-disconnected'}">${connected?'Connected':'Not Connected'}</span></div><div class="home-backup-divider"></div><div class="home-backup-account"><span class="home-backup-label">Account Status</span><strong>${connected?'Google Account जोडलेले':'Google Login आवश्यक'}</strong></div><div class="home-backup-last"><span class="home-backup-label">Last Successful Backup</span><strong class="${s.lastSuccessAt?'':'home-backup-no-record'}">${last}</strong></div><button class="home-backup-open" id="homeBackupOpen" type="button">Google Backup उघडा</button></div></section>`;
+  workspace.querySelector('#homeBackupOpen').onclick=()=>openModule('backup');
+ };
+ refresh();
+ window.addEventListener('attendance:backup-complete',refresh);
+ window.addEventListener('attendance:google-auth-changed',refresh);
+}
 function returnToDashboard(){
  activePage=null;
  appRoot.classList.remove('module-enter');
@@ -73,7 +86,7 @@ function returnToDashboard(){
  appRoot.classList.remove('module-open');
  dashboardElements.forEach(el=>el.hidden=false);
  document.querySelector('#homeBtn').hidden=true;
- workspace.innerHTML='<div class="empty-state"><b>Biometric Attendance</b><p>सुविधा निवडून संबंधित मॉड्यूल उघडा.</p></div>';
+ renderHomeBackupCard();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function openModule(page){
