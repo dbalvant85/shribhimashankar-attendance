@@ -43,7 +43,7 @@ openingTag += ' android:icon="@mipmap/ic_ba_launcher" android:roundIcon="@mipmap
 manifest = manifest.slice(0, appStart) + openingTag + manifest.slice(appEnd);
 if (!manifest.includes('android:icon="@mipmap/ic_ba_launcher"') ||
     !manifest.includes('android:roundIcon="@mipmap/ic_ba_launcher_round"')) {
-  throw new Error('Design 3 launcher icon assignment failed in AndroidManifest.xml');
+  throw new Error('Design 2 launcher icon assignment failed in AndroidManifest.xml');
 }
 await writeFile(manifestPath, manifest);
 
@@ -60,7 +60,7 @@ await writeFile(resolve(values, 'ic_ba_launcher_background.xml'),
 for (const folder of Object.keys(sizes)) {
   for (const file of ['ic_ba_launcher.png', 'ic_ba_launcher_round.png', 'ic_ba_launcher_foreground.png']) {
     const meta = await sharp(resolve(root, folder, file)).metadata();
-    if (!meta.width || !meta.height) throw new Error('Invalid Design 3 asset: ' + folder + '/' + file);
+    if (!meta.width || !meta.height) throw new Error('Invalid Design 2 asset: ' + folder + '/' + file);
   }
 }
-console.log('Design 3 generated under unique ic_ba_launcher resource names and assigned in AndroidManifest.xml.');
+console.log('Design 2 generated under unique ic_ba_launcher resource names and assigned in AndroidManifest.xml.');
