@@ -67,6 +67,9 @@ const dashboardElements=[...document.querySelectorAll('.section-heading,.feature
 let activePage=null;
 function returnToDashboard(){
  activePage=null;
+ appRoot.classList.remove('module-enter');
+ appRoot.classList.add('dashboard-enter');
+ setTimeout(()=>appRoot.classList.remove('dashboard-enter'),420);
  appRoot.classList.remove('module-open');
  dashboardElements.forEach(el=>el.hidden=false);
  document.querySelector('#homeBtn').hidden=true;
@@ -77,10 +80,15 @@ function openModule(page){
  const render=pages[page];
  if(!render)return;
  activePage=page;
+ appRoot.classList.remove('dashboard-enter');
+ appRoot.classList.add('module-enter');
  appRoot.classList.add('module-open');
  dashboardElements.forEach(el=>el.hidden=true);
  document.querySelector('#homeBtn').hidden=false;
  render();
+ workspace.classList.remove('workspace-enter');
+ void workspace.offsetWidth;
+ workspace.classList.add('workspace-enter');
  window.scrollTo({top:0,behavior:'smooth'});
 }
 window.addEventListener('attendance:navigate',e=>openModule(e.detail));
