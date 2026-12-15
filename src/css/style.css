@@ -1748,3 +1748,67 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .home-backup-open:active{transform:translateY(4px);box-shadow:0 1px 0 #80581c}
 .app-watermark{display:block;text-align:center;padding:22px 8px 16px;margin-top:8px;color:#78899b;font-size:14px;font-weight:750;letter-spacing:.25px}
 @media(max-width:420px){.home-backup-card-inner{padding:17px 14px 15px}.home-backup-heading strong{font-size:15px}.home-google-logo{width:48px;height:48px;flex-basis:48px;font-size:35px}.home-backup-badge{font-size:9px;padding:6px 7px}}
+
+
+/* Screenshot-requested visual refinements — screen UI only; ESSL PDF untouched. */
+@media screen{
+  /* Month buttons on Daily Attendance and Monthly Reports. */
+  #attMonthOpen.att-month-open,
+  #reportMonthOpen.att-month-open{
+    border:4px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:22px!important;
+    box-shadow:0 7px 0 #8c611f,0 12px 18px rgba(13,34,54,.20),inset 0 2px 2px rgba(255,255,255,.72)!important;
+  }
+  /* Remove rectangular frames around filter wrappers; give each actual
+     Department / Company / Designation button a rounded golden frame. */
+  #attendanceFilters .employee-filter,
+  #reportFilters .employee-filter{
+    border:0!important;outline:0!important;box-shadow:none!important;
+    background:transparent!important;border-radius:0!important;
+  }
+  #attendanceFilters .employee-filter>summary,
+  #reportFilters .employee-filter>summary{
+    border:3px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:20px!important;
+    box-shadow:0 6px 0 #8c611f,0 10px 15px rgba(13,34,54,.18),inset 0 2px 2px rgba(255,255,255,.62)!important;
+    overflow:hidden;
+  }
+  /* Thick gold surround for both monthly Supreme Select All and the
+     eligible-employee Select All toolbar used by HP/WOP and setup screens. */
+  #app label.attendance-supreme,
+  #app .setup-toolbar,
+  #app .select-all-toolbar,
+  #app .employee-select-all-card{
+    border:4px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:25px!important;
+    box-shadow:0 8px 0 #80571d,0 13px 20px rgba(13,34,54,.20),inset 0 2px 2px rgba(255,255,255,.72)!important;
+  }
+  /* Center the page title on Home and every opened module, without
+     changing labels, fields, tables or the locked PDF document. */
+  #app .section-heading,
+  #app .module-head,
+  #app>.module-title{
+    text-align:center!important;
+    justify-content:center!important;
+  }
+  #app .section-heading>div,
+  #app .module-head>div{
+    width:100%!important;
+    text-align:center!important;
+  }
+  #app .section-heading h1,
+  #app .section-heading h2,
+  #app .module-head .module-title,
+  #app>.module-title{
+    width:100%!important;
+    margin-left:auto!important;
+    margin-right:auto!important;
+    text-align:center!important;
+  }
+}
