@@ -1311,3 +1311,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .date3d-parts select{width:100%;min-width:0;min-height:58px;padding:10px 8px;border:1px solid #34495e;border-radius:15px;background:linear-gradient(150deg,#fff,#e4f1fb);color:#173b63;font:700 16px inherit;box-shadow:0 6px 0 #9eb4c7,0 10px 16px rgba(18,37,58,.15),inset 0 1px 0 #fff;appearance:auto}
 .date3d-parts select:focus,.designation-filter-row select:focus{outline:3px solid #69c7e1;outline-offset:2px}
 .date3d-parts select:active{transform:translateY(3px);box-shadow:0 2px 0 #9eb4c7,0 4px 8px rgba(18,37,58,.13)}
+
+/* Unified date picker outline: preserve all existing control fills and gradients */
+.date3d-parts select{border:1px solid #34495E!important;box-shadow:0 6px 0 rgba(82,111,135,.48),0 10px 16px rgba(18,37,58,.14),inset 0 1px 0 rgba(255,255,255,.92)!important}
+.date3d-parts select:focus{outline:3px solid #42B9D5!important;outline-offset:2px}
+.date3d-footer{display:flex;justify-content:flex-end;margin-top:-3px}
+.date-today-btn{border:1px solid #34495E!important;border-radius:10px;padding:5px 12px;background:transparent!important;color:inherit;font-size:12px;font-weight:800;box-shadow:0 2px 0 rgba(22,42,63,.22)!important}
+.date-today-btn:active{transform:translateY(2px)}
