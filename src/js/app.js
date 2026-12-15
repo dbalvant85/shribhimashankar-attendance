@@ -4,10 +4,14 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
-import { enableAutomaticBackupListener } from './cloud-backup.js';
+import { renderReportLibrary } from './archive.js';
+import { renderSettings } from './settings.js';
+import { enableAutomaticBackupListener, googleBackupStatus } from './cloud-backup.js';
+import { initializeAppLock } from './app-lock.js';
 
 const workspace=document.querySelector('#workspace');
 enableAutomaticBackupListener();
+initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
 Storage.prototype.setItem=function(key,value){
  originalStorageSetItem.call(this,key,value);
@@ -53,30 +57,54 @@ const pages={
  holidays:()=>renderSetup(workspace,'holidays'),
  leaves:()=>renderSetup(workspace,'leaves'),
  reports:()=>renderReports(workspace),
+ library:()=>renderReportLibrary(workspace),
  backup:()=>renderBackup(workspace),
- settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
+ settings:()=>renderSettings(workspace),
+ history:()=>renderReportLibrary(workspace)
 };
 const appRoot=document.querySelector('#app');
 const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
 let activePage=null;
+
+function renderHomeBackupCard(){
+ const refresh=()=>{
+  const s=googleBackupStatus();
+  const connected=s.connected;
+  const last=s.lastSuccessAt?new Date(s.lastSuccessAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'अद्याप यशस्वी Backup झालेला नाही';
+  workspace.innerHTML=`<section class="home-backup-card" aria-label="Google Backup Status"><div class="home-backup-card-inner"><div class="home-backup-top"><span class="home-google-logo" aria-hidden="true">G</span><div class="home-backup-heading"><strong>Google Backup Status</strong><small>Backup & Restore</small></div><span class="home-backup-badge ${connected?'home-backup-connected':'home-backup-disconnected'}">${connected?'Connected':'Not Connected'}</span></div><div class="home-backup-divider"></div><div class="home-backup-account"><span class="home-backup-label">Account Status</span><strong>${connected?'Google Account जोडलेले':'Google Login आवश्यक'}</strong></div><div class="home-backup-last"><span class="home-backup-label">Last Successful Backup</span><strong class="${s.lastSuccessAt?'':'home-backup-no-record'}">${last}</strong></div><button class="home-backup-open" id="homeBackupOpen" type="button">Google Backup उघडा</button></div></section>`;
+  workspace.querySelector('#homeBackupOpen').onclick=()=>openModule('backup');
+ };
+ refresh();
+ window.addEventListener('attendance:backup-complete',refresh);
+ window.addEventListener('attendance:google-auth-changed',refresh);
+}
 function returnToDashboard(){
  activePage=null;
+ appRoot.classList.remove('module-enter');
+ appRoot.classList.add('dashboard-enter');
+ setTimeout(()=>appRoot.classList.remove('dashboard-enter'),420);
  appRoot.classList.remove('module-open');
  dashboardElements.forEach(el=>el.hidden=false);
  document.querySelector('#homeBtn').hidden=true;
- workspace.innerHTML='<div class="empty-state"><b>Biometric Attendance</b><p>सुविधा निवडून संबंधित मॉड्यूल उघडा.</p></div>';
+ renderHomeBackupCard();
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function openModule(page){
  const render=pages[page];
  if(!render)return;
  activePage=page;
+ appRoot.classList.remove('dashboard-enter');
+ appRoot.classList.add('module-enter');
  appRoot.classList.add('module-open');
  dashboardElements.forEach(el=>el.hidden=true);
  document.querySelector('#homeBtn').hidden=false;
  render();
+ workspace.classList.remove('workspace-enter');
+ void workspace.offsetWidth;
+ workspace.classList.add('workspace-enter');
  window.scrollTo({top:0,behavior:'smooth'});
 }
+window.addEventListener('attendance:navigate',e=>openModule(e.detail));
 function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
@@ -94,6 +122,7 @@ function showExitConfirmation(){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>openModule(b.dataset.page)));
 document.querySelector('#exitAppBtn')?.addEventListener('click',showExitConfirmation);
 document.querySelector('#homeBtn')?.addEventListener('click',returnToDashboard);
+renderHomeBackupCard();
 function resetAppZoom(){
  const meta=document.querySelector('meta[name="viewport"]');
  if(!meta)return;
