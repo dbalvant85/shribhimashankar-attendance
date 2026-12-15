@@ -1392,3 +1392,104 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  border:1px solid rgba(255,255,255,.72)!important;
  border-radius:50%!important;
 }
+
+
+/* ==========================================================
+   BIOMETRIC ATTENDANCE — APPROVED PREMIUM 3D UI DESIGN LOCK
+   Visual-only layer. Existing module logic, field layout,
+   data behavior and ESSL print output remain untouched.
+   ========================================================== */
+:root{
+ --ba-gold:#f0bd52;
+ --ba-gold-light:#fff0b3;
+ --ba-gold-deep:#98621b;
+ --ba-ink:#102f55;
+ --ba-card-edge:#d49a36;
+ --ba-depth:0 7px 0 rgba(20,43,65,.30),0 13px 22px rgba(12,34,56,.16),inset 0 2px 0 rgba(255,255,255,.88);
+ --ba-motion:cubic-bezier(.22,.72,.22,1);
+}
+@media screen{
+ body{background-color:#eaf1fc}
+ .topbar{
+  min-height:88px;padding:13px 16px!important;gap:13px!important;
+  border:2px solid #8bd8f4!important;border-radius:27px!important;
+  background:linear-gradient(112deg,#073b70 0%,#087db5 58%,#623da0 100%)!important;
+  box-shadow:0 8px 0 #123a60,0 15px 25px rgba(9,34,62,.24),inset 0 2px 3px rgba(255,255,255,.65)!important;
+  color:#fff!important;
+ }
+ .brand-mark{
+  border:2px solid var(--ba-gold-light)!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#21b4e6,#07529b)!important;
+  box-shadow:0 5px 0 #07345f,0 8px 13px #001d3b66,inset 0 2px 3px #ffffff99!important;
+ }
+ .brand-copy strong,.brand-copy small{color:#fff!important;text-shadow:0 2px 3px #001b3b66}
+ .main-content{gap:19px!important}
+ .welcome-panel,.section-heading,.workspace-card,.settings-card,.backup-card,
+ .stat-card,.employee-list .employee-record,.employee-pick,.saved-entry,
+ .setup-toolbar,.report-preview-panel,.archive-item,.app-lock-panel{
+  border:2px solid rgba(255,255,255,.95)!important;
+  outline:1px solid rgba(176,126,42,.85);
+  box-shadow:var(--ba-depth)!important;
+ }
+ .welcome-panel,.section-heading{
+  border-radius:24px!important;
+  background:linear-gradient(155deg,#e9f7ff 0%,#c8e4f6 58%,#a9cfe8 100%)!important;
+ }
+ .workspace-card,.settings-card,.backup-card,.stat-card,.employee-pick,.saved-entry{
+  border-radius:21px!important;
+ }
+ .feature-card,.primary-btn,.small-action,.em-btn,.em-tool,.backup-action,
+ .settings-row,.home-app-btn,.exit-app-btn,.ghost-btn,.date-today-btn,
+ .app-action-btn,.choice-btn,.cancel-choice{
+  border:2px solid var(--ba-gold-light)!important;
+  outline:1px solid var(--ba-gold-deep);
+  box-shadow:0 7px 0 rgba(18,39,60,.34),0 13px 20px rgba(11,30,51,.19),
+             inset 0 2px 2px rgba(255,255,255,.58),
+             inset 0 -2px 4px rgba(0,0,0,.12)!important;
+  transition:transform 220ms var(--ba-motion),box-shadow 220ms var(--ba-motion),
+             filter 220ms var(--ba-motion)!important;
+ }
+ .feature-card{border-radius:22px!important}
+ .feature-card:active,.primary-btn:active,.small-action:active,.em-btn:active,
+ .em-tool:active,.backup-action:active,.settings-row:active,
+ .home-app-btn:active,.exit-app-btn:active,.ghost-btn:active{
+  transform:translateY(4px) scale(.985)!important;
+  box-shadow:0 2px 0 rgba(18,39,60,.35),0 5px 8px rgba(11,30,51,.15),
+             inset 0 3px 6px rgba(0,0,0,.16)!important;
+ }
+ .employee-list .employee-record{
+  border:2px solid rgba(255,255,255,.98)!important;
+  outline:1px solid var(--ba-gold-deep)!important;
+  border-radius:23px!important;overflow:hidden;
+  box-shadow:0 7px 0 rgba(24,52,75,.29),0 13px 20px rgba(13,34,54,.15),
+             inset 0 2px 0 #ffffff!important;
+ }
+ .employee-list .employee-record-main,
+ .employee-list .employee-record-main>div,
+ .employee-list .employee-record-actions{
+  border:0!important;outline:0!important;box-shadow:none!important;
+ }
+ #app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),
+ #app .date3d-parts select,#app .designation-filter-row select{
+  border:1.5px solid #34495e!important;border-radius:15px!important;
+  box-shadow:0 5px 0 rgba(40,61,81,.28),0 9px 14px rgba(14,35,55,.13),
+             inset 0 2px 2px rgba(255,255,255,.9)!important;
+ }
+ #app :is(input,select,textarea):focus{
+  outline:3px solid #42b9d5!important;outline-offset:2px;
+ }
+ .app-modal-backdrop,.app-lock-overlay{backdrop-filter:blur(14px) saturate(1.15)}
+ .app-3d-modal,.attendance-3d-modal{
+  border:2px solid var(--ba-gold-light)!important;
+  outline:1px solid var(--ba-gold-deep);
+  box-shadow:0 10px 0 #173b63,0 25px 55px rgba(0,0,0,.3),
+             inset 0 2px 3px #fff!important;
+ }
+ button:focus-visible{outline:3px solid #42b9d5!important;outline-offset:3px}
+}
+@media print{
+ .topbar,.main-content,.workspace-card{outline:none}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
