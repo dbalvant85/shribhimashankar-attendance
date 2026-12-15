@@ -1318,3 +1318,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .date3d-footer{display:flex;justify-content:flex-end;margin-top:-3px}
 .date-today-btn{border:1px solid #34495E!important;border-radius:10px;padding:5px 12px;background:transparent!important;color:inherit;font-size:12px;font-weight:800;box-shadow:0 2px 0 rgba(22,42,63,.22)!important}
 .date-today-btn:active{transform:translateY(2px)}
+
+/* App-wide fine dark outline pass — preserve every existing fill, gradient and color */
+#app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea),
+#app .employee-pick,
+#app .saved-entry,
+#app .settings-card,
+#app .stat-card,
+#app .workspace-card,
+#app .employee-card,
+#app .search-box,
+#app .employee-search,
+#app .setup-toolbar,
+#app .designation-filter-row select,
+#app .archive-toolbar select{
+ border:1px solid #34495E!important;
+ box-shadow:0 5px 0 rgba(22,42,63,.24),0 9px 15px rgba(18,37,58,.13),inset 0 1px 0 rgba(255,255,255,.88)!important;
+}
+#app :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea):focus{
+ outline:3px solid #42B9D5!important;outline-offset:2px;
+}
+#app .employee-pick,#app .saved-entry,#app .settings-card,#app .stat-card,#app .workspace-card{border-radius:18px}
