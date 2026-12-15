@@ -1263,3 +1263,7 @@ button{font-weight:850}
 @media(max-width:380px){
  #attendanceFilters .employee-filter summary span,#reportFilters .employee-filter summary span{font-size:10px!important;letter-spacing:-.65px!important}
 }
+
+/* App Lock overlay */
+.app-lock-overlay{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:20px;background:rgba(5,18,39,.94);backdrop-filter:blur(12px)}.app-lock-panel{width:min(100%,390px);padding:28px 22px;border-radius:26px;text-align:center;background:linear-gradient(150deg,#fff,#dceeff);box-shadow:0 12px 0 #0d2945,0 28px 60px #0008;color:#173b63}.app-lock-panel input{box-sizing:border-box;width:100%;padding:15px;border:2px solid #7bb5df;border-radius:13px;text-align:center;font-size:24px;letter-spacing:12px}.app-lock-panel #err{min-height:22px;color:#b42332}.app-lock-panel button{width:100%;margin-top:12px;padding:13px;border-radius:13px}.app-lock-bio{background:linear-gradient(145deg,#27a8bc,#145b83);color:white;border:0;font-weight:800}.app-lock-bio[hidden]{display:none}
+html[data-theme="dark"] body{background:#101b2b;color:#e7eef8}html[data-theme="dark"] .settings-card,html[data-theme="dark"] .workspace-card{background:#1d2c40;color:#e7eef8;border-color:#344963}html[data-theme="light"] body{background:#f7f9fd}
