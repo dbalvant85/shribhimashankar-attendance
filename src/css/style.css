@@ -1725,3 +1725,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  .monthly-attendance-table .attendance-summary-cell[data-summary-code="L"]{color:#9a4a16}
  .monthly-attendance-table .attendance-summary-cell[data-summary-code="A"]{color:#a32929}
 }
+
+
+/* Home Google Backup Status — premium rounded 3D card with thick gold frame. */
+.workspace-card:has(.home-backup-card){padding:0;border:0;background:transparent;min-height:0;box-shadow:none}
+.home-backup-card{padding:5px;border:3px solid #c99b3b;border-radius:28px;background:linear-gradient(145deg,#ffe9a7,#a87922 42%,#f5d77e);box-shadow:0 8px 0 #78531d,0 15px 26px rgba(15,38,64,.22),inset 0 2px 2px rgba(255,255,255,.85)}
+.home-backup-card-inner{padding:20px 18px 17px;border:1px solid rgba(255,255,255,.48);border-radius:22px;background:linear-gradient(150deg,#173e68 0%,#102d50 58%,#243d70 100%);color:#fff;box-shadow:inset 0 2px 5px rgba(255,255,255,.18),inset 0 -5px 12px rgba(0,0,0,.18)}
+.home-backup-top{display:flex;align-items:center;gap:12px;min-width:0}
+.home-google-logo{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#fff,#e8edf5);font-size:39px;font-weight:900;line-height:1;color:transparent;background-image:linear-gradient(145deg,#4285f4 0 28%,#34a853 28% 52%,#fbbc05 52% 74%,#ea4335 74%);background-clip:text;-webkit-background-clip:text;border:1px solid #e6d29a;box-shadow:0 4px 0 #8b6828,0 7px 13px rgba(0,0,0,.28),inset 0 1px 2px #fff}
+.home-backup-heading{display:grid;gap:3px;flex:1;min-width:0}
+.home-backup-heading strong{font-size:17px;line-height:1.2;letter-spacing:.1px}
+.home-backup-heading small{font-size:12px;color:#d4e4f5}
+.home-backup-badge{font-size:10px;font-weight:850;letter-spacing:.3px;padding:7px 9px;border-radius:999px;white-space:nowrap;border:1px solid rgba(255,255,255,.45)}
+.home-backup-connected{background:linear-gradient(145deg,#d8f8e7,#8bdab0);color:#075c38;box-shadow:0 3px 0 #397b59}
+.home-backup-disconnected{background:linear-gradient(145deg,#ffe9cb,#f4c36f);color:#71460a;box-shadow:0 3px 0 #9c6d23}
+.home-backup-divider{height:2px;margin:16px 0 13px;background:linear-gradient(90deg,transparent,#e8c66e 12%,#f8e5a8 50%,#bd8a2e 88%,transparent)}
+.home-backup-account,.home-backup-last{display:grid;gap:5px;margin:10px 1px}
+.home-backup-label{font-size:11px;color:#d6e3f0;letter-spacing:.2px}
+.home-backup-account strong,.home-backup-last strong{font-size:14px;color:#fff;overflow-wrap:anywhere}
+.home-backup-no-record{color:#f7d88b!important;font-size:12px!important}
+.home-backup-open{width:100%;margin-top:12px;padding:12px 14px;border:1px solid #f5d78a;border-radius:15px;background:linear-gradient(145deg,#f7d98a,#c48b2d);color:#3e2b0c;font-weight:900;box-shadow:0 5px 0 #80581c,0 9px 15px rgba(0,0,0,.24),inset 0 1px 2px #fff}
+.home-backup-open:active{transform:translateY(4px);box-shadow:0 1px 0 #80581c}
+.app-watermark{display:block;text-align:center;padding:22px 8px 16px;margin-top:8px;color:#78899b;font-size:14px;font-weight:750;letter-spacing:.25px}
+@media(max-width:420px){.home-backup-card-inner{padding:17px 14px 15px}.home-backup-heading strong{font-size:15px}.home-google-logo{width:48px;height:48px;flex-basis:48px;font-size:35px}.home-backup-badge{font-size:9px;padding:6px 7px}}
