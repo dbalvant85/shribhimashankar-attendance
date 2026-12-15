@@ -17,6 +17,7 @@ function saveWithReconciliation(root,key,oldList,newList,title,body){
  confirmCard(root,title,body,impactSummary(result),()=>{write(key,newList);localStorage.setItem('attendance.daily',JSON.stringify(result.daily));root.querySelector('#setupMsg').textContent='बदल सेव्ह झाले.';renderSetup(root,key==='weeklyOff'?'weekly':key==='holidays'?'holidays':'leaves');},()=>{});
 }
 export function renderSetup(root,type){
+ root.classList.toggle('setup-holidays',type==='holidays');
  const employees=read('employees'),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
  root.innerHTML='<div id="setupModal"></div><div class="module-head"><div><span class="module-eyebrow">EMPLOYEE SCHEDULE</span><h2 class="module-title">'+({weekly:'Weekly Off Setup',holidays:'Public Holiday Setup',leaves:'Leave Entry'}[type])+'</h2><p class="module-sub">'+(type==='weekly'?'प्रत्येक कर्मचाऱ्यासाठी साप्ताहिक सुट्टीचे वार निवडा.':'तारीख आणि कर्मचारी निवडून नोंद करा. Edit / Delete साठी सेव्ह केलेली नोंद निवडा.')+'</p></div><span class="module-count">'+employees.length+' कर्मचारी</span></div><div id="setupForm"></div><div id="setupMsg" class="inline-feedback" role="status"></div><div class="saved-entries"><h3>Saved Entries — Edit / Delete</h3><div id="setupSaved"></div></div>';
  const form=root.querySelector('#setupForm');
