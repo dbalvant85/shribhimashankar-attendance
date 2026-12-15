@@ -1825,3 +1825,34 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 /* CI refresh for approved screen-only UI refinements. */
+
+
+/* Smooth interaction polish — screen only; locked ESSL print layout is untouched. */
+@media screen and (prefers-reduced-motion:no-preference){
+  #workspace{animation:baWorkspaceIn .24s cubic-bezier(.22,.72,.22,1) both}
+  #workspace .backup-card,
+  #workspace .settings-card,
+  #workspace .archive-item,
+  #workspace .employee-record{
+    transition:transform .2s cubic-bezier(.22,.72,.22,1),box-shadow .2s ease,filter .2s ease;
+  }
+  #workspace .backup-card:hover,
+  #workspace .settings-card:hover,
+  #workspace .archive-item:hover{
+    transform:translateY(-2px);
+    filter:saturate(1.025);
+  }
+  .feature-card{transition:transform .2s cubic-bezier(.22,.72,.22,1),box-shadow .2s ease,filter .2s ease!important}
+  .feature-card:hover{transform:translateY(-3px);filter:brightness(1.035) saturate(1.04)}
+  .table-wrap,.weekly-table-wrap,.report-preview-pages{scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+    transition:outline-offset .16s ease,box-shadow .16s ease;
+  }
+}
+@keyframes baWorkspaceIn{
+  from{opacity:.72;transform:translateY(7px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media screen and (prefers-reduced-motion:reduce){
+  #workspace,.feature-card{animation:none!important;transition:none!important}
+}
