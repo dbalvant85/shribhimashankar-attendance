@@ -1,5 +1,5 @@
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { configuredStatuses } from './attendance-rules.js';
+import { resolveEsslReportStatus } from './report-status.js';
 import { paginateCompanyEmployees } from './report-pagination.js';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -157,7 +157,7 @@ export async function createEsslMonthlyPdf({ employees, daily = {}, year, month,
         const code = String(employee['Employee Code']);
         const statuses = days.map(({ day }) => {
           const date = dateKey(year, month, day);
-          return configuredStatuses(employee, date, configs)[0] || daily[date]?.[code] || '';
+          return resolveEsslReportStatus(employee, date, daily[date]?.[code] || '', configs);
         });
         return { serial: employee.Sl ?? '', code, name: employee['Employee Name'] || '', statuses, summary: summaryFor(statuses) };
       });
