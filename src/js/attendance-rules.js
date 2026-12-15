@@ -5,7 +5,9 @@ export function configuredStatuses(employee,date,{weeklyOff=[],holidays=[],leave
  if(weeklyOff.some(x=>String(x.employeeCode)===code&&(x.days||[]).map(Number).includes(day)))hits.push('WO');
  if(holidays.some(x=>(x.employeeCodes||[]).map(String).includes(code)&&date>=x.from&&date<=x.to))hits.push('H');
  leaves.filter(x=>(x.employeeCodes||[]).map(String).includes(code)&&date>=x.from&&date<=x.to).forEach(x=>hits.push(x.type));
- return [...new Set(hits)];
+ const unique=[...new Set(hits)];
+ // EL includes weekly-off dates in the approved continuous leave period.
+ return unique.includes('EL')?['EL',...unique.filter(x=>x!=='EL'&&x!=='WO')]:unique;
 }
 export function applySelectAll(day,employees,date,configs){
  const next={...day};

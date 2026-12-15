@@ -1704,3 +1704,24 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #app .report-month-field .att-month-open{border-radius:18px!important}
   /* Do not affect ESSL PDF rendering/printing. */
 }
+
+
+/* Daily Attendance employee-wise preview totals — screen only; ESSL PDF untouched. */
+@media screen{
+ .monthly-attendance-table .attendance-summary-head{
+  min-width:43px;width:43px;padding:7px 4px;text-align:center;
+  position:sticky;right:0;z-index:4;
+  color:#fff;font-weight:900;
+  background:linear-gradient(155deg,#173f70,#0b2850);
+  border-left:1px solid rgba(255,255,255,.3);
+ }
+ .monthly-attendance-table .attendance-summary-cell{
+  min-width:43px;width:43px;padding:7px 4px;text-align:center;
+  font-weight:900;color:#12395f;
+  background:linear-gradient(145deg,#fff8df,#f3dfaa);
+  border-left:1px solid rgba(152,98,27,.28);
+  font-variant-numeric:tabular-nums;
+ }
+ .monthly-attendance-table .attendance-summary-cell[data-summary-code="L"]{color:#9a4a16}
+ .monthly-attendance-table .attendance-summary-cell[data-summary-code="A"]{color:#a32929}
+}
