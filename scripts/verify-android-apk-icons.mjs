@@ -20,14 +20,14 @@ try {
       if (b > r * 1.22 && b > g * 0.92 && b > 65) bluePixels++;
     }
     const ratio = bluePixels / (info.width * info.height);
-    if (ratio < 0.12) throw new Error(`Launcher asset does not resemble the blue/gold Design 3 artwork: ${entry} (blue pixel ratio ${ratio.toFixed(3)})`);
+    if (ratio < 0.12) throw new Error(`Launcher asset does not resemble the blue/gold Design 2 artwork: ${entry} (blue pixel ratio ${ratio.toFixed(3)})`);
     verified++;
   }
   const adaptive = execFileSync('unzip', ['-l', apk]).toString();
   if (!adaptive.includes('ic_ba_launcher.xml') || !adaptive.includes('ic_ba_launcher_round.xml')) {
-    throw new Error('APK is missing the Design 3 adaptive launcher icon resources.');
+    throw new Error('APK is missing the Design 2 adaptive launcher icon resources.');
   }
-  console.log(`Verified Design 3 branded launcher PNGs in APK for all ${verified} Android densities.`);
+  console.log(`Verified Design 2 branded launcher PNGs in APK for all ${verified} Android densities.`);
 } finally {
   await rm(temp, { recursive: true, force: true });
 }
