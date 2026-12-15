@@ -1368,3 +1368,27 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #app .report-preview-panel,#app .employee-filter-panel,#app .attendance-filter-panel{
  border-radius:inherit;
 }
+
+/* Employee cards: one continuous rounded outer outline only.
+   Child text/actions remain borderless; preserve all original colors and layout. */
+#app .employee-list .employee-record,
+#app .employee-list .em-record{
+ border:1px solid #34495E!important;
+ border-radius:22px!important;
+ box-shadow:0 6px 0 rgba(22,42,63,.24),0 10px 17px rgba(18,37,58,.13),inset 0 1px 0 rgba(255,255,255,.86)!important;
+ overflow:hidden;
+}
+#app .employee-list .employee-record-main,
+#app .employee-list .employee-record-main>div,
+#app .employee-list .employee-record-actions{
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+}
+#app .employee-list .employee-record-main,
+#app .employee-list .employee-record-actions{border-radius:0!important}
+#app .employee-list .employee-record .small-action{
+ border:1px solid rgba(255,255,255,.72)!important;
+ border-radius:50%!important;
+}
