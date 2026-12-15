@@ -7,7 +7,7 @@ import { mergeBackupRecords } from './backup-merge.js';
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
 let accessToken=null,expiresAt=0,backupTimer=null,authUser=null,backupReady=false;
-let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false;
+let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false,initialSyncPromise=null;
 const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
 // Drive access is performed by the owner-authorized Apps Script backend; the app only needs Firebase Google sign-in.
 const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
@@ -79,18 +79,24 @@ export async function restoreDriveBackup(mode='merge'){
  else{const file=await driveFile();if(!file)throw new Error('Google Drive वर Biometric Attendance Backup उपलब्ध नाही.');const response=await fetch('https://www.googleapis.com/drive/v3/files/'+file.id+'?alt=media',{headers:{Authorization:'Bearer '+token()}});if(!response.ok)throw new Error('Drive Backup डाउनलोड अयशस्वी ('+response.status+').');data=await response.json();}
  return applyRestoredRecords(data,mode);
 }
-export async function completeGoogleLoginAndSync(){
- const a=getAuthInstance(),user=a.currentUser;
- if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');
- if(!isAppsScriptBackupConfigured())throw new Error('Cloud Backup Backend कॉन्फिगर नाही.');
- const status=await appsScriptStatus(await user.getIdToken());
- let restored=false,restoreResult=null;
- if(status.latest){restoreResult=await restoreDriveBackup('merge');restored=true;}
- // Never upload until the cloud status check and any required restore have succeeded.
- backupReady=true;
- let uploadResult=null;
- try{uploadResult=await uploadDriveBackup();}catch(error){window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}));}
- return {restored,restoreResult,uploadResult,latest:status.latest||null};
+export function completeGoogleLoginAndSync(){
+ if(initialSyncPromise)return initialSyncPromise;
+ initialSyncPromise=(async()=>{
+  const a=getAuthInstance(),user=a.currentUser;
+  if(!user)throw new Error('Firebase Login सक्रिय नाही. Google Login करा.');
+  if(!isAppsScriptBackupConfigured())throw new Error('Cloud Backup Backend कॉन्फिगर नाही.');
+  const status=await appsScriptStatus(await user.getIdToken());
+  let restored=false,restoreResult=null;
+  if(status.latest){restoreResult=await restoreDriveBackup('merge');restored=true;}
+  // Enable change-triggered backups only after the cloud check and any first restore succeed.
+  backupReady=true;
+  window.dispatchEvent(new CustomEvent('attendance:backup-ready',{detail:{email:user.email||''}}));
+  let uploadResult=null;
+  try{uploadResult=await uploadDriveBackup();}
+  catch(error){window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}));}
+  return {restored,restoreResult,uploadResult,latest:status.latest||null};
+ })().finally(()=>{initialSyncPromise=null;});
+ return initialSyncPromise;
 }
 export function scheduleDriveBackup(){
  if(!backupReady)return;
@@ -104,7 +110,14 @@ export function enableAutomaticBackupListener(){
  window.addEventListener('attendance:data-changed',scheduleDriveBackup);
  window.addEventListener('online',scheduleDriveBackup);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleDriveBackup();});
- const a=getAuthInstance();onAuthStateChanged(a,user=>{authUser=user||null;window.dispatchEvent(new CustomEvent('attendance:google-auth-changed'));});
+ const a=getAuthInstance();onAuthStateChanged(a,user=>{
+  authUser=user||null;
+  if(!user)backupReady=false;
+  window.dispatchEvent(new CustomEvent('attendance:google-auth-changed'));
+  // Firebase restores the saved Google session on app launch. Resume the first
+  // cloud check/restore/upload automatically; do not require another Login tap.
+  if(user&&isAppsScriptBackupConfigured())completeGoogleLoginAndSync().catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message})));
+ });
 }
 export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
 export function currentGoogleUser(){return authUser?{name:authUser.displayName,email:authUser.email}:null;}
