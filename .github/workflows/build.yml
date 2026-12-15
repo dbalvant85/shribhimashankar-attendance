@@ -63,7 +63,7 @@ jobs:
         run: |
           npm install --no-save sharp
           node scripts/generate-android-icons.mjs
-      - name: Verify Design 3 resources are generated
+      - name: Verify approved Design 2 resources are generated
         run: |
           test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher.png
           test -s android/app/src/main/res/mipmap-mdpi/ic_ba_launcher_foreground.png
