@@ -1812,3 +1812,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     text-align:center!important;
   }
 }
+
+@media screen{
+ #workspace>.module-title,
+ #workspace .module-head .module-title,
+ #workspace .module-heading,
+ #workspace .page-heading{
+   text-align:center!important;
+   margin-left:auto!important;
+   margin-right:auto!important;
+ }
+}
