@@ -15,6 +15,9 @@ const syncTopbarHeight=()=>{if(appTopbar)document.documentElement.style.setPrope
 syncTopbarHeight();
 if(typeof ResizeObserver!=='undefined'&&appTopbar){new ResizeObserver(syncTopbarHeight).observe(appTopbar);}
 else window.addEventListener('resize',syncTopbarHeight);
+const syncCompactHeader=()=>{document.documentElement.classList.toggle('app-scrolled',window.scrollY>55);syncTopbarHeight();};
+window.addEventListener('scroll',syncCompactHeader,{passive:true});
+syncCompactHeader();
 enableAutomaticBackupListener();
 initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
@@ -52,7 +55,22 @@ const NOVEMBER_2026_EMPLOYEES=[
 {Sl:11,'Employee Code':'163727011','Employee Name':'Thakare Sachin Prabhakar',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'}
 ];
 if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('attendance.employees',JSON.stringify(NOVEMBER_2026_EMPLOYEES));}
-const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
+/* Safely complete missing fields only when one exact employee-name or code match
+   exists in the built-in November 2026 directory. Never overwrite non-empty data. */
+const storedEmployees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
+const normEmployeeName=v=>String(v??'').trim().toLocaleLowerCase().replace(/[.\\s]+/g,' ');
+let employeeDataRepaired=false;
+for(const row of storedEmployees){
+ const code=String(row['Employee Code']??'').trim(),name=String(row['Employee Name']??'').trim();
+ const matches=NOVEMBER_2026_EMPLOYEES.filter(seed=>(code&&String(seed['Employee Code'])===code)||(name&&normEmployeeName(seed['Employee Name'])===normEmployeeName(name)));
+ if(matches.length!==1)continue;
+ const source=matches[0];
+ for(const field of ['Employee Code','Employee Name','Department','Company']){
+  if(!String(row[field]??'').trim()&&String(source[field]??'').trim()){row[field]=source[field];employeeDataRepaired=true;}
+ }
+}
+if(employeeDataRepaired)localStorage.setItem('attendance.employees',JSON.stringify(storedEmployees));
+const employees=storedEmployees;
 const totalEmployees=document.querySelector('#totalEmployees');if(totalEmployees)totalEmployees.textContent=employees.length;
 const pages={
  employees:()=>renderEmployees(workspace),
