@@ -23,7 +23,7 @@ function mountAttendanceFilters(host,employees,onChange){
 }
 
 export function renderAttendance(root){
- const employees=read('employees');
+ const employees=read('employees').filter(e=>String(e['Employee Code']??'').trim()&&String(e['Employee Name']??'').trim());
  const now=new Date();
  const pad=n=>String(n).padStart(2,'0');
  const monthKey=localDate().slice(0,7);
