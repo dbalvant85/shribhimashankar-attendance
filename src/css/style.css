@@ -2600,3 +2600,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #publicHolidayFilters details.employee-filter>summary{height:54px!important;min-height:54px!important;padding:6px 1px!important;border-radius:21px!important}
  #publicHolidayFilters details.employee-filter>summary span{font-size:clamp(8px,2.25vw,10px)!important;letter-spacing:-.5px!important}
 }
+
+#app .setup-holidays .holiday-reason-field{display:grid!important;gap:9px!important;margin:12px 0!important;color:#173b63!important;font-weight:850!important}
+#app .setup-holidays .holiday-reason-field input{box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:12px 14px!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#e7f2fc)!important}
+#app .setup-holidays .holiday-already-locked input.pick:disabled{opacity:1!important;filter:none!important;accent-color:#15966a!important}
