@@ -1,6 +1,7 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
+import {matchesEmployeeSearch} from './employee-search.js';
 import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries,createWeeklyOffSelectionMap} from './weekly-off-filters.js';
 import {HOLIDAY_FILTERS,filterHolidayEmployees,getLockedHolidayEmployeeCodes,mergeHolidayEntry} from './holiday-selection.js';
 const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
@@ -120,7 +121,8 @@ export function renderSetup(root,type){
  const leaveField='<label>Leave Type<select id="leave"><option value="CL">CL — Casual Leave</option><option value="EL">EL — Earned Leave</option></select></label>';
  const employeeCards=employees.map(e=>'<label class="employee-pick" data-department="'+esc(String(e.Department||'').trim())+'" data-company="'+esc(String(e.Company||'').trim())+'" data-designation="'+esc(String(e.Designation||'').trim())+'"><input type="checkbox" class="pick" value="'+esc(e['Employee Code'])+'"><span><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(e['Employee Code'])+'</small><small>'+esc(e.Designation||'Designation नोंदवलेले नाही')+'</small></span></label>').join('');
  const selectionToolbar=holiday?'<div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="all"> दिसणारे सर्व कर्मचारी निवडा</label><span class="muted-text" id="selectedCount">0 निवडले</span></div>':'<div class="setup-toolbar leave-selection-count"><span class="muted-text" id="selectedCount">0 निवडले</span></div>';
- form.innerHTML=dateFields+filterMarkup+(holiday?reasonField:leaveField)+selectionToolbar+'<div class="employee-pick-grid" id="picks">'+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
+ const employeeSearch=holiday?'':'<label class="leave-search-wrap"><span>🔎 कर्मचारी शोधा</span><input type="search" id="leaveEmployeeSearch" autocomplete="off" placeholder="नाव किंवा Employee Code टाइप करा"></label>';
+ form.innerHTML=dateFields+filterMarkup+(holiday?reasonField:leaveField)+selectionToolbar+'<div class="employee-pick-grid" id="picks">'+employeeSearch+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
  initDateFields(form);
  const picks=[...form.querySelectorAll('.pick')],all=holiday?form.querySelector('#all'):null,count=form.querySelector('#selectedCount');
  const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked&&(!holiday||!x.closest('.employee-pick').hidden)).length+' निवडले'});
@@ -137,8 +139,10 @@ export function renderSetup(root,type){
   const active=HOLIDAY_FILTERS.some(f=>filterSelected[f.key]!==null);
   filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
   const filtered=filterHolidayEmployees(employees,filterSelected),visible=new Set(filtered.map(e=>String(e['Employee Code'])));
+  const searchTerm=holiday?'':(form.querySelector('#leaveEmployeeSearch')?.value||'').trim();
   picks.forEach(p=>{
-   const card=p.closest('.employee-pick'),matches=visible.has(String(p.value));
+   const card=p.closest('.employee-pick'),employee=employees.find(e=>String(e['Employee Code'])===String(p.value));
+   const matches=visible.has(String(p.value))&&(!searchTerm||matchesEmployeeSearch(employee,searchTerm));
    card.hidden=!matches;
    if(matches){card.style.removeProperty('display');}
    else{
@@ -192,6 +196,8 @@ export function renderSetup(root,type){
  if(all)all.onchange=()=>{visiblePicks().filter(c=>!c.disabled).forEach(c=>c.checked=all.checked);update();};
  picks.forEach(c=>c.onchange=update);
  if(filterHost){updateFilters();if(holiday)applyHolidayLocks();update();}
+ const searchInput=holiday?null:form.querySelector('#leaveEmployeeSearch');
+ if(searchInput)searchInput.addEventListener('input',updateFilters);
  const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&(!holiday||!x.closest('.employee-pick').hidden)).map(x=>x.value)});
  const fill=(x,index)=>{
   editing.index=index;
