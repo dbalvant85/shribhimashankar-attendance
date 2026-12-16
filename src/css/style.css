@@ -1856,3 +1856,73 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media screen and (prefers-reduced-motion:reduce){
   #workspace,.feature-card{animation:none!important;transition:none!important}
 }
+
+
+/* GLOBAL UX FIX — crisp navigation, clear App Lock background and rounded
+   gold employee filters. Screen-only; the locked ESSL PDF is untouched. */
+@media screen{
+  /* Page changes must never animate through a blur. */
+  @keyframes workspaceIn{
+    from{opacity:.94;transform:translate3d(0,8px,0) scale(.996);filter:none}
+    to{opacity:1;transform:translate3d(0,0,0) scale(1);filter:none}
+  }
+  .workspace-enter,
+  #app.module-enter .workspace-card{
+    filter:none!important;
+  }
+
+  /* App Lock keeps its opaque security scrim and panel, but does not blur
+     either the app content or the lock backdrop. Lock logic is unchanged. */
+  html.is-app-locked body>*:not(.app-lock-overlay){
+    filter:none!important;
+    pointer-events:none;
+    user-select:none;
+  }
+  .app-lock-overlay{
+    -webkit-backdrop-filter:none!important;
+    backdrop-filter:none!important;
+  }
+
+  /* All navigation/action buttons use a restrained physical press only. */
+  #app :is(button,.feature-card,.home-app-btn,.exit-app-btn,.primary-btn,
+    .ghost-btn,.small-action,.app-action-btn,.settings-row):active{
+    transform:translateY(2px) scale(.99)!important;
+    filter:none!important;
+    transition:transform 100ms ease,box-shadow 100ms ease!important;
+  }
+
+  /* Department / Company / Designation: remove every square wrapper and
+     retain one rounded golden frame around each actual filter button. */
+  #attendanceFilters,
+  #reportFilters,
+  #attendanceFilters .employee-filter-panel,
+  #reportFilters .employee-filter-panel,
+  #attendanceFilters .employee-filter-row,
+  #reportFilters .employee-filter-row,
+  #attendanceFilters .employee-filter,
+  #reportFilters .employee-filter{
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    border-radius:0!important;
+  }
+  #attendanceFilters .employee-filter>summary,
+  #reportFilters .employee-filter>summary{
+    box-sizing:border-box!important;
+    border:3px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:20px!important;
+    box-shadow:0 5px 0 #8c611f,0 8px 13px rgba(13,34,54,.16),
+      inset 0 2px 2px rgba(255,255,255,.62)!important;
+    overflow:hidden!important;
+  }
+  #attendanceFilters .employee-filter>summary:focus,
+  #reportFilters .employee-filter>summary:focus,
+  #attendanceFilters .employee-filter>summary:focus-visible,
+  #reportFilters .employee-filter>summary:focus-visible{
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+  }
+}
