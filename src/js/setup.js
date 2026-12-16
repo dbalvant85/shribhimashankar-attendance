@@ -120,7 +120,7 @@ export function renderSetup(root,type){
  form.innerHTML=dateFields+(holiday?filterMarkup+reasonField:leaveField)+'<div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="all"> दिसणारे सर्व कर्मचारी निवडा</label><span class="muted-text" id="selectedCount">0 निवडले</span></div><div class="employee-pick-grid" id="picks">'+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
  initDateFields(form);
  const picks=[...form.querySelectorAll('.pick')],all=form.querySelector('#all'),count=form.querySelector('#selectedCount');
- const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked).length+' निवडले'});
+ const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked&&(!holiday||!x.closest('.employee-pick').hidden)).length+' निवडले'});
  const visiblePicks=()=>picks.filter(p=>!p.closest('.employee-pick').hidden);
  let filterSelected={Department:null,Company:null,Designation:null};
  const filterHost=holiday?form.querySelector('#publicHolidayFilters'):null;
