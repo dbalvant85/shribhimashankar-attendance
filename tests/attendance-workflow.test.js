@@ -19,8 +19,13 @@ test('setup removal clears only matching old automatic status',()=>{
  const result=reconcileAutoStatuses({'2026-12-14':{'02':'WO','01':'P'}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
  assert.equal(result.daily['2026-12-14']['02'],undefined);assert.equal(result.daily['2026-12-14']['01'],'P');assert.equal(result.affected.length,1);
 });
-test('setup change reports affected saved attendance dates and applies new auto status',()=>{
+test('setup addition applies new auto status to blank attendance cells',()=>{
+ const oldCfg={weeklyOff:[]},newCfg={weeklyOff:[{employeeCode:'02',days:[1]}]};
+ const result=reconcileAutoStatuses({'2026-12-14':{}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
+ assert.equal(result.daily['2026-12-14']['02'],'WO');assert.equal(result.affected[0].from,'रिकामी');assert.equal(result.affected[0].to,'WO');
+});
+test('setup addition preserves manually entered attendance status',()=>{
  const oldCfg={weeklyOff:[]},newCfg={weeklyOff:[{employeeCode:'02',days:[1]}]};
  const result=reconcileAutoStatuses({'2026-12-14':{'02':'P'}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
- assert.equal(result.daily['2026-12-14']['02'],'WO');assert.equal(result.affected[0].from,'P');assert.equal(result.affected[0].to,'WO');
+ assert.equal(result.daily['2026-12-14']['02'],'P');assert.equal(result.affected.length,0);
 });
