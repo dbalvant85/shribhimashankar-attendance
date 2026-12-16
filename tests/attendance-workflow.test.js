@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {configuredStatuses,applySelectAll,reconcileAutoStatuses,specialStatusConflict} from '../src/js/attendance-rules.js';
+import {configuredStatuses,applySelectAll,reconcileAutoStatuses,specialStatusConflict,resolveAttendanceCellStatus} from '../src/js/attendance-rules.js';
 const emp={'Employee Code':'01','Employee Name':'Test Employee'};
 const employees=[emp,{'Employee Code':'02','Employee Name':'Weekly Off'}, {'Employee Code':'03','Employee Name':'On Leave'}];
 test('select all marks only empty eligible employees present and preserves existing P/A',()=>{
@@ -28,4 +28,14 @@ test('setup addition preserves manually entered attendance status',()=>{
  const oldCfg={weeklyOff:[]},newCfg={weeklyOff:[{employeeCode:'02',days:[1]}]};
  const result=reconcileAutoStatuses({'2026-12-14':{'02':'P'}},employees,oldCfg,newCfg,'2026-12-14','2026-12-14');
  assert.equal(result.daily['2026-12-14']['02'],'P');assert.equal(result.affected.length,0);
+});
+
+test('manual P remains visible when an automatic status is configured',()=>{
+ const cfg={weeklyOff:[{employeeCode:'01',days:[1]}]};
+ assert.equal(resolveAttendanceCellStatus(emp,'2026-12-14','P',cfg),'P');
+});
+test('automatic status fills a blank cell and does not replace saved automatic value',()=>{
+ const cfg={weeklyOff:[{employeeCode:'01',days:[1]}]};
+ assert.equal(resolveAttendanceCellStatus(emp,'2026-12-14','',cfg),'WO');
+ assert.equal(resolveAttendanceCellStatus(emp,'2026-12-14','CL',cfg),'CL');
 });
