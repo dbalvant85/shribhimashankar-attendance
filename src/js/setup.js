@@ -123,7 +123,7 @@ export function renderSetup(root,type){
  form.innerHTML=dateFields+filterMarkup+(holiday?reasonField:leaveField)+selectionToolbar+'<div class="employee-pick-grid" id="picks">'+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
  initDateFields(form);
  const picks=[...form.querySelectorAll('.pick')],all=holiday?form.querySelector('#all'):null,count=form.querySelector('#selectedCount');
- const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked&&!x.closest('.employee-pick').hidden).length+' निवडले'});
+ const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked&&(!holiday||!x.closest('.employee-pick').hidden)).length+' निवडले'});
  const visiblePicks=()=>picks.filter(p=>!p.closest('.employee-pick').hidden);
  let filterSelected={Department:null,Company:null,Designation:null};
  const filterHost=form.querySelector('#'+filterId);
@@ -144,8 +144,9 @@ export function renderSetup(root,type){
    else{
     card.style.setProperty('display','none','important');
     // Filtered-out employees cannot remain selected for this setup.
-    // Existing overlapping holiday locks remain checked and locked.
-    if(!p.disabled)p.checked=false;
+    // Public Holiday selection is scoped to the active filter. Leave Entry
+    // keeps individual selections when the user switches between filter groups.
+    if(holiday&&!p.disabled)p.checked=false;
    }
   });
   update();
@@ -178,7 +179,8 @@ export function renderSetup(root,type){
   });
  };
  const update=()=>{
-  const selected=visiblePicks().filter(x=>x.checked).length,locked=visiblePicks().filter(x=>x.checked&&x.disabled).length;
+  const countable=holiday?visiblePicks():picks;
+  const selected=countable.filter(x=>x.checked).length,locked=countable.filter(x=>x.checked&&x.disabled).length;
   count.textContent=selected+' निवडले'+(locked?' · '+locked+' आधीच H (Locked)':'');
   updateDrawerCount();
   const visible=visiblePicks().filter(p=>!p.disabled);
@@ -190,7 +192,7 @@ export function renderSetup(root,type){
  if(all)all.onchange=()=>{visiblePicks().filter(c=>!c.disabled).forEach(c=>c.checked=all.checked);update();};
  picks.forEach(c=>c.onchange=update);
  if(filterHost){updateFilters();if(holiday)applyHolidayLocks();update();}
- const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&!x.closest('.employee-pick').hidden).map(x=>x.value)});
+ const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&(!holiday||!x.closest('.employee-pick').hidden)).map(x=>x.value)});
  const fill=(x,index)=>{
   editing.index=index;
   if(type==='leaves'&&filterHost){filterHost.querySelectorAll('[data-value]').forEach(input=>input.checked=false);filterHost.querySelectorAll('[data-all]').forEach(input=>input.checked=true);updateFilters();}setDateField(form,'from',x.from);setDateField(form,'to',x.to);
