@@ -1,7 +1,26 @@
 import {dateFieldMarkup,initDateFields} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
 import {configuredStatuses,applySelectAll,specialStatusConflict} from './attendance-rules.js';
-const read=(k,f=[])=>JSON.parse(localStorage.getItem('attendance.'+k)||JSON.stringify(f));
+let dailyLoadWarning='',dailyLoadBlocked=false;
+const read=(k,f=[])=>{
+ try{return JSON.parse(localStorage.getItem('attendance.'+k)||JSON.stringify(f));}
+ catch(error){
+  if(k==='daily'){
+   try{
+    const recovery=JSON.parse(localStorage.getItem('attendance.daily.recovery')||'null');
+    if(recovery?.records&&typeof recovery.records==='object'){
+     dailyLoadWarning='मुख्य Attendance डेटा वाचताना अडचण आली. शेवटची Recovery Copy दाखवत आहोत; कृपया Save करण्याआधी Backup तपासा.';
+     return recovery.records;
+    }
+   }catch{}
+   dailyLoadBlocked=true;
+   dailyLoadWarning='Attendance डेटा वाचता आला नाही आणि Recovery Copy उपलब्ध नाही. डेटा overwrite होऊ नये म्हणून Save बंद केले आहे.';
+  }
+  console.error('Attendance storage read failed:',k,error);
+  return f;
+ }
+};
+const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const groupOf=e=>{const c=String(e.Company||'').toLowerCase();return c.includes('prathamik')?'Prathamik':c.includes('madhyamik')?'Madhyamik':'Other';};
 export const resolveConfiguredStatus=(emp,date,config={})=>configuredStatuses(emp,date,config);
@@ -24,13 +43,14 @@ function mountAttendanceFilters(host,employees,onChange){
 }
 
 export function renderAttendance(root){
- const employees=read('employees').filter(e=>['Employee Code','Employee Name','Department','Company'].every(k=>String(e[k]??'').trim()));
+ const employees=read('employees').filter(isAttendanceEmployee);
  const employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e]));
  const now=new Date();
  const pad=n=>String(n).padStart(2,'0');
  const monthKey=localDate().slice(0,7);
  let editMode=false,filteredEmployees=employees,bulkApplied=new Set();
- root.innerHTML='<h2 class="module-title">Daily Attendance</h2><section class="monthly-attendance-head"><label class="att-month-picker-label">महिना निवडा<button type="button" id="attMonthOpen" class="att-month-open"></button><input id="attMonth" type="month" value="'+monthKey+'" hidden></label><div id="attendanceFilters"></div><label class="attendance-supreme"><input type="checkbox" id="attSupreme"><span><strong>SUPREME SELECT ALL</strong><small>संपूर्ण महिन्यातील सर्व पात्र कर्मचारी — P</small></span></label></section><div class="monthly-attendance-toolbar"><div class="attendance-month-actions"><button class="primary-btn" id="saveMonth">Save Monthly Attendance</button><button class="small-action" id="editMonth" type="button">Edit Saved Attendance</button></div><span id="monthCount" class="muted-text"></span></div><div id="attRows" class="monthly-attendance-grid-host"></div><div id="attMsg" class="inline-feedback" aria-live="polite"></div><div id="attendanceModalHost"></div>';
+ const incompleteEmployeeCount=employees.filter(e=>!['Department','Company'].every(k=>String(e[k]??'').trim())).length;
+ root.innerHTML='<h2 class="module-title">Daily Attendance</h2>'+(incompleteEmployeeCount?'<p class="inline-feedback">'+incompleteEmployeeCount+' कर्मचाऱ्यांची Department / Company माहिती अपूर्ण आहे; तरीही त्यांना Attendance यादीत दाखवले आहे.</p>':'')+'<section class="monthly-attendance-head"><label class="att-month-picker-label">महिना निवडा<button type="button" id="attMonthOpen" class="att-month-open"></button><input id="attMonth" type="month" value="'+monthKey+'" hidden></label><div id="attendanceFilters"></div><label class="attendance-supreme"><input type="checkbox" id="attSupreme"><span><strong>SUPREME SELECT ALL</strong><small>संपूर्ण महिन्यातील सर्व पात्र कर्मचारी — P</small></span></label></section><div class="monthly-attendance-toolbar"><div class="attendance-month-actions"><button class="primary-btn" id="saveMonth">Save Monthly Attendance</button><button class="small-action" id="editMonth" type="button">Edit Saved Attendance</button></div><span id="monthCount" class="muted-text"></span></div><div id="attRows" class="monthly-attendance-grid-host"></div><div id="attMsg" class="inline-feedback" aria-live="polite"></div><div id="attendanceModalHost"></div>';
  const monthNames=['January','February','March','April','May','June','July','August','September','October','November','December'];
  const monthInput=root.querySelector('#attMonth'),monthButton=root.querySelector('#attMonthOpen');
  const syncMonthButton=()=>{const [y,m]=monthInput.value.split('-').map(Number);monthButton.textContent=monthNames[m-1]+' '+y+'  ▾';};syncMonthButton();
@@ -41,6 +61,7 @@ export function renderAttendance(root){
  const eligibleFor=(employee,date,cfg)=>configuredStatuses(employee,date,cfg).length===0;
  const draw=()=>{
   const dates=dateList(),daily=read('daily',{}),cfg=configs();
+  if(dailyLoadWarning)root.querySelector('#attMsg').textContent=dailyLoadWarning;
   const summaryCodes=['P','A','L','H','HP','WO','WOP'];
   const cells=filteredEmployees.map(e=>{const code=String(e['Employee Code']);const totals=Object.fromEntries(summaryCodes.map(x=>[x,0]));const rowCells=dates.map(({date})=>{const auto=configuredStatuses(e,date,cfg),saved=(daily[date]||{})[code]||'',status=auto[0]||saved;if(status==='CL'||status==='EL')totals.L++;else if(Object.hasOwn(totals,status))totals[status]++;if(auto.length)return '<td><span class="status-pill status-'+auto[0].toLowerCase()+'">'+esc(auto.join('/'))+'</span></td>';if(saved==='HP'||saved==='WOP')return '<td><span class="status-pill status-'+saved.toLowerCase()+'">'+saved+'</span></td>';const checked=status==='P',disabled=(saved&&!editMode)||saved==='A';return '<td><label class="monthly-att-cell"><input type="checkbox" data-code="'+esc(code)+'" data-date="'+date+'" data-saved="'+esc(saved)+'" '+(checked?'checked':'')+' '+(disabled?'disabled':'')+'><span>'+ (saved==='A'?'A':checked?'P':'—')+'</span></label></td>';}).join('');return '<tr data-employee-code="'+esc(code)+'"><th class="monthly-employee-code">'+esc(code)+'</th><th class="monthly-employee-name">'+esc(e['Employee Name'])+'</th>'+rowCells+summaryCodes.map(k=>'<td class="attendance-summary-cell" data-summary-code="'+k+'">'+totals[k]+'</td>').join('')+'</tr>';}).join('');
   const headers=dates.map(({date,day,weekday})=>'<th class="monthly-date-head"><div class="monthly-date-label"><strong>'+day+'</strong><small>'+weekday+'</small></div><label title="या तारखेचे सर्व पात्र कर्मचारी P"><input type="checkbox" data-date-all="'+date+'" aria-label="'+day+' '+weekday+' Select All"><span>All</span></label></th>').join('')+summaryCodes.map(k=>'<th class="attendance-summary-head">'+k+'</th>').join('');
@@ -57,6 +78,7 @@ export function renderAttendance(root){
  root.querySelector('#attMonth').onchange=()=>{bulkApplied.clear();editMode=false;draw();};
  root.querySelector('#editMonth').onclick=()=>{editMode=!editMode;bulkApplied.clear();draw();root.querySelector('#editMonth').textContent=editMode?'Edit Mode सुरू':'Edit Saved Attendance';root.querySelector('#attMsg').textContent=editMode?'या महिन्यातील सेव्ह केलेल्या नोंदी Edit करता येतील.':'Edit Mode बंद.';};
  root.querySelector('#saveMonth').onclick=()=>{
+  if(dailyLoadBlocked){root.querySelector('#attMsg').textContent=dailyLoadWarning;return;}
   const daily=read('daily',{}),dates=dateList(),visibleCodes=new Set(filteredEmployees.map(e=>String(e['Employee Code']))),deleted=[];
   for(const {date} of dates){
    const day={...(daily[date]||{})};
