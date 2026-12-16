@@ -15,9 +15,9 @@ const syncTopbarHeight=()=>{if(appTopbar)document.documentElement.style.setPrope
 syncTopbarHeight();
 if(typeof ResizeObserver!=='undefined'&&appTopbar){new ResizeObserver(syncTopbarHeight).observe(appTopbar);}
 else window.addEventListener('resize',syncTopbarHeight);
-const syncCompactHeader=()=>{document.documentElement.classList.toggle('app-scrolled',window.scrollY>55);syncTopbarHeight();};
-window.addEventListener('scroll',syncCompactHeader,{passive:true});
-syncCompactHeader();
+// Keep the app header and module offset fixed while scrolling.
+// Dynamic compact-header toggling caused scroll anchoring to cross the threshold repeatedly.
+syncTopbarHeight();
 enableAutomaticBackupListener();
 initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
