@@ -22,3 +22,8 @@ test('Leave Entry search ignores surrounding spaces and returns all for blank qu
 test('Leave Entry search does not match unrelated employee',()=>{
  assert.equal(matchesEmployeeSearch(employee,'Nonexistent'),false);
 });
+
+test('Leave Entry search handles missing employee fields safely',()=>{
+ assert.equal(matchesEmployeeSearch({},'anything'),false);
+ assert.equal(matchesEmployeeSearch(null,''),true);
+});
