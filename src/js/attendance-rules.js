@@ -39,3 +39,9 @@ export function reconcileAutoStatuses(daily,employees,oldConfigs,newConfigs,from
  }
  return {daily:result,affected};
 }
+
+export function resolveAttendanceCellStatus(employee,date,saved,configs={}){
+ const manual=new Set(['P','A','HP','WOP']);
+ if(manual.has(saved))return saved;
+ return configuredStatuses(employee,date,configs)[0]||saved||'';
+}
