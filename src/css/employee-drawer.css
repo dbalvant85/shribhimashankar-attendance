@@ -15,3 +15,11 @@
 @media screen{
  .monthly-attendance-table .attendance-summary-head,.monthly-attendance-table .attendance-summary-cell{position:static!important;right:auto!important;z-index:auto!important}
 }
+
+
+/* Keep the employee picker truly collapsed despite global #app grid overrides. */
+#app .employee-drawer-host{display:block!important;width:100%!important;min-width:0!important;}
+#app .employee-drawer-list[hidden]{display:none!important;visibility:hidden!important;}
+#app .employee-drawer-list:not([hidden]){display:block!important;visibility:visible!important;width:100%!important;max-height:min(58dvh,520px)!important;overflow:auto!important;}
+#app .employee-drawer-list.employee-pick-grid:not([hidden]){display:grid!important;grid-template-columns:1fr!important;}
+#app .employee-drawer-list.weekly-table-wrap:not([hidden]){display:block!important;}
