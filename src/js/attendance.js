@@ -57,9 +57,39 @@ export function renderAttendance(root){
  root.querySelector('#attMonth').onchange=()=>{bulkApplied.clear();editMode=false;draw();};
  root.querySelector('#editMonth').onclick=()=>{editMode=!editMode;bulkApplied.clear();draw();root.querySelector('#editMonth').textContent=editMode?'Edit Mode सुरू':'Edit Saved Attendance';root.querySelector('#attMsg').textContent=editMode?'या महिन्यातील सेव्ह केलेल्या नोंदी Edit करता येतील.':'Edit Mode बंद.';};
  root.querySelector('#saveMonth').onclick=()=>{
-  const daily=read('daily',{}),dates=dateList(),visibleCodes=new Set(filteredEmployees.map(e=>String(e['Employee Code']))),selectedByDate={};
-  for(const {date} of dates){const day={...(daily[date]||{})};for(const ch of root.querySelectorAll('input[data-code][data-date="'+date+'"]')){const code=ch.dataset.code;if(ch.checked)day[code]='P';else if(editMode&&day[code]==='P'&&visibleCodes.has(code))delete day[code];}daily[date]=day;selectedByDate[date]=Object.keys(day).length;}
-  localStorage.setItem('attendance.daily',JSON.stringify(daily));bulkApplied.clear();editMode=false;root.querySelector('#editMonth').textContent='Edit Saved Attendance';root.querySelector('#attMsg').textContent='महिन्याची उपस्थिती सुरक्षितपणे सेव्ह झाली.';draw();
+  const daily=read('daily',{}),dates=dateList(),visibleCodes=new Set(filteredEmployees.map(e=>String(e['Employee Code']))),deleted=[];
+  for(const {date} of dates){
+   const day={...(daily[date]||{})};
+   for(const ch of root.querySelectorAll('input[data-code][data-date="'+date+'"]')){
+    const code=ch.dataset.code;
+    if(ch.checked)day[code]='P';
+    else if(editMode&&day[code]==='P'&&visibleCodes.has(code)){deleted.push({date,code});delete day[code];}
+   }
+   daily[date]=day;
+  }
+  const commit=()=>{
+   const storageKey='attendance.daily',snapshotKey='attendance.daily.recovery';
+   const previous=localStorage.getItem(storageKey)||'{}',next=JSON.stringify(daily);
+   try{
+    // Keep a last-known-good copy before any monthly write. If storage is full,
+    // abort instead of risking the only copy of the attendance register.
+    localStorage.setItem(snapshotKey,JSON.stringify({savedAt:new Date().toISOString(),month:monthInput.value,records:JSON.parse(previous)}));
+    localStorage.setItem(storageKey,next);
+    const verified=localStorage.getItem(storageKey);
+    if(verified!==next)throw new Error('सेव्ह केलेला डेटा पडताळता आला नाही.');
+   }catch(error){
+    try{localStorage.setItem(storageKey,previous);}catch(restoreError){}
+    root.querySelector('#attMsg').textContent='Attendance सेव्ह झाले नाही. आधीचा डेटा जतन करण्याचा प्रयत्न केला आहे. Storage जागा तपासा. '+(error?.message||'');
+    return;
+   }
+   bulkApplied.clear();editMode=false;root.querySelector('#editMonth').textContent='Edit Saved Attendance';root.querySelector('#attMsg').textContent='महिन्याची उपस्थिती सेव्ह व पडताळली गेली. Recovery Copy देखील तयार आहे.';draw();
+  };
+  if(deleted.length){
+   const names=deleted.slice(0,25).map(x=>esc(employeeByCode.get(x.code)?.['Employee Name']||x.code)+' · '+esc(x.date)).join('<br>')+(deleted.length>25?'<br>… आणि '+(deleted.length-25)+' इतर':'');
+   modal(root.querySelector('#attendanceModalHost'),{title:'Saved Attendance Delete करायची?',body:'Edit Mode मध्ये '+deleted.length+' P नोंदी काढल्या जाणार आहेत. खात्री असल्यासच Confirm करा.',details:names,confirmText:'Confirm Delete & Save',onConfirm:()=>{root.querySelector('#attendanceModalHost').replaceChildren();commit();},onCancel:()=>root.querySelector('#attendanceModalHost').replaceChildren()});
+   return;
+  }
+  commit();
  };
 }
 export function renderSpecialAttendance(root){
