@@ -4,10 +4,22 @@ import { renderAttendance, renderSpecialAttendance } from './attendance.js';
 import { renderSetup } from './setup.js';
 import { renderReports } from './reports.js';
 import { renderBackup } from './backup.js';
+import { renderReportLibrary } from './archive.js';
+import { renderSettings } from './settings.js';
 import { enableAutomaticBackupListener } from './cloud-backup.js';
+import { initializeAppLock } from './app-lock.js';
 
 const workspace=document.querySelector('#workspace');
+const appTopbar=document.querySelector('.topbar');
+const syncTopbarHeight=()=>{if(appTopbar)document.documentElement.style.setProperty('--app-topbar-height',Math.ceil(appTopbar.getBoundingClientRect().height)+'px');};
+syncTopbarHeight();
+if(typeof ResizeObserver!=='undefined'&&appTopbar){new ResizeObserver(syncTopbarHeight).observe(appTopbar);}
+else window.addEventListener('resize',syncTopbarHeight);
+const syncCompactHeader=()=>{document.documentElement.classList.toggle('app-scrolled',window.scrollY>55);syncTopbarHeight();};
+window.addEventListener('scroll',syncCompactHeader,{passive:true});
+syncCompactHeader();
 enableAutomaticBackupListener();
+initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
 Storage.prototype.setItem=function(key,value){
  originalStorageSetItem.call(this,key,value);
@@ -43,7 +55,22 @@ const NOVEMBER_2026_EMPLOYEES=[
 {Sl:11,'Employee Code':'163727011','Employee Name':'Thakare Sachin Prabhakar',Department:'DSWO Nashik',Company:'Shribhimashankar Prathamik Ashramshala Shripurwade'}
 ];
 if(localStorage.getItem('attendance.employees')===null){localStorage.setItem('attendance.employees',JSON.stringify(NOVEMBER_2026_EMPLOYEES));}
-const employees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
+/* Safely complete missing fields only when one exact employee-name or code match
+   exists in the built-in November 2026 directory. Never overwrite non-empty data. */
+const storedEmployees=JSON.parse(localStorage.getItem('attendance.employees')||'[]');
+const normEmployeeName=v=>String(v??'').trim().toLocaleLowerCase().replace(/[.\\s]+/g,' ');
+let employeeDataRepaired=false;
+for(const row of storedEmployees){
+ const code=String(row['Employee Code']??'').trim(),name=String(row['Employee Name']??'').trim();
+ const matches=NOVEMBER_2026_EMPLOYEES.filter(seed=>(code&&String(seed['Employee Code'])===code)||(name&&normEmployeeName(seed['Employee Name'])===normEmployeeName(name)));
+ if(matches.length!==1)continue;
+ const source=matches[0];
+ for(const field of ['Employee Code','Employee Name','Department','Company']){
+  if(!String(row[field]??'').trim()&&String(source[field]??'').trim()){row[field]=source[field];employeeDataRepaired=true;}
+ }
+}
+if(employeeDataRepaired)localStorage.setItem('attendance.employees',JSON.stringify(storedEmployees));
+const employees=storedEmployees;
 const totalEmployees=document.querySelector('#totalEmployees');if(totalEmployees)totalEmployees.textContent=employees.length;
 const pages={
  employees:()=>renderEmployees(workspace),
@@ -53,30 +80,37 @@ const pages={
  holidays:()=>renderSetup(workspace,'holidays'),
  leaves:()=>renderSetup(workspace,'leaves'),
  reports:()=>renderReports(workspace),
+ library:()=>renderReportLibrary(workspace),
  backup:()=>renderBackup(workspace),
- settings:()=>workspace.innerHTML='<h2 class="module-title">Settings</h2><p class="module-sub">Firebase आणि Google OAuth integration पुढील टप्प्यात.</p><div class="notice">Original ESSL PDF template is immutable.</div>'
+ settings:()=>renderSettings(workspace),
+ history:()=>renderReportLibrary(workspace)
 };
 const appRoot=document.querySelector('#app');
 const dashboardElements=[...document.querySelectorAll('.section-heading,.feature-grid')];
 let activePage=null;
+
 function returnToDashboard(){
  activePage=null;
+ appRoot.classList.remove('module-enter','dashboard-enter');
  appRoot.classList.remove('module-open');
  dashboardElements.forEach(el=>el.hidden=false);
  document.querySelector('#homeBtn').hidden=true;
  workspace.innerHTML='<div class="empty-state"><b>Biometric Attendance</b><p>सुविधा निवडून संबंधित मॉड्यूल उघडा.</p></div>';
- window.scrollTo({top:0,behavior:'smooth'});
+ window.scrollTo({top:0,behavior:'auto'});
 }
 function openModule(page){
  const render=pages[page];
  if(!render)return;
  activePage=page;
+ appRoot.classList.remove('dashboard-enter','module-enter');
  appRoot.classList.add('module-open');
  dashboardElements.forEach(el=>el.hidden=true);
  document.querySelector('#homeBtn').hidden=false;
  render();
+ workspace.classList.remove('workspace-enter');
  window.scrollTo({top:0,behavior:'smooth'});
 }
+window.addEventListener('attendance:navigate',e=>openModule(e.detail));
 function showExitConfirmation(){
  if(document.querySelector('.app-modal-backdrop'))return;
  const host=document.createElement('div');
