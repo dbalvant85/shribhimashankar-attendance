@@ -1,7 +1,8 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
-const read=k=>JSON.parse(localStorage.getItem('attendance.'+k)||'[]');
+const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
+const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -22,7 +23,7 @@ function saveWithReconciliation(root,key,oldList,newList,title,body){
 }
 export function renderSetup(root,type){
  root.classList.toggle('setup-holidays',type==='holidays');
- const employees=read('employees').filter(e=>['Employee Code','Employee Name','Department','Company'].every(k=>String(e[k]??'').trim())),employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e])),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
+ const employees=read('employees').filter(isAttendanceEmployee),employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e])),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
  root.innerHTML='<div id="setupModal"></div><div class="module-head page-title-only"><h2 class="module-title">'+({weekly:'Weekly Off Setup',holidays:'Public Holiday Setup',leaves:'Leave Entry'}[type])+'</h2></div><div id="setupForm"></div><div id="setupMsg" class="inline-feedback" role="status"></div><div class="saved-entries"><h3>Saved Entries — Edit / Delete</h3><div id="setupSaved"></div></div>';
  const form=root.querySelector('#setupForm');
  if(type==='weekly'){
