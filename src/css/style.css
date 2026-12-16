@@ -2353,3 +2353,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #workspace .leave-saved-dates strong{font-size:10px!important}
   #workspace .leave-icon-action{width:34px!important;height:34px!important;min-width:34px!important}
 }
+
+
+/* Build 493: correct mobile Daily Attendance frozen identity columns. */
+@media screen and (max-width:600px){
+ #app .monthly-attendance-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+ #app .monthly-attendance-table{table-layout:fixed;}
+ #app .monthly-attendance-table .monthly-employee-code{position:sticky!important;left:0!important;width:132px!important;min-width:132px!important;max-width:132px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
+ #app .monthly-attendance-table .monthly-employee-name{position:sticky!important;left:132px!important;width:205px!important;min-width:205px!important;max-width:205px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
+ #app .monthly-attendance-table thead .monthly-employee-code,#app .monthly-attendance-table thead .monthly-employee-name{z-index:10!important;}
+ #app .monthly-attendance-table th:not(.monthly-employee-code):not(.monthly-employee-name),#app .monthly-attendance-table td:not(.monthly-employee-code):not(.monthly-employee-name){min-width:58px!important;width:58px!important;}
+}
