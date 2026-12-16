@@ -11,3 +11,14 @@ export function buildWeeklyOffEntries(employees,selectedByCode){
   return days.length?{employeeCode,days}:null;
  }).filter(Boolean);
 }
+
+export function createWeeklyOffSelectionMap(employees,entries){
+ const saved=new Map((Array.isArray(entries)?entries:[]).map(entry=>[
+  String(entry.employeeCode??''),
+  Array.isArray(entry.days)?entry.days.map(Number).filter(day=>Number.isInteger(day)&&day>=0&&day<=6):[]
+ ]));
+ return new Map(employees.map(employee=>[
+  String(employee['Employee Code']),
+  new Set(saved.get(String(employee['Employee Code']))||[])
+ ]));
+}
