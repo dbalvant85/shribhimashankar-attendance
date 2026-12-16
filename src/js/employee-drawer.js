@@ -30,7 +30,10 @@ export function attachEmployeeDrawer(root,list,{title='कर्मचारी 
  close.setAttribute('aria-label','कर्मचारी यादी बंद करा');
  header.append(heading,close);panel.append(header,list);backdrop.append(panel);
  trigger.setAttribute('aria-controls',panel.id);
- const parent=list.parentNode;parent.insertBefore(host,list);host.append(trigger,backdrop);
+ const parent=list.parentNode;parent.insertBefore(host,list);host.append(trigger);document.body.append(backdrop);
+ // Keep the fixed drawer outside workspace stacking/overflow contexts. Remove it when its module is replaced.
+ const cleanupObserver=new MutationObserver(()=>{if(!root.contains(host)){backdrop.remove();cleanupObserver.disconnect();}});
+ cleanupObserver.observe(root,{childList:true,subtree:true});
  let returnFocus=null;
  const update=()=>{triggerCount.textContent=String(count());};
  const focusable=()=>[...panel.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])')].filter(el=>el.getClientRects().length>0);
