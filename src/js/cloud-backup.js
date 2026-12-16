@@ -7,7 +7,7 @@ import { mergeBackupRecords } from './backup-merge.js';
 const KEYS=['employees','daily','weeklyOff','holidays','leaves','special'];
 const FILE_NAME='Biometric_Attendance_AutoBackup.json';
 let accessToken=null,expiresAt=0,backupTimer=null,authUser=null,backupReady=false;
-let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false,initialSyncPromise=null;
+let appInstance=null,auth=null,autoListenerEnabled=false,socialLoginReady=false,initialSyncPromise=null,retryTimer=null;\nconst PENDING_BACKUP_KEY='attendance.backup.pending';\nconst RETRY_BASE_MS=15000,RETRY_MAX_MS=6*60*60*1000;\nfunction readPendingBackup(){try{return JSON.parse(localStorage.getItem(PENDING_BACKUP_KEY)||'null');}catch{return null;}}\nfunction markBackupPending(error=''){const old=readPendingBackup()||{};const pending={queuedAt:old.queuedAt||new Date().toISOString(),attempts:Number(old.attempts)||0,lastError:String(error||old.lastError||''),nextAttemptAt:old.nextAttemptAt||0};localStorage.setItem(PENDING_BACKUP_KEY,JSON.stringify(pending));window.dispatchEvent(new CustomEvent('attendance:backup-pending',{detail:pending}));return pending;}\nfunction clearPendingBackup(){localStorage.removeItem(PENDING_BACKUP_KEY);clearTimeout(retryTimer);retryTimer=null;window.dispatchEvent(new CustomEvent('attendance:backup-queue-cleared'));}\nfunction schedulePendingRetry(pending){clearTimeout(retryTimer);if(!pending||!backupReady||!navigator.onLine)return;const wait=Math.max(1000,(Number(pending.nextAttemptAt)||0)-Date.now());retryTimer=setTimeout(()=>flushPendingBackup(),wait);}\nasync function flushPendingBackup(){const pending=readPendingBackup();if(!pending||!backupReady||!navigator.onLine)return false;const a=getAuthInstance(),user=a.currentUser;if(!user)return false;if(Number(pending.nextAttemptAt)>Date.now()){schedulePendingRetry(pending);return false;}try{await uploadDriveBackup();clearPendingBackup();return true;}catch(error){const attempts=(Number(pending.attempts)||0)+1,delay=Math.min(RETRY_MAX_MS,RETRY_BASE_MS*Math.pow(2,Math.min(attempts-1,10)));const updated={...pending,attempts,lastError:String(error?.message||error),nextAttemptAt:Date.now()+delay};localStorage.setItem(PENDING_BACKUP_KEY,JSON.stringify(updated));window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:updated.lastError}));window.dispatchEvent(new CustomEvent('attendance:backup-pending',{detail:updated}));schedulePendingRetry(updated);return false;}}
 const GOOGLE_WEB_CLIENT_ID='657485413568-2i648c1vht6a2dkvkjnrtsallvumr162.apps.googleusercontent.com';
 // Drive access is performed by the owner-authorized Apps Script backend; the app only needs Firebase Google sign-in.
 const DEFAULT_FIREBASE_CONFIG={"apiKey":"AIzaSyDwJXyhlP0crdGh_LPeC9TVYYwWmh2hmdM","authDomain":"biometric-attendance-4e8b2.firebaseapp.com","projectId":"biometric-attendance-4e8b2","storageBucket":"biometric-attendance-4e8b2.firebasestorage.app","messagingSenderId":"657485413568","appId":"1:657485413568:web:481465f87caa678b400125","measurementId":"G-CVR7JLW5DD"};
@@ -100,9 +100,9 @@ export function completeGoogleLoginAndSync(){
 }
 export function scheduleDriveBackup(){
  if(!backupReady)return;
- if(isAppsScriptBackupConfigured()){const user=auth?.currentUser;if(!user)return;clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);return;}
- if(!accessToken||Date.now()>expiresAt)return;
- clearTimeout(backupTimer);backupTimer=setTimeout(()=>uploadDriveBackup().then(()=>window.dispatchEvent(new CustomEvent('attendance:backup-complete'))).catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}))),1800);
+ markBackupPending();
+ clearTimeout(backupTimer);
+ backupTimer=setTimeout(()=>flushPendingBackup(),1800);
 }
 export function enableAutomaticBackupListener(){
  if(autoListenerEnabled)return;
@@ -116,7 +116,7 @@ export function enableAutomaticBackupListener(){
   window.dispatchEvent(new CustomEvent('attendance:google-auth-changed'));
   // Firebase restores the saved Google session on app launch. Resume the first
   // cloud check/restore/upload automatically; do not require another Login tap.
-  if(user&&isAppsScriptBackupConfigured())completeGoogleLoginAndSync().catch(error=>window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message})));
+  if(user&&isAppsScriptBackupConfigured())completeGoogleLoginAndSync().catch(error=>{markBackupPending(error.message);window.dispatchEvent(new CustomEvent('attendance:backup-error',{detail:error.message}));});
  });
 }
 export async function googleDriveLogout(){accessToken=null;expiresAt=0;authUser=null;if(auth)await signOut(auth);}
