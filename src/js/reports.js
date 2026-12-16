@@ -299,7 +299,7 @@ async function showPdfPreview(blob, filename) {
   }
 }
 export function renderReports(root) {
-  const employees = read('employees', []).filter(e => String(e['Employee Code'] ?? '').trim() && String(e['Employee Name'] ?? '').trim());
+  const employees = read('employees', []).filter(e => ['Employee Code','Employee Name','Department','Company'].every(k => String(e[k] ?? '').trim()));
   let selected = [...employees];
   let currentPdf = null;
   let filename = '';
