@@ -119,7 +119,7 @@ function drawHeader(page, group, { year, month, printedOn, pageNo, companyIndex,
   days.forEach(({ day, weekday }, index) => {
     const x = 157.6 + index * 17.28;
     const value = `${day} ${weekday}`;
-    if (regular.widthOfTextAtSize(value, 7) <= 17.28) text(page, regular, value, x, tableTop + 1, 7);
+    if (regular.widthOfTextAtSize(value, 7) <= 14.5) text(page, regular, value, x, tableTop + 1, 7);
     else {
       text(page, regular, String(day), x, tableTop + 1, 7);
       text(page, regular, weekday, x, tableTop + 9, 7);
