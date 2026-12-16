@@ -116,6 +116,7 @@ export function renderAttendance(root){
   commit();
  };
 }
+// HP/WOP employee drawer includes live name and Employee Code search.
 export function renderSpecialAttendance(root){
  const employees=read('employees').filter(isAttendanceEmployee);
  const employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e]));
