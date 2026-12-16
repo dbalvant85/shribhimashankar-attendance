@@ -1,5 +1,5 @@
 /* Employee selection lists are presented in a compact, independently scrollable drawer. */
-.employee-drawer-host{width:100%;margin:12px 0}
+.employee-drawer-host{display:block!important;visibility:visible!important;position:relative!important;isolation:isolate;width:100%!important;min-height:54px;margin:12px 0!important;opacity:1!important}\n.employee-drawer-trigger{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important;min-height:58px!important;cursor:pointer!important;touch-action:manipulation!important}
 .employee-drawer-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:2px solid #b6d2e7;border-radius:16px;background:linear-gradient(145deg,#fafdff,#dcecf8);color:#173e60;font:inherit;font-weight:900;box-shadow:0 5px 0 #a8c0d3,0 9px 16px rgba(18,55,86,.12)}
 .employee-drawer-trigger-count{margin-left:auto;padding:5px 11px;border-radius:999px;background:#d9f7e8;color:#18734c;font-size:13px}
 .employee-drawer-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(8,24,43,.48);backdrop-filter:blur(3px)}
