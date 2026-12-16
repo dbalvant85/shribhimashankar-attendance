@@ -1,7 +1,7 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
-import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries} from './weekly-off-filters.js';
+import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries,createWeeklyOffSelectionMap} from './weekly-off-filters.js';
 const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
 const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
@@ -31,10 +31,10 @@ export function renderSetup(root,type){
   // Keep every employee's day selections in memory while filters change.
   // The map is initialized from saved Weekly Off entries and is never rebuilt
   // from only the currently visible subset.
-  const selectedByCode=new Map(employees.map(e=>{
-   const code=String(e['Employee Code']);
-   return [code,new Set(current.get(code)||[])];
-  }));
+  // Restore checked weekdays from the persisted Weekly Off entries.
+  // Never reference an undeclared temporary map: it previously stopped the
+  // entire setup form from rendering on device.
+  const selectedByCode=createWeeklyOffSelectionMap(employees,entries);
   let filteredEmployees=[...employees];
   form.innerHTML='<div id="weeklyFilters"></div><div id="weeklyEmployeeList" class="weekly-table-wrap"></div><div class="setup-actions"><button class="primary-btn" id="saveWeekly">Save Weekly Off</button><button class="ghost-btn" id="clearWeekly">Clear All</button></div>';
   const filterHost=form.querySelector('#weeklyFilters');
