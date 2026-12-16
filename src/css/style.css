@@ -2353,3 +2353,448 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   #workspace .leave-saved-dates strong{font-size:10px!important}
   #workspace .leave-icon-action{width:34px!important;height:34px!important;min-width:34px!important}
 }
+
+
+/* Daily Attendance mobile layout: compact frozen identity columns, scrollable dates. */
+@media screen and (max-width:600px){
+ #app .monthly-attendance-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+ #app .monthly-attendance-table{table-layout:fixed;}
+ #app .monthly-attendance-table .monthly-employee-code{position:sticky!important;left:0!important;width:68px!important;min-width:68px!important;max-width:68px!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;z-index:7!important;}
+ #app .monthly-attendance-table .monthly-employee-name{position:sticky!important;left:68px!important;width:112px!important;min-width:112px!important;max-width:112px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
+ #app .monthly-attendance-table tbody .monthly-employee-code,#app .monthly-attendance-table tbody .monthly-employee-name{font-weight:750!important;vertical-align:middle!important;background:linear-gradient(145deg,#eaf5ff,#d4e8fb)!important;}
+ #app .monthly-attendance-table thead .monthly-employee-code,#app .monthly-attendance-table thead .monthly-employee-name{z-index:10!important;}
+ #app .monthly-attendance-table th:not(.monthly-employee-code):not(.monthly-employee-name),#app .monthly-attendance-table td:not(.monthly-employee-code):not(.monthly-employee-name){min-width:58px!important;width:58px!important;}
+}
+
+/* Employee selection drawers: the grid's !important display must not override
+   the native hidden attribute. Keep all four drawers collapsed until opened. */
+#app .employee-pick-grid[hidden]{display:none!important}
+#app .employee-drawer-host{display:grid;gap:10px;min-width:0;margin:12px 0 18px}
+#app .employee-drawer-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 15px;border:1px solid #c3d9e9;border-radius:15px;background:linear-gradient(145deg,#fff,#e8f3fc);color:#234e6d;font-weight:900;box-shadow:0 5px 0 #b2c9db,0 9px 15px #173d5d20,inset 0 1px 0 #fff}
+#app .employee-drawer-trigger-label{min-width:0;text-align:left}
+#app .employee-drawer-trigger-count{margin-left:auto;padding:5px 9px;border-radius:999px;background:#e3f7ee;color:#16704f;font-size:12px;font-weight:900;white-space:nowrap}
+#app .employee-drawer-trigger-icon{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#65c4e8,#287fae);color:#fff;font-size:17px;box-shadow:0 3px 0 #1b5a80}
+#app .employee-drawer-host.is-open .employee-drawer-trigger{border-color:#78b9d8;background:linear-gradient(145deg,#effaff,#dceef9)}
+#app .employee-drawer-list:not([hidden]){display:grid!important}
+@media(max-width:420px){#app .employee-drawer-trigger{min-height:52px;padding:11px 12px;font-size:14px}}
+
+/* WEEKLY OFF ONLY — shared three-filter toolbar and correctly sticky employee row header. */
+@media screen{
+ #weeklyFilters .employee-filter-row{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:8px!important;width:100%!important}
+ #weeklyFilters .employee-filter{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;margin:0!important}
+ #weeklyFilters .employee-filter>summary{box-sizing:border-box!important;min-height:48px!important;justify-content:center!important;text-align:center!important;padding:9px 5px!important;border:1px solid #c7d9e8!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#eaf3fc)!important;color:#244d70!important;font-size:12px!important;font-weight:900!important;box-shadow:0 4px 0 #c4d6e5,0 7px 12px #173e6118!important}
+ #weeklyFilters .employee-filter>summary::-webkit-details-marker{display:none}
+ #weeklyFilters .employee-filter[open]>summary{outline:2px solid #f1d28a!important;outline-offset:2px}
+ #weeklyFilters .employee-filter-menu{z-index:100!important;max-height:42dvh!important}
+ #app .weekly-table-wrap{overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+ #app .weekly-table thead th:first-child{position:sticky!important;left:0!important;top:0!important;z-index:8!important;min-width:176px!important;width:176px!important}
+ #app .weekly-table tbody th[scope="row"]{position:sticky!important;top:auto!important;left:0!important;z-index:4!important;min-width:176px!important;width:176px!important;max-width:176px!important;text-align:left!important;vertical-align:middle!important;padding:13px 10px!important;background:linear-gradient(145deg,#f7fbff,#e5f0f8)!important;box-shadow:3px 0 6px #294c6818!important;overflow-wrap:anywhere!important}
+ #app .weekly-table tbody th[scope="row"] strong{display:block!important;white-space:normal!important;line-height:1.35!important;color:#294b67!important;font-size:12px!important;font-weight:850!important}
+ #app .weekly-table tbody th[scope="row"] small{display:block!important;color:#75899a!important;font-size:10px!important}
+ #app .weekly-table thead th:not(:first-child){min-width:48px!important;width:48px!important}
+ #app .weekly-table tbody td{min-width:48px!important;width:48px!important;text-align:center!important;vertical-align:middle!important}
+ #app .weekly-table tbody tr:nth-child(even) th[scope="row"]{background:linear-gradient(145deg,#edf7ff,#dfeefa)!important}
+}
+@media(max-width:420px){
+ #weeklyFilters .employee-filter-row{gap:5px!important}
+ #weeklyFilters .employee-filter>summary{font-size:10px!important;padding-inline:2px!important}
+ #app .weekly-table thead th:first-child,
+ #app .weekly-table tbody th[scope="row"]{min-width:160px!important;width:160px!important;max-width:160px!important}
+ #app .weekly-table thead th:not(:first-child),
+ #app .weekly-table tbody td{min-width:45px!important;width:45px!important}
+}
+
+
+/* WEEKLY OFF ONLY — match the approved Daily Attendance filters:
+   one-line labels, blue/purple/orange 3D gradients, rounded gold borders.
+   Confined touch scrolling for the employee grid. */
+@media screen{
+ #weeklyFilters,
+ #weeklyFilters.employee-filter-panel,
+ #weeklyFilters.attendance-filter-panel{
+  box-sizing:border-box!important;
+  width:100%!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#f8fcff 0%,#eaf5fc 55%,#d8eaf6 100%)!important;
+  box-shadow:0 5px 0 rgba(45,86,116,.20),0 9px 16px rgba(18,52,78,.10),inset 0 1px 0 #fff!important;
+  padding:14px 12px 16px!important;
+ }
+ #weeklyFilters .employee-filter-heading{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;margin:0 2px 12px!important;
+ }
+ #weeklyFilters .employee-filter-heading strong{
+  color:#173b63!important;font-size:clamp(15px,4vw,19px)!important;font-weight:900!important;
+ }
+ #weeklyFilters .filter-all-state{
+  flex:0 0 auto!important;white-space:nowrap!important;border-radius:999px!important;
+  padding:7px 12px!important;background:linear-gradient(145deg,#d9fff0,#a9efd6)!important;
+  color:#08734f!important;font-weight:900!important;font-size:clamp(10px,2.8vw,13px)!important;
+ }
+ #weeklyFilters .employee-filter-row{
+  display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;
+  gap:10px!important;width:100%!important;margin:0!important;
+  border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ #weeklyFilters details.employee-filter{
+  display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;
+  margin:0!important;padding:0!important;border:0!important;outline:0!important;
+  border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ }
+ #weeklyFilters details.employee-filter>summary{
+  box-sizing:border-box!important;display:flex!important;align-items:center!important;
+  justify-content:center!important;width:100%!important;min-width:0!important;
+  min-height:58px!important;height:58px!important;padding:8px 5px!important;
+  border:3px solid #d5a33e!important;outline:1px solid #8b5d19!important;
+  outline-offset:1px!important;border-radius:24px!important;
+  color:#fff!important;font-size:clamp(10px,2.8vw,14px)!important;
+  font-weight:900!important;line-height:1!important;letter-spacing:-.2px!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+  text-align:center!important;list-style:none!important;
+  box-shadow:0 5px 0 #8c611f,0 8px 13px rgba(13,34,54,.16),inset 0 2px 2px rgba(255,255,255,.62)!important;
+ }
+ #weeklyFilters details.employee-filter>summary::-webkit-details-marker{display:none!important}
+ #weeklyFilters details.employee-filter[data-filter="Department"]>summary{background:linear-gradient(180deg,#55b8e5,#2489c4 58%,#155987)!important}
+ #weeklyFilters details.employee-filter[data-filter="Company"]>summary{background:linear-gradient(180deg,#ad80ed,#8054d0 58%,#54319a)!important}
+ #weeklyFilters details.employee-filter[data-filter="Designation"]>summary{background:linear-gradient(180deg,#f6bb68,#e49a3b 58%,#ad5c20)!important}
+ #weeklyFilters details.employee-filter>summary span{
+  display:block!important;min-width:0!important;max-width:100%!important;
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;
+ }
+ #weeklyFilters details.employee-filter>summary b{display:none!important}
+ #weeklyFilters details.employee-filter[open]>summary{
+  outline:2px solid #f6d77d!important;outline-offset:2px!important;
+ }
+ #weeklyFilters .employee-filter-menu{
+  z-index:140!important;max-height:42dvh!important;overflow-y:auto!important;
+  border:1px solid rgba(176,126,42,.72)!important;border-radius:18px!important;
+  box-shadow:0 9px 20px rgba(13,34,54,.20)!important;
+ }
+ /* The employee table owns both axes of touch scrolling. The page outside
+    this bounded viewport must not steal vertical swipes made on the list. */
+ #app #weeklyEmployeeList.weekly-table-wrap{
+  display:block!important;position:relative!important;isolation:isolate!important;
+  box-sizing:border-box!important;width:100%!important;
+  height:55dvh!important;max-height:620px!important;min-height:280px!important;
+  margin:14px 0!important;padding:0!important;
+  overflow-x:auto!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior-x:contain!important;
+  overscroll-behavior-y:contain!important;touch-action:pan-x pan-y!important;
+  border-radius:22px!important;scrollbar-gutter:stable!important;
+ }
+ #app #weeklyEmployeeList .weekly-table{
+  width:max-content!important;min-width:100%!important;margin:0!important;
+  border-collapse:separate!important;border-spacing:0!important;
+ }
+ #app #weeklyEmployeeList .weekly-table thead th{
+  position:sticky!important;top:0!important;z-index:8!important;
+ }
+ #app #weeklyEmployeeList .weekly-table thead th:first-child{
+  left:0!important;z-index:12!important;
+ }
+ #app #weeklyEmployeeList .weekly-table tbody th[scope="row"]{
+  position:sticky!important;top:auto!important;left:0!important;z-index:5!important;
+  min-width:176px!important;width:176px!important;max-width:176px!important;
+  overflow-wrap:anywhere!important;
+ }
+ #app #weeklyEmployeeList .weekly-table tbody td{position:relative!important;z-index:1!important}
+ #app #weeklyEmployeeList .weekly-table tbody tr:nth-child(even) th[scope="row"]{
+  background:linear-gradient(145deg,#edf7ff,#dfeefa)!important;
+ }
+ #app #weeklyEmployeeList::-webkit-scrollbar{width:8px!important;height:8px!important}
+ #app #weeklyEmployeeList::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#8dbbd5,#477f9f)!important;
+  border:2px solid #e8f4fc!important;border-radius:999px!important;
+ }
+}
+@media(max-width:420px){
+ #weeklyFilters .employee-filter-row{gap:6px!important}
+ #weeklyFilters details.employee-filter>summary{
+  min-height:54px!important;height:54px!important;padding:6px 2px!important;
+  font-size:clamp(9px,2.65vw,12px)!important;border-radius:21px!important;
+ }
+ #app #weeklyEmployeeList.weekly-table-wrap{height:54dvh!important;min-height:260px!important}
+ #app #weeklyEmployeeList .weekly-table thead th:first-child,
+ #app #weeklyEmployeeList .weekly-table tbody th[scope="row"]{
+  min-width:160px!important;width:160px!important;max-width:160px!important;
+ }
+}
+
+
+/* WEEKLY OFF ONLY — final mobile filter-label fit.
+   Keep the gold rounded 3D controls; prevent Department/Designation
+   from splitting their final character onto a second line. */
+@media screen{
+ #weeklyFilters details.employee-filter>summary{
+  display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;hyphens:none!important;
+ }
+ #weeklyFilters details.employee-filter>summary span{
+  display:inline-block!important;flex:0 1 auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;hyphens:none!important;
+  overflow:visible!important;text-overflow:clip!important;
+  font-size:clamp(8px,2.35vw,11px)!important;
+  line-height:1!important;letter-spacing:-.45px!important;
+  text-align:center!important;
+ }
+}
+@media(max-width:420px){
+ #weeklyFilters details.employee-filter>summary{
+  padding-left:1px!important;padding-right:1px!important;
+ }
+ #weeklyFilters details.employee-filter>summary span{
+  font-size:clamp(8px,2.25vw,10px)!important;
+  letter-spacing:-.5px!important;
+ }
+}
+
+
+/* PUBLIC HOLIDAY ONLY — approved shared filter geometry and locked H entries. */
+@media screen{
+ #publicHolidayFilters{
+  box-sizing:border-box!important;width:100%!important;border:0!important;outline:0!important;
+  border-radius:24px!important;background:linear-gradient(145deg,#f8fcff 0%,#eaf5fc 55%,#d8eaf6 100%)!important;
+  box-shadow:0 5px 0 rgba(45,86,116,.20),0 9px 16px rgba(18,52,78,.10),inset 0 1px 0 #fff!important;
+  padding:14px 12px 16px!important;margin:14px 0!important;
+ }
+ #publicHolidayFilters .employee-filter-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 2px 12px!important}
+ #publicHolidayFilters .employee-filter-heading strong{color:#173b63!important;font-size:clamp(15px,4vw,19px)!important;font-weight:900!important}
+ #publicHolidayFilters .filter-all-state{flex:0 0 auto!important;white-space:nowrap!important;border-radius:999px!important;padding:7px 12px!important;background:linear-gradient(145deg,#d9fff0,#a9efd6)!important;color:#08734f!important;font-weight:900!important;font-size:clamp(10px,2.8vw,13px)!important}
+ #publicHolidayFilters .employee-filter-row{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:10px!important;width:100%!important;margin:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+ #publicHolidayFilters details.employee-filter{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ #publicHolidayFilters details.employee-filter>summary{
+  box-sizing:border-box!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;padding:8px 5px!important;
+  border:3px solid #d5a33e!important;outline:1px solid #8b5d19!important;outline-offset:1px!important;border-radius:24px!important;
+  color:#fff!important;font-size:clamp(10px,2.8vw,14px)!important;font-weight:900!important;line-height:1!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;
+  overflow:visible!important;text-align:center!important;list-style:none!important;
+  box-shadow:0 5px 0 #8c611f,0 8px 13px rgba(13,34,54,.16),inset 0 2px 2px rgba(255,255,255,.62)!important;
+ }
+ #publicHolidayFilters details.employee-filter>summary::-webkit-details-marker{display:none!important}
+ #publicHolidayFilters details.employee-filter[data-filter="Department"]>summary{background:linear-gradient(180deg,#55b8e5,#2489c4 58%,#155987)!important}
+ #publicHolidayFilters details.employee-filter[data-filter="Company"]>summary{background:linear-gradient(180deg,#ad80ed,#8054d0 58%,#54319a)!important}
+ #publicHolidayFilters details.employee-filter[data-filter="Designation"]>summary{background:linear-gradient(180deg,#f6bb68,#e49a3b 58%,#ad5c20)!important}
+ #publicHolidayFilters details.employee-filter>summary span{display:inline-block!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(8px,2.35vw,11px)!important;line-height:1!important;letter-spacing:-.45px!important;text-align:center!important}
+ #publicHolidayFilters details.employee-filter>summary b{display:none!important}
+ #publicHolidayFilters details.employee-filter[open]>summary{outline:2px solid #f6d77d!important;outline-offset:2px!important}
+ #publicHolidayFilters .employee-filter-menu{z-index:150!important;max-height:42dvh!important;overflow-y:auto!important;border:1px solid rgba(176,126,42,.72)!important;border-radius:18px!important;box-shadow:0 9px 20px rgba(13,34,54,.20)!important}
+ #app .setup-holidays .employee-pick.holiday-already-locked{
+  border:2px solid #1a9b70!important;background:linear-gradient(145deg,#effff8,#d9f6e9)!important;
+  box-shadow:0 4px 0 #83c9ad,0 7px 13px rgba(18,70,52,.13)!important;
+ }
+ #app .setup-holidays .holiday-already-locked input.pick{
+  opacity:1!important;accent-color:#15966a!important;filter:none!important;cursor:not-allowed!important;
+ }
+ #app .setup-holidays .holiday-lock-note{display:block!important;margin-top:5px!important;color:#08734f!important;font-size:11px!important;font-weight:900!important}
+ #app .setup-holidays .employee-pick:has(input.pick:disabled){cursor:not-allowed!important}
+}
+@media(max-width:420px){
+ #publicHolidayFilters .employee-filter-row{gap:6px!important}
+ #publicHolidayFilters details.employee-filter>summary{height:54px!important;min-height:54px!important;padding:6px 1px!important;border-radius:21px!important}
+ #publicHolidayFilters details.employee-filter>summary span{font-size:clamp(8px,2.25vw,10px)!important;letter-spacing:-.5px!important}
+}
+
+#app .setup-holidays .holiday-reason-field{display:grid!important;gap:9px!important;margin:12px 0!important;color:#173b63!important;font-weight:850!important}
+#app .setup-holidays .holiday-reason-field input{box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:12px 14px!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#e7f2fc)!important}
+#app .setup-holidays .holiday-already-locked input.pick:disabled{opacity:1!important;filter:none!important;accent-color:#15966a!important}
+
+
+/* Public Holiday filter: hidden employee cards must stay hidden even under
+   the high-specificity premium 3D employee-card display rules. */
+#app.setup-holidays .employee-pick[hidden]{
+ display:none!important;
+}
+
+/* LEAVE ENTRY — same approved filter geometry; isolated from locked Public Holiday screen. */
+@media screen{
+ #leaveEntryFilters{
+  box-sizing:border-box!important;width:100%!important;border:0!important;outline:0!important;
+  border-radius:24px!important;background:linear-gradient(145deg,#f8fcff 0%,#eaf5fc 55%,#d8eaf6 100%)!important;
+  box-shadow:0 5px 0 rgba(45,86,116,.20),0 9px 16px rgba(18,52,78,.10),inset 0 1px 0 #fff!important;
+  padding:14px 12px 16px!important;margin:14px 0!important;
+ }
+ #leaveEntryFilters .employee-filter-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0 2px 12px!important}
+ #leaveEntryFilters .employee-filter-heading strong{color:#173b63!important;font-size:clamp(15px,4vw,19px)!important;font-weight:900!important}
+ #leaveEntryFilters .filter-all-state{flex:0 0 auto!important;white-space:nowrap!important;border-radius:999px!important;padding:7px 12px!important;background:linear-gradient(145deg,#d9fff0,#a9efd6)!important;color:#08734f!important;font-weight:900!important;font-size:clamp(10px,2.8vw,13px)!important}
+ #leaveEntryFilters .employee-filter-row{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:10px!important;width:100%!important;margin:0!important;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important}
+ #leaveEntryFilters details.employee-filter{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+ #leaveEntryFilters details.employee-filter>summary{
+  box-sizing:border-box!important;display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:58px!important;min-height:58px!important;padding:8px 5px!important;
+  border:3px solid #d5a33e!important;outline:1px solid #8b5d19!important;outline-offset:1px!important;border-radius:24px!important;
+  color:#fff!important;font-size:clamp(10px,2.8vw,14px)!important;font-weight:900!important;line-height:1!important;
+  white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;
+  overflow:visible!important;text-align:center!important;list-style:none!important;
+  box-shadow:0 5px 0 #8c611f,0 8px 13px rgba(13,34,54,.16),inset 0 2px 2px rgba(255,255,255,.62)!important;
+ }
+ #leaveEntryFilters details.employee-filter>summary::-webkit-details-marker{display:none!important}
+ #leaveEntryFilters details.employee-filter[data-filter="Department"]>summary{background:linear-gradient(180deg,#55b8e5,#2489c4 58%,#155987)!important}
+ #leaveEntryFilters details.employee-filter[data-filter="Company"]>summary{background:linear-gradient(180deg,#ad80ed,#8054d0 58%,#54319a)!important}
+ #leaveEntryFilters details.employee-filter[data-filter="Designation"]>summary{background:linear-gradient(180deg,#f6bb68,#e49a3b 58%,#ad5c20)!important}
+ #leaveEntryFilters details.employee-filter>summary span{display:inline-block!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;max-width:none!important;white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;hyphens:none!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(8px,2.35vw,11px)!important;line-height:1!important;letter-spacing:-.45px!important;text-align:center!important}
+ #leaveEntryFilters details.employee-filter>summary b{display:none!important}
+ #leaveEntryFilters details.employee-filter[open]>summary{outline:2px solid #f6d77d!important;outline-offset:2px!important}
+ #leaveEntryFilters .employee-filter-menu{z-index:150!important;max-height:42dvh!important;overflow-y:auto!important;border:1px solid rgba(176,126,42,.72)!important;border-radius:18px!important;box-shadow:0 9px 20px rgba(13,34,54,.20)!important}
+ #app .setup-holidays .employee-pick.holiday-already-locked{
+  border:2px solid #1a9b70!important;background:linear-gradient(145deg,#effff8,#d9f6e9)!important;
+  box-shadow:0 4px 0 #83c9ad,0 7px 13px rgba(18,70,52,.13)!important;
+ }
+ #app .setup-holidays .holiday-already-locked input.pick{
+  opacity:1!important;accent-color:#15966a!important;filter:none!important;cursor:not-allowed!important;
+ }
+ #app .setup-holidays .holiday-lock-note{display:block!important;margin-top:5px!important;color:#08734f!important;font-size:11px!important;font-weight:900!important}
+ #app .setup-holidays .employee-pick:has(input.pick:disabled){cursor:not-allowed!important}
+}
+@media(max-width:420px){
+ #leaveEntryFilters .employee-filter-row{gap:6px!important}
+ #leaveEntryFilters details.employee-filter>summary{height:54px!important;min-height:54px!important;padding:6px 1px!important;border-radius:21px!important}
+ #leaveEntryFilters details.employee-filter>summary span{font-size:clamp(8px,2.25vw,10px)!important;letter-spacing:-.5px!important}
+}
+
+
+#app.setup-leaves .employee-pick[hidden]{display:none!important}
+#app.setup-leaves .leave-selection-count{display:flex!important;justify-content:flex-end!important;min-height:36px!important;margin:8px 4px!important}
+
+
+/* Leave Entry only: searchable employee drawer; keep the approved 3D filters untouched. */
+#app.setup-leaves .leave-search-wrap{
+ grid-column:1/-1!important;
+ display:grid!important;
+ gap:7px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:12px!important;
+ border:1.5px solid #c49b42!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,#fafdff,#e6f3fc)!important;
+ box-shadow:0 3px 0 #d0b56c,0 7px 14px #163e5b18,inset 0 1px 0 #fff!important;
+ color:#173b63!important;
+ font-weight:850!important;
+}
+#app.setup-leaves .leave-search-wrap span{font-size:14px!important}
+#app.setup-leaves .leave-search-wrap input{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ padding:10px 14px!important;
+ border:1.5px solid #9bb7c9!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#fff,#edf6fc)!important;
+ color:#173b63!important;
+ font:700 16px/1.35 inherit!important;
+ outline:none!important;
+ box-shadow:inset 0 2px 4px #173b6310,0 2px 0 #c4d6e3!important;
+}
+#app.setup-leaves .leave-search-wrap input:focus{
+ border-color:#269ac4!important;
+ box-shadow:0 0 0 3px #269ac426,inset 0 2px 4px #173b6310!important;
+}
+
+
+/* HP / WOP employee search mirrors the Leave Entry search control. */
+#app #specialEmployeeList .special-search-wrap{
+ grid-column:1/-1!important;
+ display:grid!important;
+ gap:7px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:12px!important;
+ border:1.5px solid #c49b42!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,#fafdff,#e6f3fc)!important;
+ box-shadow:0 3px 0 #d0b56c,0 7px 14px #163e5b18,inset 0 1px 0 #fff!important;
+ color:#173b63!important;
+ font-weight:850!important;
+}
+#app #specialEmployeeList .special-search-wrap span{font-size:14px!important}
+#app #specialEmployeeList .special-search-wrap input{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ padding:10px 14px!important;
+ border:1.5px solid #9bb7c9!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#fff,#edf6fc)!important;
+ color:#173b63!important;
+ font:700 16px/1.35 inherit!important;
+ outline:none!important;
+ box-shadow:inset 0 2px 4px #173b6310,0 2px 0 #c4d6e3!important;
+}
+#app #specialEmployeeList .special-search-wrap input:focus{
+ border-color:#269ac4!important;
+ box-shadow:0 0 0 3px #269ac426,inset 0 2px 4px #173b6310!important;
+}
+#app #specialEmployeeList .employee-pick[hidden]{display:none!important}
+
+
+/* FINAL FIX: keep the app header dimensionally stable while scrolling.
+   The previous compact-header rules changed padding, logo size and subtitle
+   visibility at the scroll threshold, causing repeated header reflow. */
+@media screen{
+  .topbar,
+  html.app-scrolled .topbar{
+    box-sizing:border-box!important;
+    min-height:88px!important;
+    padding:13px 16px!important;
+    gap:13px!important;
+    border-radius:27px!important;
+    align-items:center!important;
+    flex-wrap:nowrap!important;
+  }
+  html.app-scrolled .topbar .brand-mark{
+    flex:0 0 44px!important;
+    width:44px!important;
+    height:44px!important;
+    min-width:44px!important;
+    border-radius:18px!important;
+  }
+  html.app-scrolled .topbar .brand-copy{
+    display:grid!important;
+    flex:1 1 auto!important;
+    min-width:0!important;
+    align-content:center!important;
+    gap:2px!important;
+  }
+  html.app-scrolled .topbar .brand-copy strong{
+    display:block!important;
+    min-width:0!important;
+    font-size:clamp(12px,4.3vw,18px)!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  html.app-scrolled .topbar .brand-copy small{
+    display:block!important;
+    min-width:0!important;
+    font-size:clamp(9px,2.8vw,12px)!important;
+    line-height:1.15!important;
+    white-space:nowrap!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+  }
+  html.app-scrolled .topbar .topbar-actions{
+    flex:0 0 auto!important;
+    gap:5px!important;
+    margin-left:auto!important;
+  }
+  html.app-scrolled .topbar .home-app-btn,
+  html.app-scrolled .topbar .exit-app-btn{
+    min-height:38px!important;
+    padding:7px 8px!important;
+    font-size:clamp(10px,2.8vw,12px)!important;
+    line-height:1!important;
+    white-space:nowrap!important;
+  }
+}

@@ -1,0 +1,25 @@
+/* Employee picker dropdown drawer — kept inside its module to avoid portal/stacking bugs. */
+.employee-drawer-host{display:block!important;position:relative!important;isolation:isolate;width:100%!important;min-width:0;margin:12px 0!important;visibility:visible!important;opacity:1!important}
+.employee-drawer-trigger{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;width:100%!important;min-height:58px!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0!important;padding:12px 16px!important;border:2px solid #b6d2e7!important;border-radius:16px!important;background:linear-gradient(145deg,#fafdff,#dcecf8)!important;color:#173e60!important;font:inherit!important;font-weight:900!important;box-shadow:0 5px 0 #a8c0d3,0 9px 16px rgba(18,55,86,.12)!important;cursor:pointer!important;touch-action:manipulation!important}
+.employee-drawer-trigger-label{min-width:0;text-align:left}
+.employee-drawer-trigger-count{margin-left:auto;padding:5px 11px;border-radius:999px;background:#d9f7e8;color:#18734c;font-size:13px;white-space:nowrap}
+.employee-drawer-trigger-icon{font-size:20px;font-weight:1000}
+.employee-drawer-list[hidden]{display:none!important}
+.employee-drawer-list:not([hidden]){display:block!important;position:relative!important;z-index:1!important;max-height:min(58dvh,520px)!important;overflow:auto!important;margin:10px 0 0!important;padding:12px!important;border:2px solid #c59a45!important;border-radius:18px!important;background:linear-gradient(160deg,#fafdff,#dcecf8)!important;box-shadow:0 6px 0 rgba(13,43,72,.2),0 14px 24px rgba(0,0,0,.12)!important;overscroll-behavior:contain}
+.employee-drawer-list.employee-pick-grid{grid-template-columns:1fr!important}
+.employee-drawer-list.weekly-table-wrap{overflow:auto!important}
+.employee-drawer-list .weekly-table{min-width:540px}
+.employee-drawer-host.is-open .employee-drawer-trigger{border-color:#c59a45!important}
+@media(max-width:600px){.employee-drawer-list.employee-pick-grid{grid-template-columns:1fr!important}}
+/* Summary totals, including WOP, scroll with date columns; employee identity stays frozen. */
+@media screen{
+ .monthly-attendance-table .attendance-summary-head,.monthly-attendance-table .attendance-summary-cell{position:static!important;right:auto!important;z-index:auto!important}
+}
+
+
+/* Keep the employee picker truly collapsed despite global #app grid overrides. */
+#app .employee-drawer-host{display:block!important;width:100%!important;min-width:0!important;}
+#app .employee-drawer-list[hidden]{display:none!important;visibility:hidden!important;}
+#app .employee-drawer-list:not([hidden]){display:block!important;visibility:visible!important;width:100%!important;max-height:min(58dvh,520px)!important;overflow:auto!important;}
+#app .employee-drawer-list.employee-pick-grid:not([hidden]){display:grid!important;grid-template-columns:1fr!important;}
+#app .employee-drawer-list.weekly-table-wrap:not([hidden]){display:block!important;}

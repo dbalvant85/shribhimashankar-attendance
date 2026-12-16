@@ -1,6 +1,11 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
-const read=k=>JSON.parse(localStorage.getItem('attendance.'+k)||'[]');
+import {attachEmployeeDrawer} from './employee-drawer.js';
+import {matchesEmployeeSearch} from './employee-search.js';
+import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries,createWeeklyOffSelectionMap} from './weekly-off-filters.js';
+import {HOLIDAY_FILTERS,filterHolidayEmployees,getLockedHolidayEmployeeCodes,mergeHolidayEntry} from './holiday-selection.js';
+const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
+const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
@@ -21,36 +26,204 @@ function saveWithReconciliation(root,key,oldList,newList,title,body){
 }
 export function renderSetup(root,type){
  root.classList.toggle('setup-holidays',type==='holidays');
- const employees=read('employees').filter(e=>['Employee Code','Employee Name','Department','Company'].every(k=>String(e[k]??'').trim())),employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e])),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
+ root.classList.toggle('setup-leaves',type==='leaves');
+ const employees=read('employees').filter(isAttendanceEmployee),employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e])),key={weekly:'weeklyOff',holidays:'holidays',leaves:'leaves'}[type],entries=read(key);
  root.innerHTML='<div id="setupModal"></div><div class="module-head page-title-only"><h2 class="module-title">'+({weekly:'Weekly Off Setup',holidays:'Public Holiday Setup',leaves:'Leave Entry'}[type])+'</h2></div><div id="setupForm"></div><div id="setupMsg" class="inline-feedback" role="status"></div><div class="saved-entries"><h3>Saved Entries — Edit / Delete</h3><div id="setupSaved"></div></div>';
  const form=root.querySelector('#setupForm');
  if(type==='weekly'){
-  const current=new Map(entries.map(x=>[String(x.employeeCode),new Set((x.days||[]).map(Number))]));
-  form.innerHTML='<div class="weekly-table-wrap"><table class="employee-table weekly-table"><thead><tr><th>कर्मचारी</th>'+days.map((d,i)=>'<th>'+d.slice(0,3)+'<label class="weekly-col-all"><input type="checkbox" data-day-all="'+i+'" aria-label="'+d+' सर्व निवडा"><small>All</small></label></th>').join('')+'</tr></thead><tbody>'+employees.map(e=>{const code=String(e['Employee Code']),selected=current.get(code)||new Set();return '<tr data-employee-code="'+esc(code)+'"><td><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(code)+'</small></td>'+days.map((d,n)=>'<td><input class="weekly-day" type="checkbox" data-code="'+esc(code)+'" data-day="'+n+'" '+(selected.has(n)?'checked':'')+'></td>').join('')+'</tr>';}).join('')+'</tbody></table></div><div class="setup-actions"><button class="primary-btn" id="saveWeekly">Save Weekly Off</button><button class="ghost-btn" id="clearWeekly">Clear All</button></div>';
-  const checks=[...form.querySelectorAll('.weekly-day')];
-  const sync=day=>{const col=checks.filter(c=>Number(c.dataset.day)===day),master=form.querySelector('[data-day-all="'+day+'"]');master.checked=col.length>0&&col.every(c=>c.checked);master.indeterminate=col.some(c=>c.checked)&&!master.checked;};
-  days.forEach((_,i)=>{const master=form.querySelector('[data-day-all="'+i+'"]');sync(i);master.onchange=()=>{checks.filter(c=>Number(c.dataset.day)===i).forEach(c=>c.checked=master.checked);sync(i);};});
-  checks.forEach(c=>c.onchange=()=>sync(Number(c.dataset.day)));
-  form.querySelector('#clearWeekly').onclick=()=>{checks.forEach(c=>c.checked=false);days.forEach((_,i)=>sync(i));};
-  form.querySelector('#saveWeekly').onclick=()=>{const map=new Map();checks.forEach(c=>{if(c.checked){if(!map.has(c.dataset.code))map.set(c.dataset.code,[]);map.get(c.dataset.code).push(Number(c.dataset.day));}});const next=employees.filter(e=>map.has(String(e['Employee Code']))).map(e=>({employeeCode:String(e['Employee Code']),days:map.get(String(e['Employee Code']))}));saveWithReconciliation(root,key,entries,next,'Weekly Off बदल सेव्ह करायचा?','साप्ताहिक सुट्टीतील बदल लागू होतील. प्रभावित Attendance खाली दाखवले आहे.');};
-  root.querySelector('#setupSaved').innerHTML=entries.map(x=>{const e=employeeByCode.get(String(x.employeeCode));return '<div class="saved-entry"><strong>'+esc(e?.['Employee Name']||x.employeeCode)+'</strong><span>'+x.days.map(d=>days[d].slice(0,3)).join(', ')+'</span><button class="small-action weekly-icon-action edit-weekly" data-edit-code="'+esc(x.employeeCode)+'" aria-label="Edit Weekly Off" title="Edit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Zm17-10.9a1 1 0 0 0 0-1.4l-1.2-1.2a1 1 0 0 0-1.4 0l-1.7 1.7 2.6 2.6L21 5.6Z"/></svg></button><button class="small-action weekly-icon-action delete-setup" data-code="'+esc(x.employeeCode)+'" aria-label="Delete Weekly Off" title="Delete"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 14H7L6 7Zm3-3h6l1 2H8l1-2ZM4 5h16v2H4V5Z"/></svg></button></div>';}).join('')||'<p class="muted-text">Weekly Off सेट केलेले नाहीत.</p>';
-  root.querySelectorAll('.edit-weekly').forEach(b=>b.onclick=()=>{const code=b.dataset.editCode,row=form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]'),first=row?.querySelector('.weekly-day');form.querySelectorAll('.weekly-editing-row').forEach(x=>x.classList.remove('weekly-editing-row'));if(row){row.classList.add('weekly-editing-row');row.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});first?.focus();root.querySelector('#setupMsg').textContent=(employees.find(e=>String(e['Employee Code'])===code)?.['Employee Name']||code)+' — Weekly Off बदला आणि Save Weekly Off दाबा.';}else{root.querySelector('#setupMsg').textContent='या कर्मचाऱ्याची वैध नोंद Employee Master मध्ये उपलब्ध नाही.';}});
-  root.querySelectorAll('.delete-setup').forEach(b=>b.onclick=()=>{const next=entries.filter(x=>String(x.employeeCode)!==b.dataset.code);saveWithReconciliation(root,key,entries,next,'Weekly Off Delete करायचा?','या कर्मचाऱ्याचा Weekly Off सेटअप काढला जाईल.');});
+  // Keep every employee's day selections in memory while filters change.
+  // The map is initialized from saved Weekly Off entries and is never rebuilt
+  // from only the currently visible subset.
+  // Restore checked weekdays from the persisted Weekly Off entries.
+  // Never reference an undeclared temporary map: it previously stopped the
+  // entire setup form from rendering on device.
+  const selectedByCode=createWeeklyOffSelectionMap(employees,entries);
+  let filteredEmployees=[...employees];
+  form.innerHTML='<div id="weeklyFilters"></div><div id="weeklyEmployeeList" class="weekly-table-wrap"></div><div class="setup-actions"><button class="primary-btn" id="saveWeekly">Save Weekly Off</button><button class="ghost-btn" id="clearWeekly">Clear All</button></div>';
+  const filterHost=form.querySelector('#weeklyFilters');
+  const filterDefs=WEEKLY_FILTERS;
+  const filterSelected={Department:null,Company:null,Designation:null};
+  const filterValues=key=>[...new Set(employees.map(e=>String(e[key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  filterHost.className='employee-filter-panel attendance-filter-panel';
+  filterHost.innerHTML='<div class="employee-filter-heading"><strong>कर्मचारी Filters</strong><span class="filter-all-state">✓ सर्व निवडले</span></div><div class="employee-filter-row">'+filterDefs.map(f=>'<details class="employee-filter" data-filter="'+f.key+'"><summary><span>'+f.label+'</span><b>▾</b></summary><div class="employee-filter-menu"><label class="filter-option filter-select-all"><input type="checkbox" data-all checked><strong>Select All</strong></label>'+filterValues(f.key).map(v=>'<label class="filter-option"><input type="checkbox" data-value="'+esc(v)+'"><span>'+esc(v)+'</span></label>').join('')+'</div></details>').join('')+'</div>';
+  const updateFilters=()=>{
+   for(const f of filterDefs){
+    const section=filterHost.querySelector('[data-filter="'+f.key+'"]'),all=section.querySelector('[data-all]'),checks=[...section.querySelectorAll('[data-value]')],chosen=checks.filter(x=>x.checked).map(x=>x.dataset.value);
+    all.checked=chosen.length===0||chosen.length===checks.length;
+    filterSelected[f.key]=all.checked?null:new Set(chosen);
+   }
+   const active=filterDefs.some(f=>filterSelected[f.key]!==null);
+   filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
+   filteredEmployees=filterWeeklyEmployees(employees,filterSelected);
+   drawWeeklyTable();
+  };
+  for(const f of filterDefs){
+   const section=filterHost.querySelector('[data-filter="'+f.key+'"]'),all=section.querySelector('[data-all]'),checks=[...section.querySelectorAll('[data-value]')];
+   all.addEventListener('change',()=>{checks.forEach(x=>x.checked=false);updateFilters();});
+   checks.forEach(x=>x.addEventListener('change',()=>{if(f.key==='Company'&&x.checked)checks.filter(other=>other!==x).forEach(other=>other.checked=false);updateFilters();}));
+   section.addEventListener('toggle',()=>{if(section.open)filterHost.querySelectorAll('.employee-filter[open]').forEach(other=>{if(other!==section)other.open=false;});});
+   section.querySelector('.employee-filter-menu').addEventListener('click',e=>{if(e.target.matches('input'))setTimeout(()=>{section.open=false;},0);});
+  }
+  const drawWeeklyTable=()=>{
+   const host=form.querySelector('#weeklyEmployeeList');
+   const rows=filteredEmployees.map(e=>{
+    const code=String(e['Employee Code']),selected=selectedByCode.get(code)||new Set();
+    return '<tr data-employee-code="'+esc(code)+'"><th scope="row"><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(code)+'</small></th>'+days.map((d,n)=>'<td><input class="weekly-day" type="checkbox" data-code="'+esc(code)+'" data-day="'+n+'" '+(selected.has(n)?'checked':'')+'></td>').join('')+'</tr>';
+   }).join('');
+   host.innerHTML='<table class="employee-table weekly-table"><thead><tr><th scope="col">कर्मचारी</th>'+days.map((d,i)=>'<th scope="col">'+d.slice(0,3)+'<label class="weekly-col-all"><input type="checkbox" data-day-all="'+i+'" aria-label="'+d+' सर्व निवडा"><small>All</small></label></th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table>';
+   const checks=[...host.querySelectorAll('.weekly-day')];
+   const sync=day=>{
+    const col=checks.filter(c=>Number(c.dataset.day)===day),master=host.querySelector('[data-day-all="'+day+'"]');
+    if(master){master.checked=col.length>0&&col.every(c=>c.checked);master.indeterminate=col.some(c=>c.checked)&&!master.checked;}
+   };
+   days.forEach((_,i)=>{
+    const master=host.querySelector('[data-day-all="'+i+'"]');sync(i);
+    master.onchange=()=>{checks.filter(c=>Number(c.dataset.day)===i).forEach(c=>{c.checked=master.checked;const set=selectedByCode.get(c.dataset.code)||new Set();if(c.checked)set.add(i);else set.delete(i);selectedByCode.set(c.dataset.code,set);});sync(i);};
+   });
+   checks.forEach(c=>c.onchange=()=>{
+    const day=Number(c.dataset.day),set=selectedByCode.get(c.dataset.code)||new Set();
+    if(c.checked)set.add(day);else set.delete(day);
+    selectedByCode.set(c.dataset.code,set);sync(day);
+   });
+  };
+  form.querySelector('#clearWeekly').onclick=()=>{
+   selectedByCode.forEach((set,code)=>selectedByCode.set(code,new Set()));
+   drawWeeklyTable();
+  };
+  form.querySelector('#saveWeekly').onclick=()=>{
+   const next=buildWeeklyOffEntries(employees,selectedByCode);
+   saveWithReconciliation(root,key,entries,next,'Weekly Off बदल सेव्ह करायचा?','साप्ताहिक सुट्टीतील बदल लागू होतील. प्रभावित Attendance खाली दाखवले आहे.');
+  };
+  drawWeeklyTable();
+  root.querySelector('#setupSaved').innerHTML=entries.map(x=>{const e=employeeByCode.get(String(x.employeeCode));return '<div class="saved-entry"><strong>'+esc(e?.['Employee Name']||x.employeeCode)+'</strong><span>'+x.days.map(d=>days[d].slice(0,3)).join(', ')+'</span><button type="button" class="small-action weekly-icon-action edit-weekly" data-edit-code="'+esc(x.employeeCode)+'" aria-label="Edit Weekly Off" title="Edit">'+editIcon+'</button><button type="button" class="small-action weekly-icon-action delete-setup" data-code="'+esc(x.employeeCode)+'" aria-label="Delete Weekly Off" title="Delete">'+deleteIcon+'</button></div>';}).join('')||'<p class="muted-text">Weekly Off सेट केलेले नाहीत.</p>';
+  root.querySelectorAll('.edit-weekly').forEach(b=>b.onclick=()=>{
+   const code=b.dataset.editCode;
+   if(!form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]')){
+    filterHost.querySelectorAll('.employee-filter [data-value]').forEach(x=>x.checked=false);
+    filterHost.querySelectorAll('.employee-filter [data-all]').forEach(x=>x.checked=true);
+    updateFilters();
+   }
+   const row=form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]');
+   if(row){row.classList.add('weekly-editing-row');row.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});}
+  });
+  root.querySelectorAll('.delete-setup').forEach(b=>b.onclick=()=>{
+   const next=entries.filter(x=>String(x.employeeCode)!==b.dataset.code);
+   saveWithReconciliation(root,key,entries,next,'Weekly Off Delete करायचा?','या कर्मचाऱ्याचा Weekly Off सेटअप काढला जाईल.');
+  });
   return;
  }
  const editing={index:null};
- form.innerHTML='<div class="form-grid">'+dateFieldMarkup('from','From Date')+dateFieldMarkup('to','To Date')+(type==='holidays'?'<label class="form-span">Reason<input id="reason" type="text" placeholder="सुट्टीचे कारण"></label>':'<label>Leave Type<select id="leave"><option value="CL">CL — Casual Leave</option><option value="EL">EL — Earned Leave</option></select></label>')+'</div>'+(type==='holidays'?'<div class="designation-filter-row"><label>Designation Filter<select id="designationFilter"><option value="">सर्व Designation</option>'+[...new Set(employees.map(e=>String(e.Designation||'').trim()).filter(Boolean))].sort().map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label></div>':'')+'<div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="all"> दिसणारे सर्व कर्मचारी निवडा</label><span class="muted-text" id="selectedCount">0 निवडले</span></div><div class="employee-pick-grid" id="picks">'+employees.map(e=>'<label class="employee-pick" data-designation="'+esc(String(e.Designation||'').trim())+'"><input type="checkbox" class="pick" value="'+esc(e['Employee Code'])+'"><span><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(e['Employee Code'])+'</small><small>'+esc(e.Designation||'Designation नोंदवलेले नाही')+'</small></span></label>').join('')+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
+ const holiday=type==='holidays';
+ const filterId=holiday?'publicHolidayFilters':'leaveEntryFilters';
+ const filterMarkup='<div class="employee-filter-panel attendance-filter-panel" id="'+filterId+'"><div class="employee-filter-heading"><strong>कर्मचारी Filters</strong><span class="filter-all-state">✓ सर्व निवडले</span></div><div class="employee-filter-row">'+HOLIDAY_FILTERS.map(f=>'<details class="employee-filter" data-filter="'+f.key+'"><summary><span>'+f.label+'</span><b>▾</b></summary><div class="employee-filter-menu"><label class="filter-option filter-select-all"><input type="checkbox" data-all checked><strong>Select All</strong></label>'+[...new Set(employees.map(e=>String(e[f.key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(v=>'<label class="filter-option"><input type="checkbox" data-value="'+esc(v)+'"><span>'+esc(v)+'</span></label>').join('')+'</div></details>').join('')+'</div></div>';
+ const dateFields='<div class="form-grid">'+dateFieldMarkup('from','From Date')+dateFieldMarkup('to','To Date')+'</div>';
+ const reasonField='<div class="form-grid"><label class="form-span holiday-reason-field">Reason<input id="reason" type="text" placeholder="सुट्टीचे कारण"></label></div>';
+ const leaveField='<label>Leave Type<select id="leave"><option value="CL">CL — Casual Leave</option><option value="EL">EL — Earned Leave</option></select></label>';
+ const employeeCards=employees.map(e=>'<label class="employee-pick" data-department="'+esc(String(e.Department||'').trim())+'" data-company="'+esc(String(e.Company||'').trim())+'" data-designation="'+esc(String(e.Designation||'').trim())+'"><input type="checkbox" class="pick" value="'+esc(e['Employee Code'])+'"><span><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(e['Employee Code'])+'</small><small>'+esc(e.Designation||'Designation नोंदवलेले नाही')+'</small></span></label>').join('');
+ const selectionToolbar=holiday?'<div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="all"> दिसणारे सर्व कर्मचारी निवडा</label><span class="muted-text" id="selectedCount">0 निवडले</span></div>':'<div class="setup-toolbar leave-selection-count"><span class="muted-text" id="selectedCount">0 निवडले</span></div>';
+ const employeeSearch=holiday?'':'<label class="leave-search-wrap"><span>🔎 कर्मचारी शोधा</span><input type="search" id="leaveEmployeeSearch" autocomplete="off" placeholder="नाव किंवा Employee Code टाइप करा"></label>';
+ form.innerHTML=dateFields+filterMarkup+(holiday?reasonField:leaveField)+selectionToolbar+'<div class="employee-pick-grid" id="picks">'+employeeSearch+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
  initDateFields(form);
- const picks=[...form.querySelectorAll('.pick')],all=form.querySelector('#all'),count=form.querySelector('#selectedCount'),designationFilter=form.querySelector('#designationFilter');
+ const picks=[...form.querySelectorAll('.pick')],all=holiday?form.querySelector('#all'):null,count=form.querySelector('#selectedCount');
+ const updateDrawerCount=attachEmployeeDrawer(root,form.querySelector('#picks'),{title:holiday?'Public Holiday कर्मचारी निवडा':'Leave Entry कर्मचारी निवडा',count:()=>picks.filter(x=>x.checked&&(!holiday||!x.closest('.employee-pick').hidden)).length+' निवडले'});
  const visiblePicks=()=>picks.filter(p=>!p.closest('.employee-pick').hidden);
- const update=()=>{count.textContent=picks.filter(x=>x.checked).length+' निवडले';const visible=visiblePicks();all.checked=visible.length>0&&visible.every(x=>x.checked);all.indeterminate=visible.some(x=>x.checked)&&!all.checked;};
- if(designationFilter)designationFilter.onchange=()=>{const value=designationFilter.value;form.querySelectorAll('.employee-pick').forEach(card=>{card.hidden=!!value&&card.dataset.designation!==value;});update();};
- all.onchange=()=>{visiblePicks().forEach(c=>c.checked=all.checked);update();};picks.forEach(c=>c.onchange=update);
- const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(type==='holidays'?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked).map(x=>x.value)});
- const fill=(x,index)=>{editing.index=index;setDateField(form,'from',x.from);setDateField(form,'to',x.to);if(type==='holidays')form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;picks.forEach(p=>p.checked=(x.employeeCodes||[]).includes(p.value));update();form.querySelector('#saveSetup').textContent='Update Setup';form.querySelector('#cancelEdit').hidden=false;};
- const reset=()=>{editing.index=null;setDateField(form,'from',todayISO());setDateField(form,'to',todayISO());if(type==='holidays')form.querySelector('#reason').value='';else form.querySelector('#leave').value='CL';picks.forEach(p=>p.checked=false);update();form.querySelector('#saveSetup').textContent='Save Setup';form.querySelector('#cancelEdit').hidden=true;};
+ let filterSelected={Department:null,Company:null,Designation:null};
+ const filterHost=form.querySelector('#'+filterId);
+ const updateFilters=()=>{
+  if(!filterHost)return;
+  for(const f of HOLIDAY_FILTERS){
+   const section=filterHost.querySelector('[data-filter="'+f.key+'"]'),allBox=section.querySelector('[data-all]'),checks=[...section.querySelectorAll('[data-value]')],chosen=checks.filter(x=>x.checked).map(x=>x.dataset.value);
+   allBox.checked=chosen.length===0||chosen.length===checks.length;
+   filterSelected[f.key]=allBox.checked?null:new Set(chosen);
+  }
+  const active=HOLIDAY_FILTERS.some(f=>filterSelected[f.key]!==null);
+  filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
+  const filtered=filterHolidayEmployees(employees,filterSelected),visible=new Set(filtered.map(e=>String(e['Employee Code'])));
+  const searchTerm=holiday?'':(form.querySelector('#leaveEmployeeSearch')?.value||'').trim();
+  picks.forEach(p=>{
+   const card=p.closest('.employee-pick'),employee=employees.find(e=>String(e['Employee Code'])===String(p.value));
+   const matches=visible.has(String(p.value))&&(!searchTerm||matchesEmployeeSearch(employee,searchTerm));
+   card.hidden=!matches;
+   if(matches){card.style.removeProperty('display');}
+   else{
+    card.style.setProperty('display','none','important');
+    // Filtered-out employees cannot remain selected for this setup.
+    // Public Holiday selection is scoped to the active filter. Leave Entry
+    // keeps individual selections when the user switches between filter groups.
+    if(holiday&&!p.disabled)p.checked=false;
+   }
+  });
+  update();
+ };
+ if(filterHost){
+  for(const f of HOLIDAY_FILTERS){
+   const section=filterHost.querySelector('[data-filter="'+f.key+'"]'),allBox=section.querySelector('[data-all]'),checks=[...section.querySelectorAll('[data-value]')];
+   allBox.addEventListener('change',()=>{checks.forEach(x=>x.checked=false);updateFilters();});
+   checks.forEach(x=>x.addEventListener('change',updateFilters));
+   section.addEventListener('toggle',()=>{if(section.open)filterHost.querySelectorAll('.employee-filter[open]').forEach(other=>{if(other!==section)other.open=false;});});
+   section.querySelector('.employee-filter-menu').addEventListener('click',e=>{if(e.target.matches('input'))setTimeout(()=>{section.open=false;},0);});
+  }
+ }
+ const applyHolidayLocks=()=>{
+  if(!holiday)return;
+  const from=form.querySelector('#from').value,to=form.querySelector('#to').value;
+  const locked=getLockedHolidayEmployeeCodes(entries,from,to,editing.index);
+  picks.forEach(p=>{
+   const card=p.closest('.employee-pick'),isLocked=locked.has(String(p.value)),wasLocked=card.dataset.holidayLocked==='true';
+   if(isLocked&&!wasLocked)card.dataset.holidayPreLockChecked=p.checked?'true':'false';
+   p.disabled=isLocked;
+   if(isLocked)p.checked=true;
+   else if(wasLocked)p.checked=card.dataset.holidayPreLockChecked==='true';
+   card.dataset.holidayLocked=isLocked?'true':'false';
+   card.classList.toggle('holiday-already-locked',isLocked);
+   let note=card.querySelector('.holiday-lock-note');
+   if(isLocked&&!note){note=document.createElement('small');note.className='holiday-lock-note';note.textContent='✓ आधीच H लागू — Locked';card.querySelector('span').append(note);}
+   if(!isLocked&&note)note.remove();
+   card.title=isLocked?'या कालावधीत या कर्मचाऱ्याला सुट्टी आधीच लागू आहे.':'';
+  });
+ };
+ const update=()=>{
+  const countable=holiday?visiblePicks():picks;
+  const selected=countable.filter(x=>x.checked).length,locked=countable.filter(x=>x.checked&&x.disabled).length;
+  count.textContent=selected+' निवडले'+(locked?' · '+locked+' आधीच H (Locked)':'');
+  updateDrawerCount();
+  const visible=visiblePicks().filter(p=>!p.disabled);
+  if(all){all.checked=visible.length>0&&visible.every(x=>x.checked);all.indeterminate=visible.some(x=>x.checked)&&!all.checked;}
+ };
+ if(holiday){
+  ['from','to'].forEach(id=>{const field=form.querySelector('#'+id);field.addEventListener('change',()=>{applyHolidayLocks();update();});field.addEventListener('input',()=>{applyHolidayLocks();update();});});
+ }
+ if(all)all.onchange=()=>{visiblePicks().filter(c=>!c.disabled).forEach(c=>c.checked=all.checked);update();};
+ picks.forEach(c=>c.onchange=update);
+ if(filterHost){updateFilters();if(holiday)applyHolidayLocks();update();}
+ const searchInput=holiday?null:form.querySelector('#leaveEmployeeSearch');
+ if(searchInput)searchInput.addEventListener('input',updateFilters);
+ const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&(!holiday||!x.closest('.employee-pick').hidden)).map(x=>x.value)});
+ const fill=(x,index)=>{
+  editing.index=index;
+  if(type==='leaves'&&searchInput)searchInput.value='';
+  if(type==='leaves'&&filterHost){filterHost.querySelectorAll('[data-value]').forEach(input=>input.checked=false);filterHost.querySelectorAll('[data-all]').forEach(input=>input.checked=true);updateFilters();}setDateField(form,'from',x.from);setDateField(form,'to',x.to);
+  if(holiday)form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;
+  picks.forEach(p=>{p.closest('.employee-pick').dataset.holidayLocked='false';p.closest('.employee-pick').dataset.holidayPreLockChecked='false';p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value));});
+  if(holiday)applyHolidayLocks();update();
+  form.querySelector('#saveSetup').textContent='Update Setup';form.querySelector('#cancelEdit').hidden=false;
+ };
+ const reset=()=>{
+  editing.index=null;if(searchInput)searchInput.value='';setDateField(form,'from',todayISO());setDateField(form,'to',todayISO());
+  if(holiday)form.querySelector('#reason').value='';else form.querySelector('#leave').value='CL';
+  picks.forEach(p=>{p.checked=false;p.disabled=false;p.closest('.employee-pick').dataset.holidayPreLockChecked='false';});
+  if(holiday)applyHolidayLocks();update();
+  form.querySelector('#saveSetup').textContent='Save Setup';form.querySelector('#cancelEdit').hidden=true;
+ };
  form.querySelector('#cancelEdit').onclick=reset;
- form.querySelector('#saveSetup').onclick=()=>{const value=readForm();if(!value.from||!value.to||value.from>value.to||!value.employeeCodes.length){root.querySelector('#setupMsg').textContent='योग्य तारीख आणि किमान एक कर्मचारी निवडा.';return;}if(type==='holidays'&&!value.reason){root.querySelector('#setupMsg').textContent='सुट्टीचे कारण लिहा.';return;}const next=[...entries];if(editing.index===null)next.push(value);else next[editing.index]=value;saveWithReconciliation(root,key,entries,next,editing.index===null?'नवीन नोंद सेव्ह करायची?':'नोंद बदल सेव्ह करायचा?','बदलामुळे प्रभावित Attendance तपासा.');};
+ form.querySelector('#saveSetup').onclick=()=>{
+  const value=readForm();
+  if(!value.from||!value.to||value.from>value.to||!value.employeeCodes.length){root.querySelector('#setupMsg').textContent=holiday?'योग्य तारीख आणि किमान एक नवीन पात्र कर्मचारी निवडा. आधीच H लागू असलेले कर्मचारी Locked आहेत.':'योग्य तारीख आणि किमान एक कर्मचारी निवडा.';return;}
+  if(holiday&&!value.reason){root.querySelector('#setupMsg').textContent='सुट्टीचे कारण लिहा.';return;}
+  const next=holiday?mergeHolidayEntry(entries,value,editing.index):[...entries];
+  if(!holiday){if(editing.index===null)next.push(value);else next[editing.index]=value;}
+  saveWithReconciliation(root,key,entries,next,editing.index===null?'नवीन नोंद सेव्ह करायची?':'नोंद बदल सेव्ह करायचा?','बदलामुळे प्रभावित Attendance तपासा.');
+ };
  const drawSaved=()=>{root.querySelector('#setupSaved').innerHTML=entries.map((x,i)=>{const names=(x.employeeCodes||[]).map(code=>employeeByCode.get(String(code))?.['Employee Name']||String(code));const detail=type==='leaves'?names.join(', '):(esc(x.reason||x.type)+' · '+(x.employeeCodes||[]).length+' कर्मचारी');return '<article class="saved-entry leave-saved-entry"><div class="leave-saved-dates"><span><small>From</small><strong>'+formatSavedDate(x.from)+'</strong></span><i aria-hidden="true"></i><span><small>To</small><strong>'+formatSavedDate(x.to)+'</strong></span></div><div class="leave-saved-person"><div class="leave-saved-identity"><strong>'+esc(detail)+'</strong><small>'+esc(x.type||'')+(type==='leaves'?' · '+(x.employeeCodes||[]).length+' कर्मचारी':'')+'</small></div><div class="leave-saved-actions"><button type="button" class="small-action leave-icon-action edit-icon-action" data-edit="'+i+'" aria-label="नोंद Edit करा" title="Edit">'+editIcon+'</button><button type="button" class="small-action leave-icon-action delete-icon-action" data-delete="'+i+'" aria-label="नोंद Delete करा" title="Delete">'+deleteIcon+'</button></div></div></article>';}).join('')||'<p class="muted-text">नोंदी उपलब्ध नाहीत.</p>';root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>fill(entries[Number(b.dataset.edit)],Number(b.dataset.edit)));root.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{const next=entries.filter((_,i)=>i!==Number(b.dataset.delete));saveWithReconciliation(root,key,entries,next,'नोंद Delete करायची?','Delete केल्याने प्रभावित Attendance तपासा.');});};
  drawSaved();
 }
