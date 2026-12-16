@@ -134,7 +134,17 @@ export function renderSetup(root,type){
   const active=HOLIDAY_FILTERS.some(f=>filterSelected[f.key]!==null);
   filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
   const filtered=filterHolidayEmployees(employees,filterSelected),visible=new Set(filtered.map(e=>String(e['Employee Code'])));
-  picks.forEach(p=>{p.closest('.employee-pick').hidden=!visible.has(String(p.value));});
+  picks.forEach(p=>{
+   const card=p.closest('.employee-pick'),matches=visible.has(String(p.value));
+   card.hidden=!matches;
+   if(matches){card.style.removeProperty('display');}
+   else{
+    card.style.setProperty('display','none','important');
+    // Filtered-out employees cannot remain selected for this setup.
+    // Existing overlapping holiday locks remain checked and locked.
+    if(!p.disabled)p.checked=false;
+   }
+  });
   update();
  };
  if(holiday){
@@ -165,7 +175,7 @@ export function renderSetup(root,type){
   });
  };
  const update=()=>{
-  const selected=picks.filter(x=>x.checked).length,locked=picks.filter(x=>x.checked&&x.disabled).length;
+  const selected=(holiday?visiblePicks():picks).filter(x=>x.checked).length,locked=(holiday?visiblePicks():picks).filter(x=>x.checked&&x.disabled).length;
   count.textContent=selected+' निवडले'+(locked?' · '+locked+' आधीच H (Locked)':'');
   updateDrawerCount();
   const visible=visiblePicks().filter(p=>!p.disabled);
@@ -178,7 +188,7 @@ export function renderSetup(root,type){
  all.onchange=()=>{visiblePicks().filter(c=>!c.disabled).forEach(c=>c.checked=all.checked);update();};
  picks.forEach(c=>c.onchange=update);
  if(holiday){updateFilters();applyHolidayLocks();update();}
- const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled).map(x=>x.value)});
+ const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&(!holiday||!x.closest('.employee-pick').hidden)).map(x=>x.value)});
  const fill=(x,index)=>{
   editing.index=index;setDateField(form,'from',x.from);setDateField(form,'to',x.to);
   if(holiday)form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;
