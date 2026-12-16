@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {getLockedHolidayEmployeeCodes,mergeHolidayEntry} from '../src/js/holiday-selection.js';
+import {filterHolidayEmployees,getLockedHolidayEmployeeCodes,mergeHolidayEntry} from '../src/js/holiday-selection.js';
 
 const christmas={from:'2026-12-25',to:'2026-12-25',reason:'नाताळ',employeeCodes:['01','02']};
 
@@ -38,4 +38,20 @@ test('editing preserves employees locked by another overlapping holiday',()=>{
  const next=mergeHolidayEntry([christmas,other],edited,0);
  assert.deepEqual(next[0].employeeCodes,['03','02']);
  assert.deepEqual(next[1].employeeCodes,['02']);
+});
+
+test('Department, Company and Designation filters combine for Public Holiday',()=>{
+ const employees=[
+  {'Employee Code':'01',Department:'DSWO Nashik',Company:'Madhyamik',Designation:'Teacher'},
+  {'Employee Code':'02',Department:'DSWO Nashik',Company:'Prathamik',Designation:'Teacher'},
+  {'Employee Code':'03',Department:'Other',Company:'Madhyamik',Designation:'Clerk'}
+ ];
+ const selected={Department:new Set(['DSWO Nashik']),Company:new Set(['Madhyamik']),Designation:new Set(['Teacher'])};
+ assert.deepEqual(filterHolidayEmployees(employees,selected).map(x=>x['Employee Code']),['01']);
+});
+
+test('locked employees are not duplicated when same-date holiday is extended',()=>{
+ const next=mergeHolidayEntry([christmas],{from:'2026-12-25',to:'2026-12-25',reason:'नाताळ',employeeCodes:['02','03']});
+ assert.equal(next.length,1);
+ assert.deepEqual(next[0].employeeCodes,['01','02','03']);
 });
