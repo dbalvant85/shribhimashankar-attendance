@@ -2604,3 +2604,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #app .setup-holidays .holiday-reason-field{display:grid!important;gap:9px!important;margin:12px 0!important;color:#173b63!important;font-weight:850!important}
 #app .setup-holidays .holiday-reason-field input{box-sizing:border-box!important;width:100%!important;min-height:54px!important;padding:12px 14px!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#e7f2fc)!important}
 #app .setup-holidays .holiday-already-locked input.pick:disabled{opacity:1!important;filter:none!important;accent-color:#15966a!important}
+
+
+/* Public Holiday filter: hidden employee cards must stay hidden even under
+   the high-specificity premium 3D employee-card display rules. */
+#app.setup-holidays .employee-pick[hidden]{
+ display:none!important;
+}
