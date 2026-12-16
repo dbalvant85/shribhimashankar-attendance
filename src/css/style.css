@@ -2355,16 +2355,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 }
 
 
-/* Build 493: correct mobile Daily Attendance frozen identity columns. */
+/* Daily Attendance mobile layout: compact frozen identity columns, scrollable dates. */
 @media screen and (max-width:600px){
  #app .monthly-attendance-scroll{width:100%;max-width:100%;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;}
  #app .monthly-attendance-table{table-layout:fixed;}
- #app .monthly-attendance-table .monthly-employee-code{position:sticky!important;left:0!important;width:132px!important;min-width:132px!important;max-width:132px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
- #app .monthly-attendance-table .monthly-employee-name{position:sticky!important;left:132px!important;width:205px!important;min-width:205px!important;max-width:205px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
+ #app .monthly-attendance-table .monthly-employee-code{position:sticky!important;left:0!important;width:68px!important;min-width:68px!important;max-width:68px!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:11px!important;z-index:7!important;}
+ #app .monthly-attendance-table .monthly-employee-name{position:sticky!important;left:68px!important;width:112px!important;min-width:112px!important;max-width:112px!important;white-space:normal!important;overflow-wrap:anywhere!important;z-index:7!important;}
+ #app .monthly-attendance-table tbody .monthly-employee-code,#app .monthly-attendance-table tbody .monthly-employee-name{font-weight:750!important;vertical-align:middle!important;background:linear-gradient(145deg,#eaf5ff,#d4e8fb)!important;}
  #app .monthly-attendance-table thead .monthly-employee-code,#app .monthly-attendance-table thead .monthly-employee-name{z-index:10!important;}
  #app .monthly-attendance-table th:not(.monthly-employee-code):not(.monthly-employee-name),#app .monthly-attendance-table td:not(.monthly-employee-code):not(.monthly-employee-name){min-width:58px!important;width:58px!important;}
 }
-
 
 /* Employee selection drawers: the grid's !important display must not override
    the native hidden attribute. Keep all four drawers collapsed until opened. */
