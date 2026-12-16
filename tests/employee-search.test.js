@@ -27,3 +27,9 @@ test('Leave Entry search handles missing employee fields safely',()=>{
  assert.equal(matchesEmployeeSearch({},'anything'),false);
  assert.equal(matchesEmployeeSearch(null,''),true);
 });
+
+test('HP/WOP employee search matches names and employee codes',()=>{
+ assert.equal(matchesEmployeeSearch(employee,'Rajesh Chandrakant'),true);
+ assert.equal(matchesEmployeeSearch(employee,'162196'),true);
+ assert.equal(matchesEmployeeSearch(employee,'missing'),false);
+});
