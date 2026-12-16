@@ -1,6 +1,7 @@
 import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
+import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries} from './weekly-off-filters.js';
 const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
 const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
@@ -37,7 +38,7 @@ export function renderSetup(root,type){
   let filteredEmployees=[...employees];
   form.innerHTML='<div id="weeklyFilters"></div><div id="weeklyEmployeeList" class="weekly-table-wrap"></div><div class="setup-actions"><button class="primary-btn" id="saveWeekly">Save Weekly Off</button><button class="ghost-btn" id="clearWeekly">Clear All</button></div>';
   const filterHost=form.querySelector('#weeklyFilters');
-  const filterDefs=[{key:'Department',label:'Department'},{key:'Company',label:'Company'},{key:'Designation',label:'Designation'}];
+  const filterDefs=WEEKLY_FILTERS;
   const filterSelected={Department:null,Company:null,Designation:null};
   const filterValues=key=>[...new Set(employees.map(e=>String(e[key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
   filterHost.className='employee-filter-panel attendance-filter-panel';
@@ -50,7 +51,7 @@ export function renderSetup(root,type){
    }
    const active=filterDefs.some(f=>filterSelected[f.key]!==null);
    filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
-   filteredEmployees=employees.filter(e=>filterDefs.every(f=>filterSelected[f.key]===null||filterSelected[f.key].has(String(e[f.key]??'').trim())));
+   filteredEmployees=filterWeeklyEmployees(employees,filterSelected);
    drawWeeklyTable();
   };
   for(const f of filterDefs){
@@ -81,22 +82,26 @@ export function renderSetup(root,type){
     if(c.checked)set.add(day);else set.delete(day);
     selectedByCode.set(c.dataset.code,set);sync(day);
    });
-   host.querySelectorAll('.weekly-day').forEach(c=>c.addEventListener('change',()=>{}));
   };
   form.querySelector('#clearWeekly').onclick=()=>{
    selectedByCode.forEach((set,code)=>selectedByCode.set(code,new Set()));
    drawWeeklyTable();
   };
   form.querySelector('#saveWeekly').onclick=()=>{
-   const next=employees.filter(e=>(selectedByCode.get(String(e['Employee Code']))||new Set()).size>0).map(e=>({employeeCode:String(e['Employee Code']),days:[...(selectedByCode.get(String(e['Employee Code']))||new Set())].sort((a,b)=>a-b)}));
+   const next=buildWeeklyOffEntries(employees,selectedByCode);
    saveWithReconciliation(root,key,entries,next,'Weekly Off बदल सेव्ह करायचा?','साप्ताहिक सुट्टीतील बदल लागू होतील. प्रभावित Attendance खाली दाखवले आहे.');
   };
   drawWeeklyTable();
   root.querySelector('#setupSaved').innerHTML=entries.map(x=>{const e=employeeByCode.get(String(x.employeeCode));return '<div class="saved-entry"><strong>'+esc(e?.['Employee Name']||x.employeeCode)+'</strong><span>'+x.days.map(d=>days[d].slice(0,3)).join(', ')+'</span><button type="button" class="small-action weekly-icon-action edit-weekly" data-edit-code="'+esc(x.employeeCode)+'" aria-label="Edit Weekly Off" title="Edit">'+editIcon+'</button><button type="button" class="small-action weekly-icon-action delete-setup" data-code="'+esc(x.employeeCode)+'" aria-label="Delete Weekly Off" title="Delete">'+deleteIcon+'</button></div>';}).join('')||'<p class="muted-text">Weekly Off सेट केलेले नाहीत.</p>';
   root.querySelectorAll('.edit-weekly').forEach(b=>b.onclick=()=>{
-   const code=b.dataset.editCode,row=form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]');
-   if(!row){const e=employees.find(x=>String(x['Employee Code'])===code);root.querySelector('#setupMsg').textContent=(e?.['Employee Name']||code)+' — संबंधित Department / Company / Designation Filter निवडा.';return;}
-   row.classList.add('weekly-editing-row');row.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+   const code=b.dataset.editCode;
+   if(!form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]')){
+    filterHost.querySelectorAll('.employee-filter [data-value]').forEach(x=>x.checked=false);
+    filterHost.querySelectorAll('.employee-filter [data-all]').forEach(x=>x.checked=true);
+    updateFilters();
+   }
+   const row=form.querySelector('tr[data-employee-code="'+CSS.escape(code)+'"]');
+   if(row){row.classList.add('weekly-editing-row');row.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});}
   });
   root.querySelectorAll('.delete-setup').forEach(b=>b.onclick=()=>{
    const next=entries.filter(x=>String(x.employeeCode)!==b.dataset.code);
