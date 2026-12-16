@@ -16,7 +16,8 @@ export function mergeHolidayEntry(entries,value,editingIndex=null){
  if(editingIndex!==null&&editingIndex>=0&&editingIndex<next.length){
   const locked=getLockedHolidayEmployeeCodes(next,value.from,value.to,editingIndex);
   const existing=next[editingIndex];
-  const employeeCodes=[...new Set([...(value.employeeCodes||[]).map(String),...[...(existing.employeeCodes||[])].filter(code=>locked.has(code))])];
+  const preservedLocked=(existing.employeeCodes||[]).map(String).filter(code=>locked.has(code));
+  const employeeCodes=[...new Set([...(value.employeeCodes||[]).map(String),...preservedLocked])];
   next[editingIndex]={...value,employeeCodes};
   return next;
  }
