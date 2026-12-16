@@ -114,7 +114,7 @@ export function renderSetup(root,type){
  const holiday=type==='holidays';
  const filterMarkup='<div class="employee-filter-panel attendance-filter-panel" id="publicHolidayFilters"><div class="employee-filter-heading"><strong>कर्मचारी Filters</strong><span class="filter-all-state">✓ सर्व निवडले</span></div><div class="employee-filter-row">'+HOLIDAY_FILTERS.map(f=>'<details class="employee-filter" data-filter="'+f.key+'"><summary><span>'+f.label+'</span><b>▾</b></summary><div class="employee-filter-menu"><label class="filter-option filter-select-all"><input type="checkbox" data-all checked><strong>Select All</strong></label>'+[...new Set(employees.map(e=>String(e[f.key]??'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(v=>'<label class="filter-option"><input type="checkbox" data-value="'+esc(v)+'"><span>'+esc(v)+'</span></label>').join('')+'</div></details>').join('')+'</div></div>';
  const dateFields='<div class="form-grid">'+dateFieldMarkup('from','From Date')+dateFieldMarkup('to','To Date')+'</div>';
- const reasonField='<label class="form-span holiday-reason-field">Reason<input id="reason" type="text" placeholder="सुट्टीचे कारण"></label>';
+ const reasonField='<div class="form-grid"><label class="form-span holiday-reason-field">Reason<input id="reason" type="text" placeholder="सुट्टीचे कारण"></label></div>';
  const leaveField='<label>Leave Type<select id="leave"><option value="CL">CL — Casual Leave</option><option value="EL">EL — Earned Leave</option></select></label>';
  const employeeCards=employees.map(e=>'<label class="employee-pick" data-department="'+esc(String(e.Department||'').trim())+'" data-company="'+esc(String(e.Company||'').trim())+'" data-designation="'+esc(String(e.Designation||'').trim())+'"><input type="checkbox" class="pick" value="'+esc(e['Employee Code'])+'"><span><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(e['Employee Code'])+'</small><small>'+esc(e.Designation||'Designation नोंदवलेले नाही')+'</small></span></label>').join('');
  form.innerHTML=dateFields+(holiday?filterMarkup+reasonField:leaveField)+'<div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="all"> दिसणारे सर्व कर्मचारी निवडा</label><span class="muted-text" id="selectedCount">0 निवडले</span></div><div class="employee-pick-grid" id="picks">'+employeeCards+'</div><div class="setup-actions"><button class="primary-btn" id="saveSetup">Save Setup</button><button class="ghost-btn" id="cancelEdit" hidden>Cancel Edit</button></div>';
@@ -152,9 +152,10 @@ export function renderSetup(root,type){
   const locked=getLockedHolidayEmployeeCodes(entries,from,to,editing.index);
   picks.forEach(p=>{
    const card=p.closest('.employee-pick'),isLocked=locked.has(String(p.value)),wasLocked=card.dataset.holidayLocked==='true';
+   if(isLocked&&!wasLocked)card.dataset.holidayPreLockChecked=p.checked?'true':'false';
    p.disabled=isLocked;
    if(isLocked)p.checked=true;
-   else if(wasLocked)p.checked=false;
+   else if(wasLocked)p.checked=card.dataset.holidayPreLockChecked==='true';
    card.dataset.holidayLocked=isLocked?'true':'false';
    card.classList.toggle('holiday-already-locked',isLocked);
    let note=card.querySelector('.holiday-lock-note');
@@ -181,14 +182,14 @@ export function renderSetup(root,type){
  const fill=(x,index)=>{
   editing.index=index;setDateField(form,'from',x.from);setDateField(form,'to',x.to);
   if(holiday)form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;
-  picks.forEach(p=>{p.closest('.employee-pick').dataset.holidayLocked='false';p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value));});
+  picks.forEach(p=>{p.closest('.employee-pick').dataset.holidayLocked='false';p.closest('.employee-pick').dataset.holidayPreLockChecked='false';p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value));});
   if(holiday)applyHolidayLocks();update();
   form.querySelector('#saveSetup').textContent='Update Setup';form.querySelector('#cancelEdit').hidden=false;
  };
  const reset=()=>{
   editing.index=null;setDateField(form,'from',todayISO());setDateField(form,'to',todayISO());
   if(holiday)form.querySelector('#reason').value='';else form.querySelector('#leave').value='CL';
-  picks.forEach(p=>{p.checked=false;p.disabled=false;});
+  picks.forEach(p=>{p.checked=false;p.disabled=false;p.closest('.employee-pick').dataset.holidayPreLockChecked='false';});
   if(holiday)applyHolidayLocks();update();
   form.querySelector('#saveSetup').textContent='Save Setup';form.querySelector('#cancelEdit').hidden=true;
  };
