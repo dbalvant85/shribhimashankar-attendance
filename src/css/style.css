@@ -1926,3 +1926,94 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     outline-offset:1px!important;
   }
 }
+
+
+/* ==========================================================
+   DEC 16 VIDEO FIX — instant navigation + individual gold filters.
+   Screen-only. ESSL PDF template and App Lock logic are untouched.
+   ========================================================== */
+@media screen{
+  /* Remove all page/card entrance, fade, slide, zoom and hover motion. */
+  html,body,* ,*::before,*::after{
+    animation:none!important;
+    transition:none!important;
+    scroll-behavior:auto!important;
+  }
+  #workspace,.workspace-enter,#app.module-enter .workspace-card,
+  #app.dashboard-enter .section-heading,#app.dashboard-enter .feature-grid,
+  #workspace .backup-card,#workspace .settings-card,
+  #workspace .archive-item,#workspace .employee-record,
+  .feature-card:hover,#workspace .backup-card:hover,
+  #workspace .settings-card:hover,#workspace .archive-item:hover{
+    animation:none!important;
+    transform:none!important;
+    filter:none!important;
+  }
+  /* No smooth scrolling delay during module navigation. */
+  html,body{scroll-behavior:auto!important}
+  /* Keep only a tiny, fast physical press feedback on tappable controls. */
+  #app :is(button,.feature-card,.home-app-btn,.exit-app-btn,.primary-btn,
+    .ghost-btn,.small-action,.app-action-btn,.settings-row):active{
+    transform:translateY(1px) scale(.995)!important;
+    transition:transform 80ms ease-out!important;
+    filter:none!important;
+  }
+
+  /* Filter layout wrappers are transparent and must never draw a frame. */
+  #attendanceFilters,#reportFilters,
+  #attendanceFilters.employee-filter-panel,
+  #reportFilters.employee-filter-panel,
+  #attendanceFilters .employee-filter-heading,
+  #reportFilters .employee-filter-heading,
+  #attendanceFilters .employee-filter-row,
+  #reportFilters .employee-filter-row,
+  #attendanceFilters details.employee-filter,
+  #reportFilters details.employee-filter{
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    border-radius:0!important;
+  }
+  #attendanceFilters .employee-filter-row,
+  #reportFilters .employee-filter-row{
+    display:flex!important;
+    align-items:stretch!important;
+    flex-wrap:wrap!important;
+    gap:10px!important;
+  }
+  /* The three actual Department / Company / Designation controls. */
+  #attendanceFilters details.employee-filter>summary,
+  #reportFilters details.employee-filter>summary{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:center!important;
+    min-height:46px!important;
+    padding:10px 15px!important;
+    border:2px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:18px!important;
+    background:linear-gradient(145deg,#fff8df,#f1d58b)!important;
+    color:#49320c!important;
+    box-shadow:0 4px 0 #8c611f,0 7px 12px rgba(13,34,54,.14),
+      inset 0 2px 2px rgba(255,255,255,.78)!important;
+    overflow:hidden!important;
+    list-style:none!important;
+  }
+  #attendanceFilters details.employee-filter>summary::-webkit-details-marker,
+  #reportFilters details.employee-filter>summary::-webkit-details-marker{
+    display:none!important;
+  }
+  #attendanceFilters details.employee-filter[open]>summary,
+  #reportFilters details.employee-filter[open]>summary{
+    border-color:#f0bd4d!important;
+    background:linear-gradient(145deg,#ffe8a1,#e5b84e)!important;
+  }
+  #attendanceFilters .employee-filter-menu,
+  #reportFilters .employee-filter-menu{
+    border:1px solid rgba(176,126,42,.65)!important;
+    border-radius:16px!important;
+    box-shadow:0 8px 18px rgba(13,34,54,.16)!important;
+  }
+}
