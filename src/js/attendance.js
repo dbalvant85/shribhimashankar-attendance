@@ -115,7 +115,7 @@ export function renderAttendance(root){
  };
 }
 export function renderSpecialAttendance(root){
- const employees=read('employees').filter(e=>['Employee Code','Employee Name','Department','Company'].every(k=>String(e[k]??'').trim()));
+ const employees=read('employees').filter(isAttendanceEmployee);
  const employeeByCode=new Map(employees.map(e=>[String(e['Employee Code']),e]));
  root.innerHTML='<h2 class="module-title">HP / WOP Entry</h2><p class="module-sub">HP किंवा WOP नोंदवण्यासाठी दिनांक आणि कर्मचारी निवडा.</p><div class="form-grid">'+dateFieldMarkup('specialDate','दिनांक',localDate())+'<label>Status<select id="specialType"><option value="HP">HP</option><option value="WOP">WOP</option></select></label></div><div class="setup-toolbar"><label class="select-all-control"><input type="checkbox" id="specialAll"> सर्व पात्र कर्मचारी निवडा</label><span id="specialCount" class="muted-text">0 निवडले</span></div><div id="specialEmployeeList" class="employee-pick-grid">'+employees.map(e=>'<label class="employee-pick"><input type="checkbox" class="special-pick" value="'+esc(e['Employee Code'])+'"><span><strong>'+esc(e['Employee Name'])+'</strong><small>'+esc(e['Employee Code'])+'</small></span></label>').join('')+'</div><button class="primary-btn" id="saveSpecial">Save HP / WOP</button><span id="specialMsg" class="inline-feedback"></span><div id="specialModal"></div><div class="saved-entries"><h3>नोंदवलेले HP / WOP</h3><div id="specialSaved"></div></div>';
   initDateFields(root);
