@@ -2521,3 +2521,35 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
   min-width:160px!important;width:160px!important;max-width:160px!important;
  }
 }
+
+
+/* WEEKLY OFF ONLY — final mobile filter-label fit.
+   Keep the gold rounded 3D controls; prevent Department/Designation
+   from splitting their final character onto a second line. */
+@media screen{
+ #weeklyFilters details.employee-filter>summary{
+  display:flex!important;flex-flow:row nowrap!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;hyphens:none!important;
+ }
+ #weeklyFilters details.employee-filter>summary span{
+  display:inline-block!important;flex:0 1 auto!important;
+  width:auto!important;min-width:0!important;max-width:none!important;
+  white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;hyphens:none!important;
+  overflow:visible!important;text-overflow:clip!important;
+  font-size:clamp(8px,2.35vw,11px)!important;
+  line-height:1!important;letter-spacing:-.45px!important;
+  text-align:center!important;
+ }
+}
+@media(max-width:420px){
+ #weeklyFilters details.employee-filter>summary{
+  padding-left:1px!important;padding-right:1px!important;
+ }
+ #weeklyFilters details.employee-filter>summary span{
+  font-size:clamp(8px,2.25vw,10px)!important;
+  letter-spacing:-.5px!important;
+ }
+}
