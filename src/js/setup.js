@@ -151,9 +151,11 @@ export function renderSetup(root,type){
   const from=form.querySelector('#from').value,to=form.querySelector('#to').value;
   const locked=getLockedHolidayEmployeeCodes(entries,from,to,editing.index);
   picks.forEach(p=>{
-   const card=p.closest('.employee-pick'),isLocked=locked.has(String(p.value));
+   const card=p.closest('.employee-pick'),isLocked=locked.has(String(p.value)),wasLocked=card.dataset.holidayLocked==='true';
    p.disabled=isLocked;
    if(isLocked)p.checked=true;
+   else if(wasLocked)p.checked=false;
+   card.dataset.holidayLocked=isLocked?'true':'false';
    card.classList.toggle('holiday-already-locked',isLocked);
    let note=card.querySelector('.holiday-lock-note');
    if(isLocked&&!note){note=document.createElement('small');note.className='holiday-lock-note';note.textContent='✓ आधीच H लागू — Locked';card.querySelector('span').append(note);}
@@ -174,6 +176,7 @@ export function renderSetup(root,type){
  }
  all.onchange=()=>{visiblePicks().filter(c=>!c.disabled).forEach(c=>c.checked=all.checked);update();};
  picks.forEach(c=>c.onchange=update);
+ if(holiday){updateFilters();applyHolidayLocks();update();}
  const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled).map(x=>x.value)});
  const fill=(x,index)=>{
   editing.index=index;setDateField(form,'from',x.from);setDateField(form,'to',x.to);
