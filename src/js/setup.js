@@ -2,7 +2,7 @@ import {reconcileAutoStatuses} from './attendance-rules.js';
 import {dateFieldMarkup,initDateFields,setDateField,todayISO} from './date-fields.js';
 import {attachEmployeeDrawer} from './employee-drawer.js';
 import {WEEKLY_FILTERS,filterWeeklyEmployees,buildWeeklyOffEntries,createWeeklyOffSelectionMap} from './weekly-off-filters.js';
-import {HOLIDAY_FILTERS,getLockedHolidayEmployeeCodes,mergeHolidayEntry} from './holiday-selection.js';
+import {HOLIDAY_FILTERS,filterHolidayEmployees,getLockedHolidayEmployeeCodes,mergeHolidayEntry} from './holiday-selection.js';
 const read=k=>{try{return JSON.parse(localStorage.getItem('attendance.'+k)||'[]');}catch(error){console.error('Setup storage read failed:',k,error);return[];}};
 const isAttendanceEmployee=e=>String(e?.['Employee Code']??'').trim()&&String(e?.['Employee Name']??'').trim();
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
@@ -133,7 +133,7 @@ export function renderSetup(root,type){
   }
   const active=HOLIDAY_FILTERS.some(f=>filterSelected[f.key]!==null);
   filterHost.querySelector('.filter-all-state').textContent=active?'निवडक कर्मचारी':'✓ सर्व निवडले';
-  const filtered=filterWeeklyEmployees(employees,filterSelected),visible=new Set(filtered.map(e=>String(e['Employee Code'])));
+  const filtered=filterHolidayEmployees(employees,filterSelected),visible=new Set(filtered.map(e=>String(e['Employee Code'])));
   picks.forEach(p=>{p.closest('.employee-pick').hidden=!visible.has(String(p.value));});
   update();
  };
@@ -181,7 +181,7 @@ export function renderSetup(root,type){
  const fill=(x,index)=>{
   editing.index=index;setDateField(form,'from',x.from);setDateField(form,'to',x.to);
   if(holiday)form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;
-  picks.forEach(p=>p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value)));
+  picks.forEach(p=>{p.closest('.employee-pick').dataset.holidayLocked='false';p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value));});
   if(holiday)applyHolidayLocks();update();
   form.querySelector('#saveSetup').textContent='Update Setup';form.querySelector('#cancelEdit').hidden=false;
  };
