@@ -22,7 +22,18 @@ export function reconcileAutoStatuses(daily,employees,oldConfigs,newConfigs,from
  const dates=Object.keys(result).filter(d=>d>=from&&d<=to);
  for(const date of dates){const day={...(result[date]||{})};let changed=false;
   for(const emp of employees){const code=String(emp['Employee Code']),oldS=configuredStatuses(emp,date,oldConfigs),newS=configuredStatuses(emp,date,newConfigs),oldAuto=oldS[0]||'',newAuto=newS[0]||'';
-   if(oldAuto!==newAuto){if(newAuto){const previous=day[code];if(previous!==newAuto){day[code]=newAuto;changed=true;affected.push({date,employee:emp['Employee Name'],code,from:previous||oldAuto||'रिकामी',to:newAuto});}}else if(day[code]===oldAuto){delete day[code];changed=true;affected.push({date,employee:emp['Employee Name'],code,from:oldAuto,to:'रिकामी'});}}
+   if(oldAuto!==newAuto){
+    const previous=day[code];
+    if(newAuto){
+     // Automatic setup must never overwrite a manually recorded attendance status.
+     // Replace only an earlier auto status (or an empty cell); keep P/A/HP/WOP intact.
+     if(previous===oldAuto||previous==null||previous===''){
+      if(previous!==newAuto){day[code]=newAuto;changed=true;affected.push({date,employee:emp['Employee Name'],code,from:previous||oldAuto||'रिकामी',to:newAuto});}
+     }
+    }else if(previous===oldAuto){
+     delete day[code];changed=true;affected.push({date,employee:emp['Employee Name'],code,from:oldAuto,to:'रिकामी'});
+    }
+   }
   }
   if(changed)result[date]=day;
  }
