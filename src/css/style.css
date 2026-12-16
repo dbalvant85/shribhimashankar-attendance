@@ -2364,3 +2364,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  #app .monthly-attendance-table thead .monthly-employee-code,#app .monthly-attendance-table thead .monthly-employee-name{z-index:10!important;}
  #app .monthly-attendance-table th:not(.monthly-employee-code):not(.monthly-employee-name),#app .monthly-attendance-table td:not(.monthly-employee-code):not(.monthly-employee-name){min-width:58px!important;width:58px!important;}
 }
+
+
+/* Employee selection drawers: the grid's !important display must not override
+   the native hidden attribute. Keep all four drawers collapsed until opened. */
+#app .employee-pick-grid[hidden]{display:none!important}
+#app .employee-drawer-host{display:grid;gap:10px;min-width:0;margin:12px 0 18px}
+#app .employee-drawer-trigger{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:54px;padding:12px 15px;border:1px solid #c3d9e9;border-radius:15px;background:linear-gradient(145deg,#fff,#e8f3fc);color:#234e6d;font-weight:900;box-shadow:0 5px 0 #b2c9db,0 9px 15px #173d5d20,inset 0 1px 0 #fff}
+#app .employee-drawer-trigger-label{min-width:0;text-align:left}
+#app .employee-drawer-trigger-count{margin-left:auto;padding:5px 9px;border-radius:999px;background:#e3f7ee;color:#16704f;font-size:12px;font-weight:900;white-space:nowrap}
+#app .employee-drawer-trigger-icon{display:grid;place-items:center;flex:0 0 27px;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#65c4e8,#287fae);color:#fff;font-size:17px;box-shadow:0 3px 0 #1b5a80}
+#app .employee-drawer-host.is-open .employee-drawer-trigger{border-color:#78b9d8;background:linear-gradient(145deg,#effaff,#dceef9)}
+#app .employee-drawer-list:not([hidden]){display:grid!important}
+@media(max-width:420px){#app .employee-drawer-trigger{min-height:52px;padding:11px 12px;font-size:14px}}
