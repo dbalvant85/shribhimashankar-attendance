@@ -10,6 +10,11 @@ import { enableAutomaticBackupListener } from './cloud-backup.js';
 import { initializeAppLock } from './app-lock.js';
 
 const workspace=document.querySelector('#workspace');
+const appTopbar=document.querySelector('.topbar');
+const syncTopbarHeight=()=>{if(appTopbar)document.documentElement.style.setProperty('--app-topbar-height',Math.ceil(appTopbar.getBoundingClientRect().height)+'px');};
+syncTopbarHeight();
+if(typeof ResizeObserver!=='undefined'&&appTopbar){new ResizeObserver(syncTopbarHeight).observe(appTopbar);}
+else window.addEventListener('resize',syncTopbarHeight);
 enableAutomaticBackupListener();
 initializeAppLock();
 const originalStorageSetItem=Storage.prototype.setItem;
