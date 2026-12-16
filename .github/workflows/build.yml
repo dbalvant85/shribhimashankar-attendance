@@ -74,7 +74,24 @@ jobs:
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-        run: cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        run: |
+          cd android
+          chmod +x gradlew
+          # Maven Central can temporarily return HTTP 429 under shared CI load.
+          # Gradle retains successfully downloaded dependencies, so retry only
+          # the failed build with a short backoff rather than failing immediately.
+          for attempt in 1 2 3 4; do
+            if ./gradlew --no-daemon --max-workers=2 assembleDebug; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo "Android build failed after 4 attempts."
+              exit 1
+            fi
+            delay=$((attempt * 30))
+            echo "Gradle build failed (possibly transient repository throttling). Retrying in ${delay}s (attempt $((attempt + 1))/4)..."
+            sleep "$delay"
+          done
       - name: Verify actual launcher images inside APK
         run: node scripts/verify-android-apk-icons.mjs
       - uses: actions/upload-artifact@v4
