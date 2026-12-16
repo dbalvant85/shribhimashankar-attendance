@@ -1,24 +1,17 @@
-/* Employee selection lists are presented in a compact, independently scrollable drawer. */
-.employee-drawer-host{display:block!important;visibility:visible!important;position:relative!important;isolation:isolate;width:100%!important;min-height:54px;margin:12px 0!important;opacity:1!important}
-.employee-drawer-trigger{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:1!important;min-height:58px!important;cursor:pointer!important;touch-action:manipulation!important}
-.employee-drawer-trigger{width:100%;min-height:54px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border:2px solid #b6d2e7;border-radius:16px;background:linear-gradient(145deg,#fafdff,#dcecf8);color:#173e60;font:inherit;font-weight:900;box-shadow:0 5px 0 #a8c0d3,0 9px 16px rgba(18,55,86,.12)}
-.employee-drawer-trigger-count{margin-left:auto;padding:5px 11px;border-radius:999px;background:#d9f7e8;color:#18734c;font-size:13px}
-.employee-drawer-backdrop{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(8,24,43,.48);backdrop-filter:blur(3px)}
-.employee-drawer-backdrop[hidden]{display:none!important}
-.employee-drawer-panel{width:min(100%,720px);max-height:min(84dvh,760px);display:flex;flex-direction:column;overflow:hidden;border:2px solid #c59a45;border-radius:24px;background:linear-gradient(160deg,#fafdff,#dcecf8);box-shadow:0 10px 0 rgba(13,43,72,.35),0 24px 50px rgba(0,0,0,.3)}
-.employee-drawer-header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid #b9d0e2;background:linear-gradient(110deg,#124a83,#0874b2 65%,#5635a1);color:#fff}
-.employee-drawer-header strong{font-size:17px}
-.employee-drawer-close{min-height:38px;padding:7px 13px;border:1px solid #e5c46f;border-radius:12px;background:linear-gradient(145deg,#fff8df,#f1d58a);color:#234563;font-weight:900}
-.employee-drawer-panel>.employee-pick-grid,.employee-drawer-panel>.weekly-table-wrap{flex:1 1 auto;min-height:0;max-height:none;overflow:auto;margin:0;padding:12px}
-.employee-drawer-panel>.weekly-table-wrap{border:0;border-radius:0}
-body.employee-drawer-open{overflow:hidden}
-@media(max-width:600px){.employee-drawer-panel{max-height:86dvh;border-radius:22px 22px 12px 12px}.employee-drawer-panel>.employee-pick-grid{grid-template-columns:1fr!important}}
-/* Summary totals, including WOP, scroll with the date columns; only employee identity stays frozen. */
+/* Employee picker dropdown drawer — kept inside its module to avoid portal/stacking bugs. */
+.employee-drawer-host{display:block!important;position:relative!important;isolation:isolate;width:100%!important;min-width:0;margin:12px 0!important;visibility:visible!important;opacity:1!important}
+.employee-drawer-trigger{display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:2!important;width:100%!important;min-height:58px!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0!important;padding:12px 16px!important;border:2px solid #b6d2e7!important;border-radius:16px!important;background:linear-gradient(145deg,#fafdff,#dcecf8)!important;color:#173e60!important;font:inherit!important;font-weight:900!important;box-shadow:0 5px 0 #a8c0d3,0 9px 16px rgba(18,55,86,.12)!important;cursor:pointer!important;touch-action:manipulation!important}
+.employee-drawer-trigger-label{min-width:0;text-align:left}
+.employee-drawer-trigger-count{margin-left:auto;padding:5px 11px;border-radius:999px;background:#d9f7e8;color:#18734c;font-size:13px;white-space:nowrap}
+.employee-drawer-trigger-icon{font-size:20px;font-weight:1000}
+.employee-drawer-list[hidden]{display:none!important}
+.employee-drawer-list:not([hidden]){display:block!important;position:relative!important;z-index:1!important;max-height:min(58dvh,520px)!important;overflow:auto!important;margin:10px 0 0!important;padding:12px!important;border:2px solid #c59a45!important;border-radius:18px!important;background:linear-gradient(160deg,#fafdff,#dcecf8)!important;box-shadow:0 6px 0 rgba(13,43,72,.2),0 14px 24px rgba(0,0,0,.12)!important;overscroll-behavior:contain}
+.employee-drawer-list.employee-pick-grid{grid-template-columns:1fr!important}
+.employee-drawer-list.weekly-table-wrap{overflow:auto!important}
+.employee-drawer-list .weekly-table{min-width:540px}
+.employee-drawer-host.is-open .employee-drawer-trigger{border-color:#c59a45!important}
+@media(max-width:600px){.employee-drawer-list.employee-pick-grid{grid-template-columns:1fr!important}}
+/* Summary totals, including WOP, scroll with date columns; employee identity stays frozen. */
 @media screen{
- .monthly-attendance-table .attendance-summary-head{
-  position:static!important;right:auto!important;z-index:auto!important;
- }
- .monthly-attendance-table .attendance-summary-cell{
-  position:static!important;right:auto!important;z-index:auto!important;
- }
+ .monthly-attendance-table .attendance-summary-head,.monthly-attendance-table .attendance-summary-cell{position:static!important;right:auto!important;z-index:auto!important}
 }
