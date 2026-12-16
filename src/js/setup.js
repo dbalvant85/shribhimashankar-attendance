@@ -57,7 +57,7 @@ export function renderSetup(root,type){
   for(const f of filterDefs){
    const section=filterHost.querySelector('[data-filter="'+f.key+'"]'),all=section.querySelector('[data-all]'),checks=[...section.querySelectorAll('[data-value]')];
    all.addEventListener('change',()=>{checks.forEach(x=>x.checked=false);updateFilters();});
-   checks.forEach(x=>x.addEventListener('change',updateFilters));
+   checks.forEach(x=>x.addEventListener('change',()=>{if(f.key==='Company'&&x.checked)checks.filter(other=>other!==x).forEach(other=>other.checked=false);updateFilters();}));
    section.addEventListener('toggle',()=>{if(section.open)filterHost.querySelectorAll('.employee-filter[open]').forEach(other=>{if(other!==section)other.open=false;});});
    section.querySelector('.employee-filter-menu').addEventListener('click',e=>{if(e.target.matches('input'))setTimeout(()=>{section.open=false;},0);});
   }
