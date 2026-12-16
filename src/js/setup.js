@@ -4,7 +4,7 @@ const read=k=>JSON.parse(localStorage.getItem('attendance.'+k)||'[]');
 const write=(k,v)=>localStorage.setItem('attendance.'+k,JSON.stringify(v));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const formatSavedDate=value=>{if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(value||'')))return String(value||'');const [y,m,d]=value.split('-').map(Number);const month=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m-1];return d.toString().padStart(2,'0')+'-'+month+'-'+y;};
+const formatSavedDate=value=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return String(value||'');const [y,m,d]=value.split('-').map(Number);const month=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][m-1];return d.toString().padStart(2,'0')+'-'+month+'-'+y;};
 const editIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L19 8.5 15.5 5 4 16.5Zm17-10.9a1 1 0 0 0 0-1.4l-1.2-1.2a1 1 0 0 0-1.4 0l-1.7 1.7 2.6 2.6L21 5.6Z"/></svg>';
 const deleteIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l-1 14H7L6 7Zm3-3h6l1 2H8l1-2ZM4 5h16v2H4V5Z"/></svg>';
 const cfg=()=>({weeklyOff:read('weeklyOff'),holidays:read('holidays'),leaves:read('leaves')});
