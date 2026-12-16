@@ -52,7 +52,7 @@ function normalizeHeader(value){
 export function renderEmployees(root){
  let searchTerm='';
  const draw=()=>{
-  const rows=get(),shown=rows.map((r,i)=>({...r,__index:i,__needsReview:!String(r['Employee Code']??'').trim()||!String(r['Employee Name']??'').trim()})).filter(r=>[r['Employee Code'],r['Employee Name'],r.Department,r.Company,r.Designation].some(v=>String(v??'').toLowerCase().includes(searchTerm)));
+  const rows=get(),shown=rows.map((r,i)=>({...r,__index:i,__needsReview:!['Employee Code','Employee Name','Department','Company'].every(k=>String(r[k]??'').trim())})).filter(r=>[r['Employee Code'],r['Employee Name'],r.Department,r.Company,r.Designation].some(v=>String(v??'').toLowerCase().includes(searchTerm)));
   root.innerHTML=`
    <div class="module-head employee-head"><div><span class="module-eyebrow">STAFF DIRECTORY</span><h2 class="module-title">Employee Master</h2></div><span class="module-count">${rows.length} कर्मचारी</span></div>
    <section class="em-hero-actions">
@@ -83,7 +83,7 @@ export function renderEmployees(root){
    <section class="em-list-card">
     <div class="em-list-title"><h3>कर्मचारी यादी (${rows.length})</h3><input id="employeeSearch" type="search" placeholder="कर्मचारी नाव / कोड / Designation शोधा..." value="${esc(searchTerm)}"></div>
     <div class="employee-list">${shown.map(r=>`<article class="employee-record em-record">
-      <div class="em-avatar">♟</div><div class="employee-record-main"><div>${r.__needsReview?'<span class="em-review-flag">Needs Review — Employee Code / Name अपूर्ण</span>':''}<strong>${esc(r['Employee Name'])}</strong><small>${esc(r['Employee Code'])} · ${esc(r.Department||'')}</small><small>${esc(r.Company||'')}</small><small class="em-designation">${esc(r.Designation||'Designation नोंदवलेले नाही')}</small></div></div>
+      <div class="em-avatar">♟</div><div class="employee-record-main"><div>${r.__needsReview?'<span class="em-review-flag">Needs Review — आवश्यक कर्मचारी माहिती अपूर्ण</span>':''}<strong>${esc(r['Employee Name'])}</strong><small>${esc(r['Employee Code'])} · ${esc(r.Department||'')}</small><small>${esc(r.Company||'')}</small><small class="em-designation">${esc(r.Designation||'Designation नोंदवलेले नाही')}</small></div></div>
       <div class="employee-record-actions"><button class="small-action edit-employee" data-index="${r.__index}" aria-label="Edit employee" title="Edit employee">✏</button><button class="small-action delete-employee" data-index="${r.__index}" aria-label="Delete employee" title="Delete employee">▤</button></div>
      </article>`).join('')||'<p class="muted-text">कर्मचारी आढळले नाहीत.</p>'}</div>
    </section>`;
