@@ -2017,3 +2017,90 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     box-shadow:0 8px 18px rgba(13,34,54,.16)!important;
   }
 }
+
+
+/* DEC 16 REQUEST — compact single-row employee filters on both screens.
+   Preserve the original blue / purple / amber fills and functional details menus.
+   Screen-only CSS: the ESSL PDF template is not affected. */
+@media screen{
+  #attendanceFilters .employee-filter-row,
+  #reportFilters .employee-filter-row{
+    display:flex!important;
+    flex-flow:row nowrap!important;
+    align-items:stretch!important;
+    gap:8px!important;
+    width:100%!important;
+  }
+  #attendanceFilters .employee-filter,
+  #reportFilters .employee-filter{
+    display:block!important;
+    flex:1 1 0!important;
+    width:0!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  #attendanceFilters .employee-filter>summary,
+  #reportFilters .employee-filter>summary{
+    box-sizing:border-box!important;
+    display:flex!important;
+    justify-content:center!important;
+    align-items:center!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:54px!important;
+    height:54px!important;
+    padding:7px 3px!important;
+    border:2px solid #d5a33e!important;
+    outline:1px solid #8b5d19!important;
+    outline-offset:1px!important;
+    border-radius:16px!important;
+    color:#fff!important;
+    font-size:clamp(10px,2.7vw,14px)!important;
+    font-weight:900!important;
+    line-height:1.05!important;
+    letter-spacing:-.25px!important;
+    white-space:nowrap!important;
+    text-align:center!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    box-shadow:0 4px 0 #8c611f,0 7px 11px rgba(13,34,54,.15),
+      inset 0 2px 2px rgba(255,255,255,.55)!important;
+  }
+  #attendanceFilters .employee-filter[data-filter="Department"]>summary,
+  #reportFilters .employee-filter[data-filter="Department"]>summary{
+    background:linear-gradient(180deg,#55b8e5,#2489c4 58%,#155987)!important;
+  }
+  #attendanceFilters .employee-filter[data-filter="Company"]>summary,
+  #reportFilters .employee-filter[data-filter="Company"]>summary{
+    background:linear-gradient(180deg,#ad80ed,#8054d0 58%,#54319a)!important;
+  }
+  #attendanceFilters .employee-filter[data-filter="Designation"]>summary,
+  #reportFilters .employee-filter[data-filter="Designation"]>summary{
+    background:linear-gradient(180deg,#f6bb68,#e49a3b 58%,#ad5c20)!important;
+  }
+  #attendanceFilters .employee-filter>summary span,
+  #reportFilters .employee-filter>summary span{
+    display:block!important;
+    min-width:0!important;
+    max-width:100%!important;
+    overflow:hidden!important;
+    text-overflow:ellipsis!important;
+    white-space:nowrap!important;
+  }
+  #attendanceFilters .employee-filter>summary b,
+  #reportFilters .employee-filter>summary b{display:none!important}
+  #attendanceFilters .employee-filter[open]>summary,
+  #reportFilters .employee-filter[open]>summary{
+    outline:2px solid #f6d77d!important;
+    outline-offset:2px!important;
+  }
+  @media(max-width:360px){
+    #attendanceFilters .employee-filter-row,
+    #reportFilters .employee-filter-row{gap:5px!important}
+    #attendanceFilters .employee-filter>summary,
+    #reportFilters .employee-filter>summary{
+      font-size:9px!important;
+      padding-inline:1px!important;
+    }
+  }
+}
