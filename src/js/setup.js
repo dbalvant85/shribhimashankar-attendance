@@ -201,6 +201,7 @@ export function renderSetup(root,type){
  const readForm=()=>({from:form.querySelector('#from').value,to:form.querySelector('#to').value,...(holiday?{reason:form.querySelector('#reason').value.trim()}:{type:form.querySelector('#leave').value}),employeeCodes:picks.filter(x=>x.checked&&!x.disabled&&(!holiday||!x.closest('.employee-pick').hidden)).map(x=>x.value)});
  const fill=(x,index)=>{
   editing.index=index;
+  if(type==='leaves'&&searchInput)searchInput.value='';
   if(type==='leaves'&&filterHost){filterHost.querySelectorAll('[data-value]').forEach(input=>input.checked=false);filterHost.querySelectorAll('[data-all]').forEach(input=>input.checked=true);updateFilters();}setDateField(form,'from',x.from);setDateField(form,'to',x.to);
   if(holiday)form.querySelector('#reason').value=x.reason||'';else form.querySelector('#leave').value=x.type;
   picks.forEach(p=>{p.closest('.employee-pick').dataset.holidayLocked='false';p.closest('.employee-pick').dataset.holidayPreLockChecked='false';p.checked=(x.employeeCodes||[]).map(String).includes(String(p.value));});
@@ -208,7 +209,7 @@ export function renderSetup(root,type){
   form.querySelector('#saveSetup').textContent='Update Setup';form.querySelector('#cancelEdit').hidden=false;
  };
  const reset=()=>{
-  editing.index=null;setDateField(form,'from',todayISO());setDateField(form,'to',todayISO());
+  editing.index=null;if(searchInput)searchInput.value='';setDateField(form,'from',todayISO());setDateField(form,'to',todayISO());
   if(holiday)form.querySelector('#reason').value='';else form.querySelector('#leave').value='CL';
   picks.forEach(p=>{p.checked=false;p.disabled=false;p.closest('.employee-pick').dataset.holidayPreLockChecked='false';});
   if(holiday)applyHolidayLocks();update();
