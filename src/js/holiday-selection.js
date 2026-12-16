@@ -1,5 +1,9 @@
 export const HOLIDAY_FILTERS=Object.freeze([{key:'Department',label:'Department'},{key:'Company',label:'Company'},{key:'Designation',label:'Designation'}]);
 
+export function filterHolidayEmployees(employees,selected){
+ return employees.filter(employee=>HOLIDAY_FILTERS.every(({key})=>selected[key]===null||selected[key]===undefined||selected[key].has(String(employee[key]??'').trim())));
+}
+
 export function getLockedHolidayEmployeeCodes(entries,from,to,editingIndex=null){
  const locked=new Set();
  if(!from||!to||from>to)return locked;
