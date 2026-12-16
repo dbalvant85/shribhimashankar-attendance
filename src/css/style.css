@@ -2661,3 +2661,40 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 
 #app.setup-leaves .employee-pick[hidden]{display:none!important}
 #app.setup-leaves .leave-selection-count{display:flex!important;justify-content:flex-end!important;min-height:36px!important;margin:8px 4px!important}
+
+
+/* Leave Entry only: searchable employee drawer; keep the approved 3D filters untouched. */
+#app.setup-leaves .leave-search-wrap{
+ grid-column:1/-1!important;
+ display:grid!important;
+ gap:7px!important;
+ width:100%!important;
+ box-sizing:border-box!important;
+ padding:12px!important;
+ border:1.5px solid #c49b42!important;
+ border-radius:18px!important;
+ background:linear-gradient(145deg,#fafdff,#e6f3fc)!important;
+ box-shadow:0 3px 0 #d0b56c,0 7px 14px #163e5b18,inset 0 1px 0 #fff!important;
+ color:#173b63!important;
+ font-weight:850!important;
+}
+#app.setup-leaves .leave-search-wrap span{font-size:14px!important}
+#app.setup-leaves .leave-search-wrap input{
+ display:block!important;
+ box-sizing:border-box!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:48px!important;
+ padding:10px 14px!important;
+ border:1.5px solid #9bb7c9!important;
+ border-radius:14px!important;
+ background:linear-gradient(145deg,#fff,#edf6fc)!important;
+ color:#173b63!important;
+ font:700 16px/1.35 inherit!important;
+ outline:none!important;
+ box-shadow:inset 0 2px 4px #173b6310,0 2px 0 #c4d6e3!important;
+}
+#app.setup-leaves .leave-search-wrap input:focus{
+ border-color:#269ac4!important;
+ box-shadow:0 0 0 3px #269ac426,inset 0 2px 4px #173b6310!important;
+}
