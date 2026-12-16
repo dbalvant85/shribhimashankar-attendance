@@ -40,18 +40,26 @@ function splitCompanyName(value) {
 function splitEmployeeName(value, font, maxWidth = 68, size = 6.5) {
   const words = String(value || '').trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [''];
-  if (font.widthOfTextAtSize(words.join(' '), size) <= maxWidth) return [words.join(' ')];
-  let best = null;
-  for (let i = 1; i < words.length; i++) {
-    const candidate = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
-    const widths = candidate.map(s => font.widthOfTextAtSize(s, size));
-    if (widths.every(w => w <= maxWidth)) {
-      const score = Math.max(...widths);
-      if (!best || score < best.score) best = { lines: candidate, score };
-    }
+  const fullName = words.join(' ');
+  if (font.widthOfTextAtSize(fullName, size) <= maxWidth) return [fullName];
+
+  // Match the ESSL report's natural left-to-right wrapping: keep as many
+  // leading name parts as will fit on line one, then place the remainder
+  // on line two. A balanced split changes the original name line breaks.
+  let firstLine = words[0];
+  let splitAt = 1;
+  while (splitAt < words.length) {
+    const candidate = firstLine + ' ' + words[splitAt];
+    if (font.widthOfTextAtSize(candidate, size) > maxWidth) break;
+    firstLine = candidate;
+    splitAt++;
   }
-  if (!best) throw new Error(`कर्मचारी नाव मूळ ESSL Name Column मध्ये 2 ओळींत बसत नाही: ${value}`);
-  return best.lines;
+  const secondLine = words.slice(splitAt).join(' ');
+  if (!secondLine || font.widthOfTextAtSize(firstLine, size) > maxWidth ||
+      font.widthOfTextAtSize(secondLine, size) > maxWidth) {
+    throw new Error(`कर्मचारी नाव मूळ ESSL Name Column मध्ये 2 ओळींत बसत नाही: ${value}`);
+  }
+  return [firstLine, secondLine];
 }
 function groupCompanies(employees) {
   const groups = new Map();
