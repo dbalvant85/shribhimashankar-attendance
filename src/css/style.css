@@ -2377,3 +2377,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 #app .employee-drawer-host.is-open .employee-drawer-trigger{border-color:#78b9d8;background:linear-gradient(145deg,#effaff,#dceef9)}
 #app .employee-drawer-list:not([hidden]){display:grid!important}
 @media(max-width:420px){#app .employee-drawer-trigger{min-height:52px;padding:11px 12px;font-size:14px}}
+
+/* WEEKLY OFF ONLY — shared three-filter toolbar and correctly sticky employee row header. */
+@media screen{
+ #weeklyFilters .employee-filter-row{display:flex!important;flex-flow:row nowrap!important;align-items:stretch!important;gap:8px!important;width:100%!important}
+ #weeklyFilters .employee-filter{display:block!important;flex:1 1 0!important;width:0!important;min-width:0!important;margin:0!important}
+ #weeklyFilters .employee-filter>summary{box-sizing:border-box!important;min-height:48px!important;justify-content:center!important;text-align:center!important;padding:9px 5px!important;border:1px solid #c7d9e8!important;border-radius:13px!important;background:linear-gradient(145deg,#fff,#eaf3fc)!important;color:#244d70!important;font-size:12px!important;font-weight:900!important;box-shadow:0 4px 0 #c4d6e5,0 7px 12px #173e6118!important}
+ #weeklyFilters .employee-filter>summary::-webkit-details-marker{display:none}
+ #weeklyFilters .employee-filter[open]>summary{outline:2px solid #f1d28a!important;outline-offset:2px}
+ #weeklyFilters .employee-filter-menu{z-index:100!important;max-height:42dvh!important}
+ #app .weekly-table-wrap{overflow:auto!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+ #app .weekly-table thead th:first-child{position:sticky!important;left:0!important;top:0!important;z-index:8!important;min-width:176px!important;width:176px!important}
+ #app .weekly-table tbody th[scope="row"]{position:sticky!important;left:0!important;z-index:4!important;min-width:176px!important;width:176px!important;max-width:176px!important;text-align:left!important;vertical-align:middle!important;padding:13px 10px!important;background:linear-gradient(145deg,#f7fbff,#e5f0f8)!important;box-shadow:3px 0 6px #294c6818!important;overflow-wrap:anywhere!important}
+ #app .weekly-table tbody th[scope="row"] strong{display:block!important;white-space:normal!important;line-height:1.35!important;color:#294b67!important;font-size:12px!important;font-weight:850!important}
+ #app .weekly-table tbody th[scope="row"] small{display:block!important;color:#75899a!important;font-size:10px!important}
+ #app .weekly-table thead th:not(:first-child){min-width:48px!important;width:48px!important}
+ #app .weekly-table tbody td{min-width:48px!important;width:48px!important;text-align:center!important;vertical-align:middle!important}
+ #app .weekly-table tbody tr:nth-child(even) th[scope="row"]{background:linear-gradient(145deg,#edf7ff,#dfeefa)!important}
+}
+@media(max-width:420px){
+ #weeklyFilters .employee-filter-row{gap:5px!important}
+ #weeklyFilters .employee-filter>summary{font-size:10px!important;padding-inline:2px!important}
+ #app .weekly-table thead th:first-child,
+ #app .weekly-table tbody th[scope="row"]{min-width:160px!important;width:160px!important;max-width:160px!important}
+ #app .weekly-table thead th:not(:first-child),
+ #app .weekly-table tbody td{min-width:45px!important;width:45px!important}
+}
